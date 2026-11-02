@@ -1,0 +1,130 @@
+package app.still;
+
+import android.app.*;
+import android.content.*;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.*;
+import android.speech.RecognizerIntent;
+import android.view.*;
+import android.widget.*;
+import app.still.agent.*;
+import app.still.auth.*;
+import org.json.*;
+import java.util.*;
+import java.util.concurrent.*;
+
+/** Presentation only: requests go through the coordinator, never directly into task storage. */
+public final class AssistantActivity extends Activity {
+    private AgentCoordinator coordinator;
+    private EditText input; private String draft=""; private ScrollView conversation;
+    private final ExecutorService accountWorker=Executors.newSingleThreadExecutor();
+    private final Handler main=new Handler(Looper.getMainLooper());
+    private final Runnable observer=this::render;
+    private boolean foreground;
+    private Dialog accountDialog;
+    private final BroadcastReceiver authReady=new BroadcastReceiver() {
+        public void onReceive(Context context,Intent intent) {
+            String url=intent.getStringExtra("url"); if(url==null||!url.startsWith("https://auth.openai.com/api/accounts/authorize?")) return;
+            try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url))); }
+            catch(ActivityNotFoundException e) { toast("A browser is needed to connect ChatGPT."); stopService(new Intent(AssistantActivity.this,SignInService.class)); }
+        }
+    };
+    private final Runnable authPoll=new Runnable() { public void run() {
+        if(!foreground) return;
+        var prefs=getSharedPreferences("agent_ui",MODE_PRIVATE); String result=prefs.getString("auth_result","");
+        if(!result.isEmpty()) { prefs.edit().remove("auth_result").apply(); toast(result); render(); }
+        main.postDelayed(this,1000);
+    }};
+    @Override public void onCreate(Bundle state) { super.onCreate(state); coordinator=AgentCoordinator.get(this); if(state!=null) draft=state.getString("draft",""); }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putString("draft",input==null?draft:input.getText().toString()); super.onSaveInstanceState(state); }
+    @Override protected void onStart() { super.onStart(); registerReceiver(authReady,new IntentFilter(SignInService.READY),Context.RECEIVER_NOT_EXPORTED); coordinator.observe(observer); }
+    @Override protected void onStop() { unregisterReceiver(authReady); coordinator.remove(observer); super.onStop(); }
+    @Override protected void onResume() { super.onResume(); AlarmEngine.restore(this); foreground=true; render(); main.post(authPoll); }
+    @Override protected void onPause() { foreground=false; main.removeCallbacks(authPoll); super.onPause(); }
+    @Override protected void onDestroy() { accountWorker.shutdown(); super.onDestroy(); }
+    private void render() {
+        if(isFinishing()||isDestroyed()) return;
+        if(input!=null) draft=input.getText().toString();
+        int p=Ui.dp(this,22); LinearLayout shell=Ui.column(this); shell.setBackgroundColor(Ui.BG); setContentView(shell); Ui.bars(this);
+        shell.setOnApplyWindowInsetsListener((v,i)->{ var bars=i.getInsets(WindowInsets.Type.systemBars()); shell.setPadding(0,bars.top,0,Math.max(bars.bottom,i.getInsets(WindowInsets.Type.ime()).bottom)); return i; });
+        LinearLayout header=Ui.row(this); header.setPadding(Ui.dp(this,10),0,Ui.dp(this,12),0);
+        View back=Ui.icon(this,"close",Ui.INK,this::finish); back.setContentDescription("Back to tasks"); header.addView(back);
+        header.addView(Ui.title(this,"Ask Still",24,Ui.INK),new LinearLayout.LayoutParams(0,-2,1));
+        View options=Ui.icon(this,"settings",Ui.INK,this::accountMenu); options.setContentDescription("AI connection and preferences"); header.addView(options); shell.addView(header);
+        ChatGptAccount account=ChatGptAccount.get(this); boolean connected=account.connected();
+        TextView status=Ui.text(this,connected?"Using your ChatGPT plan":"Offline reminders · connect for AI",12,Ui.GREEN); status.setPadding(p,Ui.dp(this,8),p,Ui.dp(this,8)); status.setOnClickListener(v->accountMenu()); status.setMinHeight(Ui.dp(this,48)); shell.addView(status);
+        conversation=new ScrollView(this); conversation.setVerticalScrollBarEnabled(false); LinearLayout messages=Ui.column(this); messages.setPadding(p,Ui.dp(this,8),p,Ui.dp(this,16)); conversation.addView(messages); shell.addView(conversation,new LinearLayout.LayoutParams(-1,0,1));
+        JSONArray history=coordinator.history();
+        if(history.length()==0) {
+            LinearLayout welcome=Ui.card(this,messages); welcome.addView(Ui.icon(this,"calm",Ui.GREEN,null)); welcome.addView(Ui.title(this,"Tell me once.\nI’ll take it from here.",28,Ui.INK));
+            welcome.addView(Ui.text(this,"Create reminders, move tasks, mark them done, or save your usual reminder time.",15,Ui.MUTED));
+            welcome.addView(Ui.text(this,"Try “Remind me to read tomorrow evening” or “Make my usual reminder time 8 am”.",14,Ui.MUTED));
+            if(!connected) welcome.addView(Ui.button(this,"Continue with ChatGPT",()->connect(false)));
+        }
+        for(int i=0;i<history.length();i++) try {
+            JSONObject run=history.getJSONObject(i); TextView user=Ui.title(this,run.getString("input"),16,Ui.INK); user.setPadding(Ui.dp(this,16),Ui.dp(this,14),Ui.dp(this,16),Ui.dp(this,14)); user.setBackground(Ui.surface(this,Ui.MINT,20,false));
+            LinearLayout.LayoutParams userLp=new LinearLayout.LayoutParams(-1,-2); userLp.setMargins(Ui.dp(this,24),Ui.dp(this,14),0,Ui.dp(this,6)); messages.addView(user,userLp);
+            LinearLayout reply=Ui.card(this,messages); String state=run.getString("status");
+            if(state.equals("thinking")) { LinearLayout progress=Ui.row(this); ProgressBar spinner=new ProgressBar(this); progress.addView(spinner,new LinearLayout.LayoutParams(Ui.dp(this,24),Ui.dp(this,24))); TextView working=Ui.text(this,"  Working on it…",15,Ui.MUTED); working.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE); progress.addView(working); reply.addView(progress); }
+            else {
+                String result=run.getString("output").replaceAll(" \\[#\\d+\\]",""); TextView body=Ui.text(this,result,15,state.equals("failed")?0xff8A5A24:Ui.INK); body.setTextIsSelectable(true); reply.addView(body);
+                if(state.equals("failed")) reply.addView(Ui.secondary(this,"Retry",()->{ if(!coordinator.busy()) try { coordinator.retry(run.getString("id"),run.getString("input")); } catch(Exception e) { toast(e.getMessage()); } }));
+            }
+        } catch(JSONException e) { toast("Could not display an assistant entry."); }
+        LinearLayout compose=Ui.column(this); compose.setPadding(p,Ui.dp(this,8),p,Ui.dp(this,10));
+        input=new EditText(this); input.setText(draft); input.setHint("What can I take off your mind?"); input.setContentDescription("Request for Still"); input.setTextSize(16); input.setTextColor(Ui.INK); input.setHintTextColor(Ui.MUTED); input.setMinLines(1); input.setMaxLines(4); input.setPadding(Ui.dp(this,16),Ui.dp(this,14),Ui.dp(this,16),Ui.dp(this,14)); input.setBackground(Ui.surface(this,Color.WHITE,20,true)); input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE); compose.addView(input);
+        LinearLayout actions=Ui.row(this); Button voice=Ui.secondary(this,"Speak",this::speak); actions.addView(voice,new LinearLayout.LayoutParams(0,-2,1)); View gap=Ui.space(this,1); actions.addView(gap,new LinearLayout.LayoutParams(Ui.dp(this,10),1)); Button send=Ui.button(this,coordinator.busy()?"Working…":"Send",this::send); send.setEnabled(!coordinator.busy()); actions.addView(send,new LinearLayout.LayoutParams(0,-2,1)); compose.addView(actions); shell.addView(compose);
+        shell.setFocusableInTouchMode(true); shell.requestFocus(); conversation.post(()->conversation.fullScroll(View.FOCUS_DOWN));
+    }
+    private void send() {
+        if(coordinator.busy()) return; String text=input.getText().toString().trim(); if(text.isEmpty()) return;
+        input.setText(""); draft=""; ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(input.getWindowToken(),0);
+        try { coordinator.submit(text); } catch(Exception e) { draft=text; render(); toast(e.getMessage()); }
+    }
+    private void connect(boolean newAccount) {
+        if(coordinator.busy()) { toast("Wait for the current request to finish."); return; }
+        toast("Opening secure ChatGPT sign-in…");
+        if(accountDialog!=null) accountDialog.dismiss();
+        startForegroundService(new Intent(this,SignInService.class).putExtra("new_account",newAccount));
+    }
+    private void accountMenu() {
+        if(coordinator.busy()) { toast("Wait for the current request to finish."); return; }
+        ChatGptAccount account=ChatGptAccount.get(this); LinearLayout content=Ui.column(this); int p=Ui.dp(this,18); content.setPadding(p,p,p,p); ScrollView scroll=new ScrollView(this); scroll.addView(content);
+        content.addView(Ui.title(this,account.label(),20,Ui.INK));
+        content.addView(Ui.text(this,"Still runs on your phone. AI requests run online through your eligible ChatGPT plan; no API key or separate backend is needed.",14,Ui.MUTED));
+        content.addView(Ui.text(this,"When you ask, your request, current tasks, saved defaults and recent assistant turns are sent to OpenAI. Your saved alarms run locally, even offline.",13,Ui.MUTED));
+        if(!account.connected()) content.addView(Ui.button(this,"Continue with ChatGPT",()->connect(false)));
+        else {
+            content.addView(Ui.text(this,"Model: "+(account.selectedModel().isEmpty()?"Choose automatically from your account":account.selectedModel()),13,Ui.MUTED));
+            content.addView(Ui.secondary(this,"Choose model",this::chooseModel));
+            content.addView(Ui.secondary(this,"Reconnect account",()->connect(false)));
+            content.addView(Ui.secondary(this,"Sign out",()->{
+                toast("Signing out…"); accountWorker.submit(()->{ boolean revoked=account.signOut(); main.post(()->{ if(!isDestroyed()) { render(); toast(revoked?"Signed out. Local reminders are unchanged.":"Signed out locally. Remote revocation wasn’t confirmed; disconnect Still in ChatGPT settings."); } }); });
+            }));
+        }
+        content.addView(Ui.secondary(this,"Switch saved account",()->{
+            List<String[]> profiles=account.listProfiles(); if(profiles.isEmpty()) { toast("No saved accounts yet."); return; }
+            String[] labels=profiles.stream().map(a->a[1]).toArray(String[]::new); new AlertDialog.Builder(this).setTitle("ChatGPT accounts").setItems(labels,(d,which)->{ try { account.select(profiles.get(which)[0]); render(); } catch(Exception e) { toast("Could not switch account."); } }).show();
+        }));
+        content.addView(Ui.secondary(this,"Add another account",()->connect(true)));
+        content.addView(Ui.secondary(this,"Manage ChatGPT usage",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://chatgpt.com/settings/usage")))));
+        var defaults=new AndroidAgentRepository(this).load().defaults;
+        content.addView(Ui.text(this,"Your defaults\nReminder time: "+defaults.get("reminder_time")+"\nSnooze: "+defaults.get("snooze_minutes")+" minutes\nYou can change these by asking Still.",14,Ui.MUTED));
+        content.addView(Ui.secondary(this,"Cancel pending sign-in",()->stopService(new Intent(this,SignInService.class))));
+        accountDialog=new AlertDialog.Builder(this).setTitle("AI connection").setView(scroll).setPositiveButton("Done",null).show();
+    }
+    private void chooseModel() {
+        toast("Loading models for your account…");
+        accountWorker.submit(()->{ try {
+            ChatGptAccount account=ChatGptAccount.get(this); List<String[]> models=new ChatGptProvider(account,HttpsTransport.system()).models();
+            main.post(()->{ if(isDestroyed()) return; String[] names=models.stream().map(m->m[1]).toArray(String[]::new); new AlertDialog.Builder(this).setTitle("Model for Still").setItems(names,(d,index)->{ try { account.selectModel(models.get(index)[0]); toast("Model updated."); } catch(Exception e) { toast("Could not save model."); } }).show(); });
+        } catch(Exception e) { main.post(()->toast("Could not load models. Check your ChatGPT connection and usage.")); } });
+    }
+    private void speak() {
+        try { startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true),42); }
+        catch(ActivityNotFoundException e) { toast("Speech input isn’t available. You can type instead."); }
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data) { super.onActivityResult(request,result,data); if(request==42&&result==RESULT_OK&&data!=null) { var words=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS); if(words!=null&&!words.isEmpty()) { draft=words.get(0); if(input!=null) input.setText(draft); } } }
+    private void toast(String text) { if(!isDestroyed()) Toast.makeText(this,text,Toast.LENGTH_LONG).show(); }
+}

@@ -29,11 +29,11 @@ public final class AlarmService extends Service {
         PendingIntent content=PendingIntent.getActivity(this,task.id,screen,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b=new Notification.Builder(this,AlarmEngine.CHANNEL)
             .setSmallIcon(app.still.R.drawable.ic_notification).setContentTitle(task.title)
-            .setContentText(tasks.size()>1?tasks.size()+" reminders need your attention":"Mark done or snooze for 10 minutes")
+            .setContentText(tasks.size()>1?tasks.size()+" reminders need your attention":"Mark done or snooze for "+app.still.agent.AndroidAgentRepository.snoozeMinutes(this)+" minutes")
             .setCategory(Notification.CATEGORY_ALARM).setOngoing(true).setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(content)
             .addAction(new Notification.Action.Builder(null,"Done",AlarmEngine.pending(this,task.id,AlarmEngine.DONE)).build())
-            .addAction(new Notification.Action.Builder(null,"Snooze 10 min",AlarmEngine.pending(this,task.id,AlarmEngine.SNOOZE)).build());
+            .addAction(new Notification.Action.Builder(null,"Snooze "+app.still.agent.AndroidAgentRepository.snoozeMinutes(this)+" min",AlarmEngine.pending(this,task.id,AlarmEngine.SNOOZE)).build());
         NotificationManager nm=getSystemService(NotificationManager.class);
         if(Build.VERSION.SDK_INT<34||nm.canUseFullScreenIntent()) b.setFullScreenIntent(content,true);
         startForeground(1001,b.build(),ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);

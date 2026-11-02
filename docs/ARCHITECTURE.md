@@ -1,0 +1,34 @@
+# Architecture
+
+Still separates UI, interpretation, validation, durable state and Android delivery. The model is an untrusted planner with no direct access to storage or Android services.
+
+## Request path
+
+`AssistantActivity → AgentCoordinator → PlanningProvider → AgentPlan → ActionExecutor → AgentRepository / ReminderScheduler`
+
+- **UI:** native activities and Ui helpers. Network work runs off the main thread. The application-scoped coordinator survives screen recreation; the journal restores interrupted requests after process loss.
+- **Interpretation:** PlanningProvider is the replaceable port. ChatGptProvider uses the public Responses API and account model discovery; OfflinePlanningProvider wraps the bounded parser. PlanningContext captures tasks, defaults, clock, timezone and bounded history.
+- **Protocol:** AgentPlan parses versioned JSON; ToolCatalog supplies schema and instructions. ResponseStream accepts only authoritative completed responses, never partial streamed actions.
+- **Validation:** ActionRegistry checks all arguments on detached state. Only create/list/reschedule/complete/snooze and two preference keys are exposed. ActionExecutor rejects stale revisions, uses request IDs for duplicate protection and generates receipts from executed operations.
+- **Persistence:** AndroidAgentRepository shares task preferences with TaskStore; tasks, defaults and execution receipts use one synchronous commit. Task and journal stores contain no account tokens.
+- **Delivery:** ReminderScheduler adapts to AlarmEngine. Alarm registration cannot be atomic with disk writes. Failures produce a warning; lifecycle and reboot restore paths reconcile saved tasks. Deliveries validate current task state to ignore obsolete triggers.
+
+## Account boundary
+
+AccountSession separates planning from OAuth. ChatGptAccount handles issued client registration, profiles, model selection, serialized refresh and logout. OAuthAttempt uses PKCE, nonce/state and a loopback listener on 127.0.0.1; SignInService keeps the user-initiated browser flow alive. OidcVerifier validates signatures against trusted discovery/JWKS, issuer, audience, nonce and expiry. CredentialVault encrypts credentials using Android Keystore. HttpsTransport restricts requests to official HTTPS hosts without redirects.
+
+This personal-device integration uses the public flow, without a backend or provider key. It never accesses another app's private storage or interfaces. Account limits or connectivity can prevent new plans; saved Android alarms remain independent.
+
+## Adding features
+
+1. Add a narrow capability to repository/scheduler ports where needed. Keep Android APIs out of the planner.
+2. Add the exact schema and instructions to ToolCatalog and a matching validator/handler to ActionRegistry. Increment the plan version for incompatible protocol changes.
+3. Validate detached state before side effects. Generate results from committed state. Keep unsupported actions explicitly unavailable.
+4. Cover invalid batches, stale state, repeated requests and persistence failure in AgentChecks. Add device tests for new Android delivery behavior.
+5. Extend receipts and disclosure when new information leaves the phone. Migrate persisted task changes; never silently discard unreadable records.
+
+Add a model service by implementing PlanningProvider while retaining the executor and repository. Use AccountSession and HttpsTransport fixtures to replace account transport. Preserve the atomic task/default/receipt boundary when changing storage. UI styling is independent of tool execution.
+
+## Limits
+
+Requests are serialized, with at most eight actions and one stale-context replan. Inputs over 2,000 characters are rejected. The journal retains 100 runs; planning receives six recent completed turns. Execution receipts are retained for retry safety. No continuous health monitor, unbounded autonomous loop, calendar integration, cross-device sync or export exists. Device permissions and Samsung background restrictions remain external requirements.

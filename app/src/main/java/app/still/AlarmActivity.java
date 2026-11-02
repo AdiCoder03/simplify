@@ -24,7 +24,7 @@ public final class AlarmActivity extends Activity {
         root.addView(Ui.text(this,"Right on time. Take it from here.",17,Ui.MUTED));
         root.addView(Ui.text(this,tasks.size()>1?(tasks.size()-1)+" more reminders are waiting.":"Your alarm will ring until you mark it done or snooze.",14,Ui.MUTED)); root.addView(Ui.space(this,32));
         root.addView(Ui.button(this,"✓   Mark as done",()->act(t.id,false)));
-        root.addView(Ui.secondary(this,"A little later · 10 min",()->act(t.id,true)));
+        root.addView(Ui.secondary(this,"A little later · "+app.still.agent.AndroidAgentRepository.snoozeMinutes(this)+" min",()->act(t.id,true)));
         TextView open=Ui.text(this,"Open Still",15,Ui.GREEN); open.setMinHeight(Ui.dp(this,48)); open.setGravity(Gravity.CENTER); open.setBackground(Ui.surface(this,android.graphics.Color.TRANSPARENT,18,false));
         open.setOnClickListener(v->{ startActivity(new Intent(this,MainActivity.class)); finish(); }); root.addView(open); Ui.appear(root);
     }

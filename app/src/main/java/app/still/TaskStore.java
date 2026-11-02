@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 import org.json.JSONArray;
 import java.util.*;
 
-/** Single-process durable store. No account, network permission, or cloud backup. */
+/** Single-process durable task store. Performs no network IO or cloud backup. */
 public final class TaskStore {
     private final SharedPreferences prefs;
     public TaskStore(Context c) { prefs=c.getSharedPreferences("still_tasks",Context.MODE_PRIVATE); }

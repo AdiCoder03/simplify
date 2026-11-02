@@ -68,6 +68,7 @@ public final class MainActivity extends Activity {
         }
         LinearLayout bottom=Ui.column(this); bottom.setPadding(p,Ui.dp(this,10),p,Ui.dp(this,10)); bottom.setBackgroundColor(Ui.BG);
         bottom.addView(Ui.button(this,"+   Add a reminder",this::compose)); TextView privateText=Ui.text(this,"On your phone. Out of your head.",12,Ui.MUTED); privateText.setGravity(Gravity.CENTER); bottom.addView(privateText); shell.addView(bottom);
+        privateText.setText("Ask Still  ·  Your AI assistant"); privateText.setMinHeight(Ui.dp(this,48)); privateText.setTextColor(Ui.GREEN); privateText.setBackground(Ui.surface(this,Color.TRANSPARENT,16,false)); privateText.setOnClickListener(v->startActivity(new Intent(this,AssistantActivity.class))); privateText.setContentDescription("Open Still AI assistant"); privateText.setFocusable(true);
         root.setFocusableInTouchMode(true); root.requestFocus(); taskScroll.post(()->taskScroll.scrollTo(0,scrollY));
         if(firstRender) { Ui.appear(root); firstRender=false; }
     }
@@ -106,7 +107,7 @@ public final class MainActivity extends Activity {
         else if(t.state.equals("scheduled")&&t.due<System.currentTimeMillis()) status+="\nOverdue · awaiting alarm delivery";
         body.addView(Ui.text(this,status,12,t.state.equals("ringing")?0xff9A5429:Ui.MUTED)); row.addView(body,new LinearLayout.LayoutParams(0,-2,1));
         View more=Ui.icon(this,"more",Ui.MUTED,null); more.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES); more.setContentDescription("Options for "+t.title); more.setFocusable(true); more.setBackground(Ui.surface(this,Color.TRANSPARENT,24,false));
-        more.setOnClickListener(v->{ PopupMenu menu=new PopupMenu(this,more); if(!t.state.equals("done")) { menu.getMenu().add("Set time").setOnMenuItemClickListener(i->{ pickTime(t); return true; }); if(t.state.equals("ringing")) menu.getMenu().add("Snooze 10 minutes").setOnMenuItemClickListener(i->{ AlarmEngine.finish(this,t.id,true); AlarmEngine.refreshService(this); refresh(); return true; }); }
+        more.setOnClickListener(v->{ PopupMenu menu=new PopupMenu(this,more); if(!t.state.equals("done")) { menu.getMenu().add("Set time").setOnMenuItemClickListener(i->{ pickTime(t); return true; }); if(t.state.equals("ringing")) menu.getMenu().add("Snooze "+app.still.agent.AndroidAgentRepository.snoozeMinutes(this)+" minutes").setOnMenuItemClickListener(i->{ AlarmEngine.finish(this,t.id,true); AlarmEngine.refreshService(this); refresh(); return true; }); }
             menu.getMenu().add("Delete").setOnMenuItemClickListener(i->{ new AlertDialog.Builder(this).setTitle("Delete this task?").setMessage(t.title).setNegativeButton("Keep",null).setPositiveButton("Delete",(d,w)->{ AlarmEngine.cancel(this,t.id); new TaskStore(this).delete(t.id); AlarmEngine.refreshService(this); refresh(); }).show(); return true; }); menu.show();
         }); row.addView(more); card.addView(row);
     }

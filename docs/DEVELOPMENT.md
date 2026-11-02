@@ -1,6 +1,6 @@
 # Development
 
-Still is a native Java Android app. Its first module is an offline reminder system; a general AI task agent has not been implemented yet.
+Still is a native Java Android app. It combines local reminders with a bounded AI task agent. See ARCHITECTURE.md for module boundaries and extension guidance.
 
 ## Build
 
@@ -29,7 +29,7 @@ For integration tests, install the app and Android test APKs on a disposable API
 adb shell am instrument -w app.still.test/app.still.StillInstrumentation
 ```
 
-The custom runner reports five integration groups and cleans tasks whose title starts with `TEST · `. Do not use it against personal task data. See README for tested behaviours and limitations.
+The custom runner reports 13 integration groups and cleans tasks whose title starts with `TEST · `. Do not use it against personal task data. See README for tested behaviours and limitations.
 
 ## Signing and secrets
 

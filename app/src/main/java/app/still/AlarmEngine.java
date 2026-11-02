@@ -48,7 +48,7 @@ public final class AlarmEngine {
     public static void finish(Context c,int id,boolean snooze) {
         TaskStore store=new TaskStore(c); Task t=store.get(id); if(t==null) return;
         cancel(c,id);
-        if(snooze) { t.due=System.currentTimeMillis()+10*60_000; t.state="scheduled"; }
+        if(snooze) { t.due=System.currentTimeMillis()+app.still.agent.AndroidAgentRepository.snoozeMinutes(c)*60_000L; t.state="scheduled"; }
         else if(t.daily) {
             ZonedDateTime now=ZonedDateTime.now(); ZonedDateTime next=now.withHour(t.dailyHour).withMinute(t.dailyMinute).withSecond(0).withNano(0);
             long after=Math.max(System.currentTimeMillis(),t.due);
