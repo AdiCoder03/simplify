@@ -42,3 +42,9 @@ Android Studio uses its standard development key by default. An existing develop
 ![Reminder editor](editor.png)
 
 ![Alarm](alarm.png)
+
+## Assistant preview
+
+The screenshot shows a synthetic offline test request; live ChatGPT verification is pending.
+
+![Assistant](assistant.png)
