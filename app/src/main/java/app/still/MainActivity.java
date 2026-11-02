@@ -1,0 +1,219 @@
+package app.still;
+
+import android.Manifest;
+import android.app.*;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.media.AudioManager;
+import android.net.Uri;
+import android.os.*;
+import android.provider.Settings;
+import android.speech.RecognizerIntent;
+import android.widget.*;
+import android.view.*;
+import android.graphics.*;
+import android.graphics.drawable.GradientDrawable;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+
+public final class MainActivity extends Activity {
+    private EditText entry;
+    private LinearLayout root;
+    private String draft="";
+    private Dialog composer;
+    private String filter="Upcoming";
+    private ScrollView taskScroll;
+    private boolean firstRender=true;
+    private boolean restoreComposer;
+    private android.content.SharedPreferences settings() { return getSharedPreferences("settings",MODE_PRIVATE); }
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state); AlarmEngine.channels(this);
+        if(state!=null) { draft=state.getString("draft",""); filter=state.getString("filter","Upcoming"); restoreComposer=state.getBoolean("composer_open",false); }
+    }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putString("draft",entry==null?draft:entry.getText().toString()); state.putString("filter",filter); state.putBoolean("composer_open",composer!=null&&composer.isShowing()); super.onSaveInstanceState(state); }
+    @Override protected void onResume() { super.onResume(); AlarmEngine.restore(this); render(); if(restoreComposer) { restoreComposer=false; compose(); } }
+    private void render() {
+        if(entry!=null) draft=entry.getText().toString();
+        int scrollY=taskScroll==null?0:taskScroll.getScrollY(),p=Ui.dp(this,24);
+        LinearLayout shell=Ui.column(this); shell.setBackgroundColor(Ui.BG); setContentView(shell); Ui.bars(this);
+        shell.setOnApplyWindowInsetsListener((v,i)->{ var bars=i.getInsets(WindowInsets.Type.systemBars()); shell.setPadding(0,bars.top,0,bars.bottom); return i; });
+        LinearLayout header=Ui.row(this); header.setPadding(p,Ui.dp(this,6),Ui.dp(this,12),0);
+        TextView brand=Ui.title(this,"still.",29,Ui.INK); header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        View settingsButton=Ui.icon(this,"settings",Ui.INK,this::setup); settingsButton.setContentDescription("Reminder settings"); header.addView(settingsButton); shell.addView(header);
+        taskScroll=new ScrollView(this); taskScroll.setVerticalScrollBarEnabled(false); taskScroll.setClipToPadding(false);
+        root=Ui.column(this); root.setPadding(p,Ui.dp(this,14),p,Ui.dp(this,16)); taskScroll.addView(root); shell.addView(taskScroll,new LinearLayout.LayoutParams(-1,0,1));
+        root.addView(Ui.title(this,"A little less\non your mind.",33,Ui.INK));
+        root.addView(Ui.text(this,"Make space for the rest.",15,Ui.MUTED)); root.addView(Ui.space(this,16));
+        List<Task> tasks=new TaskStore(this).all();
+        Task next=null; for(Task t:tasks) if(t.state.equals("ringing")) { next=t; break; }
+        if(next==null) for(Task t:tasks) if(t.state.equals("scheduled")) { next=t; break; }
+        hero(next); root.addView(Ui.space(this,12)); readiness(); root.addView(Ui.space(this,20));
+        LinearLayout heading=Ui.row(this); TextView your=Ui.title(this,"Your space",21,Ui.INK); heading.addView(your,new LinearLayout.LayoutParams(0,-2,1));
+        long count=tasks.stream().filter(t->!t.state.equals("done")).count(); heading.addView(Ui.text(this,count+" open",13,Ui.MUTED)); root.addView(heading); root.addView(Ui.space(this,8));
+        LinearLayout tabs=Ui.row(this); tabs.setBackground(Ui.shape(0xffE9EDE6,Ui.dp(this,18))); tabs.setPadding(Ui.dp(this,4),Ui.dp(this,4),Ui.dp(this,4),Ui.dp(this,4));
+        for(String name:new String[]{"Upcoming","Inbox","Done"}) {
+            TextView tab=Ui.title(this,name,14,filter.equals(name)?Ui.INK:Ui.MUTED); tab.setGravity(Gravity.CENTER); tab.setMinHeight(Ui.dp(this,48));
+            tab.setBackground(Ui.surface(this,filter.equals(name)?Color.WHITE:Color.TRANSPARENT,14,false)); tab.setOnClickListener(v->{ filter=name; taskScroll.scrollTo(0,0); render(); });
+            tab.setContentDescription(name+" tasks"); tab.setSelected(filter.equals(name)); tabs.addView(tab,new LinearLayout.LayoutParams(0,-2,1));
+        } root.addView(tabs); root.addView(Ui.space(this,10));
+        int shown=0; for(Task t:tasks) {
+            boolean match=filter.equals("Done")?t.state.equals("done"):filter.equals("Inbox")?t.state.equals("inbox"):t.state.equals("scheduled")||t.state.equals("ringing");
+            if(match) { taskCard(t); shown++; }
+        }
+        if(shown==0) {
+            LinearLayout empty=Ui.card(this,root); empty.setGravity(Gravity.CENTER); empty.addView(Ui.icon(this,"calm",Ui.GREEN,null));
+            empty.addView(Ui.title(this,filter.equals("Done")?"Small steps add up.":filter.equals("Inbox")?"A place for your thoughts.":"Room to breathe.",19,Ui.INK));
+            TextView description=Ui.text(this,filter.equals("Done")?"Finished tasks will live here.":filter.equals("Inbox")?"Save a thought now. Give it a time later.":"Nothing scheduled. Leave your next\nreminder here, and let it go.",14,Ui.MUTED); description.setGravity(Gravity.CENTER); empty.addView(description);
+        }
+        LinearLayout bottom=Ui.column(this); bottom.setPadding(p,Ui.dp(this,10),p,Ui.dp(this,10)); bottom.setBackgroundColor(Ui.BG);
+        bottom.addView(Ui.button(this,"+   Add a reminder",this::compose)); TextView privateText=Ui.text(this,"On your phone. Out of your head.",12,Ui.MUTED); privateText.setGravity(Gravity.CENTER); bottom.addView(privateText); shell.addView(bottom);
+        root.setFocusableInTouchMode(true); root.requestFocus(); taskScroll.post(()->taskScroll.scrollTo(0,scrollY));
+        if(firstRender) { Ui.appear(root); firstRender=false; }
+    }
+    private void hero(Task next) {
+        FrameLayout hero=new FrameLayout(this); GradientDrawable gradient=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff244E41,0xff183C32}); gradient.setCornerRadius(Ui.dp(this,28)); hero.setBackground(gradient); hero.setClipToOutline(true);
+        View art=new View(this) {
+            final Paint paint=new Paint(3);
+            protected void onDraw(Canvas c) { paint.setStyle(Paint.Style.STROKE); paint.setStrokeWidth(Ui.dp(MainActivity.this,1)); paint.setColor(0x227FCBA5); float x=getWidth()*0.98f,y=getHeight()*0.20f; for(int r=36;r<=140;r+=23) c.drawCircle(x,y,Ui.dp(MainActivity.this,r),paint); }
+        }; hero.addView(art,new FrameLayout.LayoutParams(-1,-1));
+        LinearLayout content=Ui.column(this); int pad=Ui.dp(this,24); content.setPadding(pad,pad,pad,pad);
+        TextView eyebrow=Ui.title(this,next==null?"A MOMENT OF CALM":next.state.equals("ringing")?"TIME TO ACT":"UP NEXT",11,0xffB5D0BE); eyebrow.setLetterSpacing(0.13f); content.addView(eyebrow); content.addView(Ui.space(this,12));
+        content.addView(Ui.title(this,next==null?"You’re all clear.":next.title,26,Color.WHITE)); content.addView(Ui.space(this,8));
+        content.addView(Ui.text(this,next==null?"We’ll keep the important things here.":relative(next.due)+(next.daily?"  ·  Every day":""),14,0xffD3E2D6));
+        hero.addView(content,new FrameLayout.LayoutParams(-1,-2)); root.addView(hero,new LinearLayout.LayoutParams(-1,-2));
+        if(next!=null&&next.state.equals("ringing")) { hero.setOnClickListener(v->startActivity(new Intent(this,AlarmActivity.class))); hero.setContentDescription("Open active reminder: "+next.title); }
+    }
+    private void readiness() {
+        boolean exact=AlarmEngine.canSchedule(this),notify=AlarmEngine.notifications(this);
+        NotificationManager nm=getSystemService(NotificationManager.class);
+        boolean fullscreen=Build.VERSION.SDK_INT<34||nm.canUseFullScreenIntent();
+        int filter=nm.getCurrentInterruptionFilter();
+        boolean ready=exact&&notify&&fullscreen&&(filter==NotificationManager.INTERRUPTION_FILTER_ALL||filter==NotificationManager.INTERRUPTION_FILTER_ALARMS)&&settings().getString("audio_error","").isEmpty();
+        LinearLayout status=Ui.row(this); status.setPadding(Ui.dp(this,10),0,Ui.dp(this,10),0); status.setBackground(Ui.surface(this,ready?Ui.MINT:0xffF5E9D8,16,false));
+        status.addView(Ui.icon(this,ready?"check":"clock",ready?Ui.GREEN:0xff8A5A24,null));
+        TextView label=Ui.text(this,ready?"Alarm permissions enabled":"Your reminders need a quick check",13,ready?Ui.GREEN:0xff8A5A24); status.addView(label,new LinearLayout.LayoutParams(0,-2,1));
+        status.setOnClickListener(v->setup()); status.setFocusable(true); status.setContentDescription(label.getText()+". Open reminder setup"); root.addView(status);
+    }
+    private void taskCard(Task t) {
+        LinearLayout card=Ui.card(this,root); card.setPadding(Ui.dp(this,6),Ui.dp(this,10),Ui.dp(this,4),Ui.dp(this,10)); LinearLayout row=Ui.row(this);
+        View check=Ui.icon(this,t.state.equals("done")?"check":"circle",t.state.equals("done")?Ui.GREEN:0xffA2B1A4,t.state.equals("done")?null:()->{
+            checkComplete(t,card);
+        }); check.setContentDescription(t.state.equals("done")?"Completed":"Complete "+t.title); row.addView(check);
+        LinearLayout body=Ui.column(this); TextView title=Ui.title(this,t.title,16,t.state.equals("done")?Ui.MUTED:Ui.INK); body.addView(title);
+        String status=t.state.equals("done")?"Completed":t.state.equals("ringing")?"Ready for you now":t.due==0?"No time set":relative(t.due)+(t.daily?" · Daily":"");
+        if(t.state.equals("scheduled")&&(!AlarmEngine.canSchedule(this)||!AlarmEngine.notifications(this))) status+="\nNot armed — finish setup";
+        else if(t.state.equals("scheduled")&&t.due<System.currentTimeMillis()) status+="\nOverdue · awaiting alarm delivery";
+        body.addView(Ui.text(this,status,12,t.state.equals("ringing")?0xff9A5429:Ui.MUTED)); row.addView(body,new LinearLayout.LayoutParams(0,-2,1));
+        View more=Ui.icon(this,"more",Ui.MUTED,null); more.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES); more.setContentDescription("Options for "+t.title); more.setFocusable(true); more.setBackground(Ui.surface(this,Color.TRANSPARENT,24,false));
+        more.setOnClickListener(v->{ PopupMenu menu=new PopupMenu(this,more); if(!t.state.equals("done")) { menu.getMenu().add("Set time").setOnMenuItemClickListener(i->{ pickTime(t); return true; }); if(t.state.equals("ringing")) menu.getMenu().add("Snooze 10 minutes").setOnMenuItemClickListener(i->{ AlarmEngine.finish(this,t.id,true); AlarmEngine.refreshService(this); refresh(); return true; }); }
+            menu.getMenu().add("Delete").setOnMenuItemClickListener(i->{ new AlertDialog.Builder(this).setTitle("Delete this task?").setMessage(t.title).setNegativeButton("Keep",null).setPositiveButton("Delete",(d,w)->{ AlarmEngine.cancel(this,t.id); new TaskStore(this).delete(t.id); AlarmEngine.refreshService(this); refresh(); }).show(); return true; }); menu.show();
+        }); row.addView(more); card.addView(row);
+    }
+    private void checkComplete(Task task,View card) {
+        if(Boolean.TRUE.equals(card.getTag())) return; card.setTag(true);
+        card.setEnabled(false);
+        Runnable finish=()->{ AlarmEngine.finish(this,task.id,false); AlarmEngine.refreshService(this); refresh(); Toast.makeText(this,task.daily?"Done. Your next daily reminder is set.":"One less thing on your mind.",Toast.LENGTH_SHORT).show(); };
+        if(android.animation.ValueAnimator.areAnimatorsEnabled()) card.animate().alpha(0).translationX(Ui.dp(this,16)).setDuration(150).withEndAction(finish).start(); else finish.run();
+    }
+    private void compose() {
+        if(composer!=null&&composer.isShowing()) return;
+        composer=new Dialog(this); LinearLayout sheet=Ui.column(this); int p=Ui.dp(this,24); sheet.setPadding(p,p,p,p); sheet.setBackground(Ui.shape(Ui.BG,Ui.dp(this,28)));
+        LinearLayout heading=Ui.row(this); heading.addView(Ui.title(this,"Leave it with Still.",24,Ui.INK),new LinearLayout.LayoutParams(0,-2,1));
+        View close=Ui.icon(this,"close",Ui.MUTED,()->composer.dismiss()); close.setContentDescription("Close reminder editor"); heading.addView(close); sheet.addView(heading);
+        sheet.addView(Ui.text(this,"What would you like to remember?",14,Ui.MUTED)); sheet.addView(Ui.space(this,14));
+        entry=new EditText(this); entry.setText(draft); entry.setHint("e.g. Read tomorrow at 9 pm"); entry.setContentDescription("Reminder, including when to remind you"); entry.setTextSize(19); entry.setTextColor(Ui.INK); entry.setHintTextColor(0xff7D8D82); entry.setMinLines(2); entry.setMaxLines(4); entry.setGravity(Gravity.TOP); entry.setPadding(p,Ui.dp(this,18),p,Ui.dp(this,18)); entry.setBackground(Ui.surface(this,Color.WHITE,20,true));
+        entry.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE); sheet.addView(entry,new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout tools=Ui.row(this); Button voice=Ui.secondary(this,"Speak",this::speak); Button time=Ui.secondary(this,"Choose time",()->pickTime(null)); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-2,1); lp.setMargins(0,Ui.dp(this,10),Ui.dp(this,8),0); tools.addView(voice,lp); LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(0,-2,1); rp.setMargins(0,Ui.dp(this,10),0,0); tools.addView(time,rp); sheet.addView(tools);
+        sheet.addView(Ui.space(this,10)); sheet.addView(Ui.button(this,"Save reminder",this::saveCommand));
+        sheet.addView(Ui.text(this,"Try “in 20 minutes” or “every day at 8 pm”.\nNo time recognised? We’ll save it in your inbox.",12,Ui.MUTED));
+        ScrollView editorScroll=new ScrollView(this); editorScroll.setVerticalScrollBarEnabled(false); editorScroll.addView(sheet); composer.setContentView(editorScroll); Window window=composer.getWindow(); window.setBackgroundDrawableResource(android.R.color.transparent); window.setLayout(-1,-2); window.setGravity(Gravity.BOTTOM); window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        sheet.setOnApplyWindowInsetsListener((v,i)->{ int bottom=Math.max(i.getInsets(WindowInsets.Type.systemBars()).bottom,i.getInsets(WindowInsets.Type.ime()).bottom); sheet.setPadding(p,p,p,p+bottom); return i; });
+        composer.setOnDismissListener(d->{ draft=entry.getText().toString(); ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(entry.getWindowToken(),0); });
+        composer.show(); window.setLayout(-1,-2); Ui.appear(sheet); entry.requestFocus();
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+    }
+    private void closeComposer() { if(entry!=null) entry.setText(""); draft=""; if(composer!=null) composer.dismiss(); }
+    private String relative(long epoch) {
+        var due=Instant.ofEpochMilli(epoch).atZone(ZoneId.systemDefault()); var today=LocalDate.now();
+        String day=due.toLocalDate().equals(today)?"Today":due.toLocalDate().equals(today.plusDays(1))?"Tomorrow":DateTimeFormatter.ofPattern("EEE, d MMM",Locale.getDefault()).format(due);
+        return day+" · "+DateTimeFormatter.ofPattern("h:mm a",Locale.getDefault()).format(due);
+    }
+    private void saveCommand() {
+        try {
+            CommandParser.Result parsed=CommandParser.parse(entry.getText().toString(),ZonedDateTime.now());
+            Task t=new TaskStore(this).add(parsed.title(),parsed.due(),parsed.daily()); boolean armed=AlarmEngine.schedule(this,t);
+            closeComposer(); filter=parsed.due()==0?"Inbox":"Upcoming"; refresh();
+            if(parsed.due()>0&&!armed) message("Task saved, but the alarm is NOT armed. Finish setup.");
+            else Toast.makeText(this,parsed.due()==0?"Saved to inbox · no alarm set":"Reminder set · "+relative(parsed.due()),Toast.LENGTH_LONG).show();
+        } catch(Exception e) { message(e.getMessage()==null?"Could not save task":e.getMessage()); }
+    }
+    private void pickTime(Task existing) {
+        String title=existing==null?entry.getText().toString().trim():existing.title;
+        if(title.isEmpty()) { message("Enter the task first."); return; }
+        Calendar calendar=Calendar.getInstance(); if(existing!=null&&existing.due>0) calendar.setTimeInMillis(existing.due);
+        new DatePickerDialog(this,(view,year,month,day)->{
+            new TimePickerDialog(this,(time,hour,minute)->{
+                ZonedDateTime due=LocalDate.of(year,month+1,day).atTime(hour,minute).atZone(ZoneId.systemDefault());
+                if(!due.isAfter(ZonedDateTime.now())) { message("Choose a future time."); return; }
+                Task t=existing==null?new TaskStore(this).add(title,due.toInstant().toEpochMilli(),false):existing;
+                if(existing!=null) { AlarmEngine.cancel(this,t.id); t.due=due.toInstant().toEpochMilli(); t.state="scheduled"; t.dailyHour=hour; t.dailyMinute=minute; new TaskStore(this).put(t); }
+                boolean armed=AlarmEngine.schedule(this,t);
+                if(existing==null) closeComposer(); filter="Upcoming"; refresh();
+                if(armed) Toast.makeText(this,"Reminder set · "+relative(t.due),Toast.LENGTH_LONG).show(); else message("Saved without an active alarm. Finish setup.");
+            },calendar.get(Calendar.HOUR_OF_DAY),calendar.get(Calendar.MINUTE),android.text.format.DateFormat.is24HourFormat(this)).show();
+        },calendar.get(Calendar.YEAR),calendar.get(Calendar.MONTH),calendar.get(Calendar.DAY_OF_MONTH)).show();
+    }
+    private void speak() {
+        Intent i=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_PROMPT,"What do you need to remember?").putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true);
+        try { startActivityForResult(i,41); } catch(ActivityNotFoundException e) { message("Speech input is unavailable. You can type instead."); }
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data) {
+        super.onActivityResult(request,result,data);
+        if(request==41&&result==RESULT_OK&&data!=null) {
+            ArrayList<String> words=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if(words!=null&&!words.isEmpty()) { draft=words.get(0); if(entry!=null) entry.setText(draft); }
+        }
+    }
+    private void setup() {
+        LinearLayout content=Ui.column(this); int p=Ui.dp(this,16); content.setPadding(p,p,p,p);
+        ScrollView scroll=new ScrollView(this); scroll.addView(content);
+        boolean exact=AlarmEngine.canSchedule(this),notify=AlarmEngine.notifications(this);
+        NotificationManager nm=getSystemService(NotificationManager.class);
+        content.addView(Ui.title(this,"A little setup. More peace of mind.",23,Ui.INK));
+        content.addView(Ui.text(this,"Exact alarms: "+(exact?"allowed":"needs permission")+"\nNotifications: "+(notify?"allowed":"needs permission")+"\nFull-screen alarms: "+(Build.VERSION.SDK_INT<34||nm.canUseFullScreenIntent()?"allowed":"needs permission"),14,Ui.MUTED));
+        content.addView(Ui.text(this,"Allow these once, then test with your phone locked. Recheck after system updates or changing notification settings.",15,Ui.MUTED));
+        content.addView(Ui.secondary(this,"1 · Allow notifications",()->{
+            if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},1);
+            else open(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));
+        }));
+        content.addView(Ui.secondary(this,"2 · Allow alarms & reminders",()->open(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())))));
+        if(Build.VERSION.SDK_INT>=34) content.addView(Ui.secondary(this,"3 · Allow full-screen alarms",()->open(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,Uri.parse("package:"+getPackageName())))));
+        content.addView(Ui.secondary(this,"4 · Allow alarms in Do Not Disturb",()->open(new Intent(Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS))));
+        content.addView(Ui.secondary(this,"5 · Check Samsung battery settings",()->open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())))));
+        content.addView(Ui.text(this,"On your S24: App info → Battery → Unrestricted, if available. Also check Settings → Battery → Background usage limits, and keep Still out of Sleeping / Deep sleeping apps.",14,Ui.MUTED));
+        int volume=settings().getInt("volume",70);
+        TextView label=Ui.text(this,"Reminder alarm volume · "+volume+"%",16,Ui.INK); content.addView(label);
+        SeekBar seek=new SeekBar(this); seek.setMin(10); seek.setMax(100); seek.setProgress(volume); content.addView(seek);
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar bar,int progress,boolean user) { if(user) { settings().edit().putInt("volume",progress).apply(); label.setText("Reminder alarm volume · "+progress+"%"); } }
+            public void onStartTrackingTouch(SeekBar bar) {} public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        content.addView(Ui.text(this,"When a reminder rings, Still sets the phone’s alarm volume to this level. Ringer volume is unchanged. Alarms still follow your Do Not Disturb rules.",13,Ui.MUTED));
+        Switch vibration=new Switch(this); vibration.setText("Vibrate while ringing"); vibration.setChecked(settings().getBoolean("vibrate",true));
+        vibration.setOnCheckedChangeListener((b,on)->settings().edit().putBoolean("vibrate",on).apply()); content.addView(vibration);
+        content.addView(Ui.button(this,"Test alarm in 30 seconds",()->{
+            if(!AlarmEngine.canSchedule(this)||!AlarmEngine.notifications(this)) { message("Enable exact alarms and notifications first."); return; }
+            Task t=new TaskStore(this).add("A little reminder to test your setup",System.currentTimeMillis()+30_000,false);
+            boolean armed=AlarmEngine.schedule(this,t); refresh(); Toast.makeText(this,armed?"Test set for 30 seconds. Lock your phone.":"Test saved, but not armed. Check permissions.",Toast.LENGTH_LONG).show();
+        }));
+        content.addView(Ui.text(this,"Validation: try the 30-second alarm while locked, on silent, with DND allowing alarms, offline, and after restarting. Until these pass on your phone, keep an existing alarm as backup. Voice input uses your installed speech provider and may use its online service.",14,Ui.MUTED));
+        content.addView(Ui.text(this,"Still works offline. Force-stopping the app, turning off the phone or revoking permissions can prevent reminders. Reopen Still after a force-stop.",13,Ui.MUTED));
+        new AlertDialog.Builder(this).setTitle("Reminder settings").setView(scroll).setPositiveButton("Done",(d,w)->{ AlarmEngine.restore(this); refresh(); }).show();
+    }
+    private void open(Intent intent) { try { startActivity(intent); } catch(ActivityNotFoundException e) { message("Open this setting manually in Android Settings."); } }
+    private void refresh() { if(entry!=null) entry.clearFocus(); render(); }
+    private void message(String text) { new AlertDialog.Builder(this).setMessage(text).setPositiveButton("OK",null).show(); }
+    private String format(long epoch) { return DateTimeFormatter.ofPattern("EEE, d MMM · h:mm a",Locale.getDefault()).format(Instant.ofEpochMilli(epoch).atZone(ZoneId.systemDefault())); }
+}

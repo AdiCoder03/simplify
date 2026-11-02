@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.still'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig { applicationId 'app.still'; minSdk 31; targetSdk 35; versionCode 2; versionName '0.2.0'; testInstrumentationRunner 'app.still.StillInstrumentation' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    if (project.hasProperty('stillDebugKeystore')) {
+        signingConfigs.debug {
+            storeFile file(project.property('stillDebugKeystore'))
+            storePassword 'android'
+            keyAlias 'stilldebug'
+            keyPassword 'android'
+        }
+    }
+}
