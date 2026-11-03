@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <permission android:name="app.still.permission.DELEGATE_FOOD" android:protectionLevel="signature"/>
+    <uses-permission android:name="app.still.permission.DELEGATE_FOOD"/>
+    <queries><package android:name="app.simplify.savour"/></queries>
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
@@ -10,12 +13,22 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.READ_CALENDAR"/>
+    <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.health.READ_STEPS"/>
+    <uses-permission android:name="android.permission.health.READ_EXERCISE"/>
     <application android:label="Simplify" android:theme="@style/AppTheme" android:icon="@drawable/ic_simplify" android:allowBackup="false" android:supportsRtl="true" android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
         <activity android:name=".AlarmActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" />
         <activity android:name=".WidgetLaunchActivity" android:exported="false" android:excludeFromRecents="true" />
+        <activity android:name=".LifeActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity-alias android:name=".HealthPrivacy" android:targetActivity=".LifeActivity" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter><action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/><category android:name="android.intent.category.HEALTH_PERMISSIONS"/></intent-filter>
+        </activity-alias>
+        <receiver android:name=".life.RoutineReceiver" android:exported="false"/>
         <activity android:name=".ThemeActivity" android:exported="false" />
         <receiver android:name=".VoiceWidget" android:exported="false" android:label="Talk to Simplify">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>

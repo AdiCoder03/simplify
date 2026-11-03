@@ -76,6 +76,9 @@ public final class SimplifyInstrumentation extends Instrumentation {
             for(String label:AgentChecks.run(context)) pass(label);
             for(String label:CaptureChecks.run(this)) pass(label);
             pass(ThemeChecks.run(this));
+            for(String label:CompanionChecks.run(this)) pass(label);
+            for(String label:LifeChecks.run(this)) pass(label);
+            pass(LifeUiChecks.run(this));
             result.putString("stream","\n"+passed.size()+" integration groups passed.\n");
         } catch(Throwable t) {
             result.putString("stream","\nFAILED: "+t+"\n"); resultCode=Activity.RESULT_CANCELED;

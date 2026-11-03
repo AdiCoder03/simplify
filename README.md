@@ -1,8 +1,18 @@
 # Simplify
 
-Version 0.5.0 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
+Version 0.7.0 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
 
 Tell **Ask Simplify** what you need. It can create, list, reschedule, complete, snooze, remove and restore tasks, and remember your default reminder time and snooze duration. It chooses supported defaults and shows assumptions in its receipt.
+
+## Master assistant and separate food app
+
+Simplify now delegates food requests to **Savour**, a separate installable app with its own private food history. Install **Simplify-debug.apk** first, then **Savour-debug.apk**, using the matching supplied signing identity. Say **“Open Savour”**, **“I’m craving something crunchy and spicy”**, or **“Savour, remember I loved crispy paneer from Pind.”** The companion opens with the complete food request and offers an explicit return to Simplify. Capture forms are reviewed before saving.
+
+Savour stores dish/outlet-specific likes, dislikes, notes, confirmed craving tags and separately labelled name-based suggestions. It searches your saved memories and opens saved Swiggy/Zomato restaurant links. It does not yet fetch menus, import order history, place orders or pay. Full details are in [Savour’s guide](savour/README.md).
+
+Explicit food commands can route locally without a cloud model. Simplify’s connected planner can select the same bounded tool for other food requests. Reminder requests retain precedence; “Remind me to order dinner tomorrow” does not launch the food app. The main agent button and voice widget are available when either a model or a trusted Savour companion is connected; the manual override remains available.
+
+The apps exchange only a bounded request and a completion category through a signed, versioned Android handoff. Model credentials, payment information and Savour’s food database are not shared. The project has two independent APK modules in one repository, with a shared documented [handoff contract](contracts/food-handoff-v1.json).
 
 ## Colours and themes
 
@@ -52,8 +62,22 @@ Tools are limited to task management and two preferences. Calendar integration, 
 
 Use Android Studio, JDK 17 and Android SDK 35. Build with `./gradlew assembleDebug assembleDebugAndroidTest` (`gradlew.bat` on Windows). No third-party runtime dependencies are required.
 
-The final build passed **17 integration groups** on an API 35 emulator, including actual alarm delivery, validation, duplicate protection, encrypted storage, mock OAuth/refresh and completed-response handling. Browser sign-in launch was verified. Live subscription authorization and inference are **not yet verified**; the owner chose to test on their S24.
+The final build passed **26 integration groups** on an API 35 emulator, including actual alarm delivery, validation, duplicate protection, encrypted storage, mock OAuth/refresh and completed-response handling. Browser sign-in launch was verified. Live subscription authorization and inference are **not yet verified**; the owner chose to test on their S24.
 
 - [Architecture and extension guide](docs/ARCHITECTURE.md)
 - [Build and test instructions](docs/DEVELOPMENT.md)
 - [Test report](docs/TEST-REPORT.md)
+## Life, calendar and personal memory — 0.7.0
+
+Open **Settings → Life & calendar**, or ask for “morning check-in”, “night check-in”, “weekly review”, “open my calendar” or “about me”. These explicit navigation commands work without a model. Natural calendar/profile/logging requests use the connected planner.
+
+- Morning **09:00**, night **22:00**, weekly **Sunday 15:00** are editable starting schedules. Each routine can be disabled; weekly day/time, activity target, social gap and repeated-nudge frequency are configurable.
+- Calendar access is granted on the phone. Choose a writable calendar once; create single, daily, weekly, monthly or yearly events. Birthdays use yearly all-day dates. Native calendar reminders are saved alongside events. Upcoming events can be included in AI context; disable that independently in Life settings. Event notification behavior belongs to the calendar app.
+- Night check-ins save your account of the day, an optional daily physical-activity total and confirmed social attendance/feedback. Resaving replaces that day's total. Daily totals take precedence over separately logged workouts. Morning check-ins show calendar/reminders and can send your written plan to the agent for review.
+- Weekly review uses the past seven calendar dates. No activity target is assumed; set your own to receive a below-target comparison. Optional Android 14+ Health Connect access reads steps and exercise duration in the foreground. Samsung Health must actually write data there. Health totals stay separate from manual totals; unavailable/empty records never mean zero activity.
+- Social reminders start when the social goal is enabled, defaulting to 14 days without a confirmed log, with a seven-day repeat cooldown. Both are adjustable. A separate daily check still runs if morning/night/weekly check-ins are disabled. Calendar bookings never count as attendance.
+- **About me** is a current, editable private Markdown document with attributed facts, preferences and optional validity dates. Add/edit/remove facts or export a copy. With profile learning enabled, saved check-in notes and existing profile facts are sent to the connected model for quoted updates. Manual edits made during a pending extraction take precedence. Removing a current profile fact does not erase historical check-in notes or exported copies.
+- Event search resolves a matching dated travel city before your current-city fact. You can change the search date/city or explicitly request approximate current location. Only the resolved city is sent, never coordinates. Relevant interests and recent social feedback help rank suggestions.
+- Live event lookup requires a connected model/account that supports web search. Results must link to an official BookMyShow/Misfits page present in response source metadata. Unsupported/failed searches show an honest message and official browse links. No booking/payment occurs.
+
+Calendar, location and Health Connect are optional device permissions. Check-ins use their own gentle notification channel; exact-alarm/notification access is required, and DND can silence that channel. There is no background location or health surveillance. Raw Health Connect records are not sent to AI. App data remains in Android private storage; AI requests still use the online provider.

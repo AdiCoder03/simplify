@@ -40,6 +40,7 @@ public final class AlarmEngine {
     public static void cancel(Context c,int id) { c.getSystemService(AlarmManager.class).cancel(pending(c,id,FIRE)); }
     public static void restore(Context c) {
         channels(c);
+        app.still.life.RoutineReceiver.restore(c);
         for(Task t:new TaskStore(c).all()) schedule(c,t);
     }
     public static List<Task> ringing(Context c) {

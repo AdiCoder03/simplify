@@ -73,7 +73,7 @@ public final class MainActivity extends ThemedActivity {
             TextView description=Ui.text(this,filter.equals("Done")?"Finished tasks will live here.":filter.equals("Inbox")?"Save a thought now. Give it a time later.":"Nothing scheduled. Leave your next\nreminder here, and let it go.",14,Ui.colors(this).muted); description.setGravity(Gravity.CENTER); empty.addView(description);
         }
         LinearLayout bottom=Ui.column(this); bottom.setPadding(p,Ui.dp(this,10),p,Ui.dp(this,10)); bottom.setBackgroundColor(Ui.colors(this).background);
-        boolean agent=CapturePreferences.useAgent(CapturePreferences.connected(this),CapturePreferences.manual(this));
+        boolean agent=CapturePreferences.useAgent(CapturePreferences.canUseAgent(this),CapturePreferences.manual(this));
         bottom.addView(Ui.button(this,agent?"Ask Simplify":"+   Add a reminder",()->{ if(agent) startActivity(new Intent(this,AssistantActivity.class)); else compose(); })); shell.addView(bottom);
         root.setFocusableInTouchMode(true); root.requestFocus(); taskScroll.post(()->taskScroll.scrollTo(0,scrollY));
         if(firstRender) { Ui.appear(root); firstRender=false; }
@@ -188,6 +188,8 @@ public final class MainActivity extends ThemedActivity {
         NotificationManager nm=getSystemService(NotificationManager.class);
         content.addView(Ui.title(this,"A little setup. More peace of mind.",23,Ui.colors(this).ink));
         content.addView(Ui.title(this,"Make Simplify yours",19,Ui.colors(this).ink));
+        content.addView(Ui.text(this,CompanionApps.available(this)?"Connected companion · Savour\nAsk Simplify about food cravings or your saved dishes.":"Food companion · install Savour to connect your food memories.",13,Ui.colors(this).muted));
+        content.addView(Ui.secondary(this,"Life & calendar",()->{ if(setupDialog!=null) setupDialog.dismiss(); startActivity(new Intent(this,LifeActivity.class)); }));
         content.addView(Ui.secondary(this,"Appearance · "+Themes.current(this).name,()->{ if(setupDialog!=null) setupDialog.dismiss(); startActivity(new Intent(this,ThemeActivity.class)); }));
         Switch manual=new Switch(this); manual.setText("Use manual reminder button"); manual.setMinHeight(Ui.dp(this,48)); manual.setChecked(CapturePreferences.manual(this));
         manual.setThumbTintList(android.content.res.ColorStateList.valueOf(Ui.colors(this).accent));

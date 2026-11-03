@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Simplify to Savour handoff v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "request_id", "prompt"],
+  "properties": {
+    "version": {"const": 1},
+    "request_id": {"type": "string", "format": "uuid"},
+    "prompt": {"type": "string", "minLength": 1, "maxLength": 2000}
+  },
+  "$comment": "Transport: explicit Android Intent to app.simplify.savour.HandoffActivity, started for result. Both apps must share a signing identity. The activity requires app.still.permission.DELEGATE_FOOD and verifies the caller is app.still. Result contains version, matching request_id, and outcome saved/reviewed/opened_link/cancelled; no private dish history, tokens, address or payment details are returned."
+}

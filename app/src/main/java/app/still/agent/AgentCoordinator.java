@@ -3,6 +3,7 @@ package app.still.agent;
 import android.content.Context;
 import android.os.*;
 import app.still.auth.*;
+import app.still.CompanionApps;
 import org.json.*;
 import java.time.*;
 import java.util.*;
@@ -38,11 +39,30 @@ public final class AgentCoordinator {
         busy=true; changed();
         worker.submit(()->{
             try {
-                ChatGptAccount account=ChatGptAccount.get(context);
-                PlanningProvider provider=account.connected()?new ChatGptProvider(account,HttpsTransport.system()):new OfflinePlanningProvider();
-                AgentPlan plan=provider.plan(snapshot);
+                org.json.JSONObject lifeState=new app.still.life.LifeStore(context).read();
+                snapshot.life=new JSONObject().put("profile",lifeState.getJSONObject("facts")).put("settings",lifeState.getJSONObject("config")).put("activity_review",new app.still.life.LifeAudit(lifeState,ZonedDateTime.now()).summary());
+                if(lifeState.getJSONObject("config").optBoolean("share_calendar_with_ai",true)) { var calendar=new app.still.life.DeviceCalendar(context); if(calendar.allowed()) try { snapshot.life.put("upcoming_calendar",calendar.upcoming(Instant.now(),Instant.now().plusSeconds(14*86400))); } catch(Exception ignored) {} }
+                AgentPlan plan;
+                if(app.still.life.LifeRequests.direct(input)!=null) plan=app.still.life.LifeRequests.direct(input);
+                else if(CompanionRequests.direct(input)) plan=CompanionRequests.directPlan(input);
+                else { ChatGptAccount account=ChatGptAccount.get(context); PlanningProvider provider=account.connected()?new ChatGptProvider(account,HttpsTransport.system()):new OfflinePlanningProvider(); plan=provider.plan(snapshot); }
+                AgentPlan.Action life=app.still.life.LifeActions.action(plan);
+                if(life!=null) {
+                    if(life.tool.equals("open_life_review")||life.tool.equals("find_social_events")) {
+                        String mode=life.tool.equals("find_social_events")?"events":life.args.getString("mode");
+                        if(!Set.of("home","morning","night","weekly","calendar","social","profile","settings","events").contains(mode)) throw new IllegalArgumentException("Unknown life screen.");
+                        String payload=new JSONObject().put("mode",mode).put("query",life.args.optString("query")).toString();
+                        main.post(()->{ journal.update(id,input,"life_ready",payload); busy=false; changed(); });
+                    } else { String result=app.still.life.LifeActions.execute(context,id,input,life,ZonedDateTime.now()); main.post(()->{ journal.update(id,input,"done",result); busy=false; changed(); }); }
+                    return;
+                }
                 main.post(()->{
                     try {
+                        String food=CompanionRequests.request(plan);
+                        if(food!=null) {
+                            CompanionApps.request(context,id,food); // Validate availability and signature before recording a ready handoff.
+                            journal.update(id,input,"handoff",food); busy=false; changed(); return;
+                        }
                         ActionExecutor executor=new ActionExecutor(repository,AndroidAgentRepository.scheduler(context),ActionRegistry.standard());
                         JSONObject receipt=executor.execute(id,snapshot.revision,plan,ZonedDateTime.now());
                         journal.update(id,input,"done",format(receipt)); busy=false; changed();
@@ -53,6 +73,20 @@ public final class AgentCoordinator {
         });
     }
     private void fail(String id,String input,String error) { journal.update(id,input,"failed",error); busy=false; changed(); }
+    public JSONObject pendingLife() { JSONArray runs=journal.all(); for(int i=0;i<runs.length();i++) { JSONObject run=runs.optJSONObject(i); if(run!=null&&run.optString("status").equals("life_ready")) return run; } return null; }
+    public void openedLife(String id) { JSONObject run=find(id); journal.update(id,run.optString("input"),"life_opened",run.optString("output")); changed(); }
+    public void finishLife(String id,boolean updated) { JSONObject run=find(id); journal.update(id,run.optString("input"),"done",updated?"Your life journal was updated.":"Opened your life review. Changes are saved on the phone when you choose Save."); changed(); }
+    public JSONObject pendingHandoff() {
+        JSONArray runs=journal.all(); for(int i=0;i<runs.length();i++) { JSONObject run=runs.optJSONObject(i); if(run!=null&&run.optString("status").equals("handoff")) return run; } return null;
+    }
+    public void openedHandoff(String id) { JSONObject run=find(id); journal.update(id,run.optString("input"),"opened",run.optString("output")); changed(); }
+    public void failedHandoff(String id,String error) { JSONObject run=find(id); journal.update(id,run.optString("input"),"failed",error); changed(); }
+    public void finishHandoff(String id,String outcome) {
+        JSONObject run=find(id); String text;
+        switch(outcome) { case "saved": text="Savour saved your food feedback."; break; case "reviewed": text="Reviewed your food memories in Savour."; break; case "opened_link": text="Opened a restaurant link. Ordering and payment are handled in Swiggy or Zomato."; break; default: text="Savour closed. Simplify did not place an order."; }
+        journal.update(id,run.optString("input"),"done",text); changed();
+    }
+    private JSONObject find(String id) { JSONArray runs=journal.all(); for(int i=0;i<runs.length();i++) { JSONObject run=runs.optJSONObject(i); if(run!=null&&run.optString("id").equals(id)) return run; } throw new IllegalStateException("That handoff is no longer in history."); }
     private static String friendly(Exception e) {
         if(e instanceof JSONException) return "The AI returned an invalid plan. No new actions were applied.";
         if(e instanceof java.net.UnknownHostException||e instanceof java.net.SocketTimeoutException) return "Could not reach ChatGPT. Your saved reminders still work offline. Tap Retry when connected.";

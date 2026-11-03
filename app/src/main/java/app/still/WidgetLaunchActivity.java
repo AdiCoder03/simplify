@@ -7,7 +7,7 @@ import android.os.Bundle;
 public final class WidgetLaunchActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        startActivity(CapturePreferences.voiceIntent(this,CapturePreferences.connected(this)));
+        startActivity(CapturePreferences.voiceIntent(this,CapturePreferences.canUseAgent(this)));
         finish();
     }
 }

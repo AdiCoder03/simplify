@@ -37,3 +37,15 @@ Physical S24 check: version 0.4.0 installed as an in-place update. The large Ask
 The emulator runner passes 17 integration groups. New coverage checks preset and custom foreground contrast against surfaces and gradients, persistence, invalid-input rejection without changing the previous selection, safe unknown-theme fallback and RemoteViews tint application for every preset. Home screens for Harry Potter, Mountain and Beach and the dark agent screen were visually inspected. Existing task/voice/account checks remain passing.
 
 The final 0.5.0 APK installed successfully as an in-place update on the connected S24; installed version was verified. Theme selection on the physical phone is left to the owner.
+
+## Separate Savour app and master delegation — Simplify 0.6.0 / Savour 0.1.0
+
+The master suite passes 19 integration groups, including explicit local food routing, reminder precedence, fixed signed target, rejection of mixed tool batches and a real Simplify → Savour → Simplify request/result round trip. The companion suite passes five independent groups for durable feedback/outlet records, evidence-based craving ranking and constraints, official ordering-link validation, protocol/capture validation and preservation of corrupt storage. Tests use a disposable emulator and synthetic data, with no purchases or real model calls.
+
+## Calendar, check-ins, activity, social goals and About me — 0.7.0
+
+Final emulator run: **26 Simplify integration groups passed**, alongside **5 Savour groups**. Added checks cover receipt retry isolation; nightly-total/workout reconciliation; a 14-day social gap; attributed profile additions/removal and date-aware city selection; configurable daily/weekly schedules and DST; calendar input and mixed-tool rejection; official event-source verification and fabricated URL rejection; actual Calendar Provider insertion of a yearly all-day event and reminder with duplicate-safe retry; every new life screen and resaving a night check-in without duplicate daily totals.
+
+The calendar test uses its own temporary local emulator calendar and restores the previous selection. UI fixtures disable profile inference and restore the prior journal afterward. No production account, health records, event purchase or phone database is used. The UI test locator initially matched a label instead of an input; this test-only error was corrected and the complete suite passed afterward.
+
+Live subscription inference/profile extraction/web search, Health Connect data supplied by Samsung Health, real speech transcription and physical Samsung delivery of the new check-in notifications remain unverified. Event source tests verify response handling, not live service eligibility. The phone was disconnected during final 0.7.0 packaging; the supplied APK is ready for an in-place update. Permissions are granted by the user on the phone.

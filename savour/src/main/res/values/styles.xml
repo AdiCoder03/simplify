@@ -1,0 +1,6 @@
+<resources><style name="FoodTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:fontFamily">sans</item><item name="android:colorAccent">#A84835</item>
+    <item name="android:windowBackground">#FFF8F0</item><item name="android:statusBarColor">#FFF8F0</item><item name="android:navigationBarColor">#FFF8F0</item>
+    <item name="android:windowLightStatusBar">true</item><item name="android:windowLightNavigationBar">true</item>
+    <item name="android:windowSplashScreenBackground">#FFF8F0</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_savour</item>
+</style></resources>

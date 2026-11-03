@@ -35,7 +35,7 @@ Add a model service by implementing PlanningProvider while retaining the executo
 
 ## Limits
 
-Requests are serialized, with at most eight actions and one stale-context replan. Inputs over 2,000 characters are rejected. The journal retains 100 runs; planning receives six recent completed turns. Execution receipts are retained for retry safety. No continuous health monitor, unbounded autonomous loop, calendar integration, cross-device sync or export exists. Device permissions and Samsung background restrictions remain external requirements.
+Requests are serialized, with at most eight actions and one stale-context replan. Inputs over 2,000 characters are rejected. The journal retains 100 runs; planning receives six recent completed turns. Execution receipts are retained for retry safety. No continuous health monitor, unbounded autonomous loop or cross-device sync exists. Profile Markdown export is available; it is not a full journal backup. Device permissions and Samsung background restrictions remain external requirements.
 
 ## Capture and widget boundary
 
@@ -48,3 +48,27 @@ Agent delete_task writes a deleted tombstone in the existing atomic transaction;
 ThemePalette is an immutable semantic palette. Themes owns the preset registry, strict opaque RGB input validation, local appearance preferences, contrast rules and an immutable cache keyed by saved values. Ui reads these roles instead of mutable global colors. ThemedActivity applies the native light/dark control style before inflation and recreates existing screens on return when appearance changes. ThemeActivity is the preview/customization UI. ThemeArtwork draws original low-opacity vector motifs, with no image downloads or animation loop. VoiceWidget uses the same palette and refreshes all bound instances on selection.
 
 To add a preset, register its palette, optional platform accent style and motif; theme contrast/widget checks cover every preset automatically. Keep warning colors and foreground roles distinct from decorative accents. Custom colors retain the chosen RGB values while text shades are adjusted for readability. Appearance remains outside AI tool preferences and cannot alter account or alarm settings.
+
+## Master and companion boundary
+
+The app module is Simplify; the savour module produces the separate app.simplify.savour APK with no compile dependency on Simplify. CompanionRequests provides explicit offline food routing and validates the open_food_app tool. The planner can select that tool, but it must be the only action in a plan: cross-app UI handoffs are not mixed with atomic reminder transactions. CompanionApps fixes the target component and checks its signing identity.
+
+AgentCoordinator journals a handoff-ready state, and the foreground AssistantActivity claims it before startActivityForResult. Opened handoffs are not automatically replayed after process loss; the user can reopen them. The active request ID survives recreation. Results must have the expected protocol version and request ID, and map to a closed set of human-readable outcomes; opening a restaurant link is never reported as a completed purchase.
+
+Savour’s HandoffActivity requires a signature permission defined by Simplify, verifies app.still as caller with matching signatures, and validates UUID/version/prompt bounds. It starts its own FoodActivity for review. The exported launcher ignores unverified handoff extras, preventing a caller from impersonating Simplify through the launcher. Only saved/reviewed/opened_link/cancelled returns; food records, credentials, address and payment details stay out of the protocol. Both supplied builds use the same development key; other distributors must configure a stable shared signing identity.
+
+To add another companion, add a distinct explicit contract, allowlisted package/signature checks, a narrow planner tool and result mapping, plus a real round-trip test. Do not add generic package, URL, shell or payment execution parameters.
+
+## Life feature boundaries — 0.7.0
+
+`LifeStore` owns the versioned local journal, configuration, sourced profile and durable mutation receipts. JSON changes commit atomically; unreadable data is preserved. `about-me.md` is an AtomicFile projection of current canonical facts and can be regenerated. The profile has typed city/travel/interest/preference facts with optional dates. Quote attribution is validated before applying the entire extraction batch. Explicit removal or a no-longer-true statement is required for model deletion; the UI can remove a fact directly. `ProfileLearner` rejects stale extractions if manual facts changed while inference ran.
+
+`LifeAudit` computes manual seven-day totals, giving nightly daily totals precedence over separate workouts for that date. It never adds Health Connect totals or infers absence from missing records. `HealthBridge` requests only foreground READ_STEPS/READ_EXERCISE and handles no permission, absent records and unsupported devices. `RoutineSchedule` computes local calendar occurrences. `RoutineReceiver` owns a gentle notification channel, exact scheduled check-ins and a separate daily social-goal assessment with a configurable gap/cooldown. AlarmEngine restores these after boot/time changes; existing ringing reminder behavior stays separate.
+
+`DeviceCalendar` adapts Android Calendar Provider, with a selected writable calendar and a bounded recurrence vocabulary. An event and its reminder are inserted in one provider batch. A custom-app UUID marker deduplicates retries, including an interrupted receipt write. No attendee/invitation API is exposed. `CalendarEventSpec` validates lengths/dates/duration and UTC midnight semantics for all-day dates. Calendar permission and notification behavior remain device-owned.
+
+`LifeActions` handles one independent life operation per plan, outside the reminder transaction. Provider/network work executes on the coordinator worker. Calendar/profile mutations cannot be combined with reminder changes and partially apply a mixed batch. UI navigation uses journaled ready/opened states and a private foreground activity with a request-ID result. `PlanningContext` includes the canonical profile, settings, manual audit and optionally upcoming calendar. `ToolCatalog` is the model schema; explicit navigation is also available offline through `LifeRequests`.
+
+`EventDiscovery` sends only chosen city/date/query, interests and recent event feedback. It requests official-domain web search, accepts only a completed response, and requires a returned official HTTPS URL to occur in actual source/annotation metadata. It is a source check, not proof of ticket availability or semantic accuracy. Live support depends on account/model eligibility; fallback is official browsing, never invented listings. Location is foreground coarse-only and resolves city locally through Geocoder. Bookings and payments stay outside Simplify.
+
+Extend these by adding typed adapters/pure computations and emulator coverage. Keep shared profile context distinct from raw sensor data and validate every external result before side effects. No background inference loop or external backend is introduced.

@@ -7,6 +7,9 @@ import org.json.*;
 /** Partial streaming output can never trigger an action. Only response.completed is accepted. */
 public final class ResponseStream {
     public static String read(InputStream stream) throws Exception {
+        return text(completed(stream));
+    }
+    public static JSONObject completed(InputStream stream) throws Exception {
         BufferedReader reader=new BufferedReader(new InputStreamReader(stream,StandardCharsets.UTF_8)); String line; StringBuilder data=new StringBuilder(); int total=0; long deadline=System.currentTimeMillis()+120000;
         while((line=reader.readLine())!=null) {
             if(Thread.currentThread().isInterrupted()) throw new InterruptedException();
@@ -21,12 +24,15 @@ public final class ResponseStream {
                 }
                 if(type.equals("response.completed")) {
                     JSONObject response=payload.getJSONObject("response"); if(!response.optString("status","completed").equals("completed")) throw new IOException("AI response is incomplete.");
-                    StringBuilder text=new StringBuilder(); JSONArray output=response.getJSONArray("output");
-                    for(int i=0;i<output.length();i++) { JSONObject item=output.getJSONObject(i); if(!item.optString("type").equals("message")) continue; JSONArray content=item.optJSONArray("content"); if(content==null) continue; for(int j=0;j<content.length();j++) { JSONObject part=content.getJSONObject(j); if(part.optString("type").equals("refusal")) throw new IOException("The model declined this request. No actions were taken."); if(part.optString("type").equals("output_text")) text.append(part.getString("text")); } }
-                    if(text.length()==0||text.length()>24000) throw new IOException("The model returned no usable completed plan."); return text.toString();
+                    text(response); return response;
                 }
             }
         }
         throw new IOException("The AI connection ended before the response completed. No actions were taken.");
+    }
+    public static String text(JSONObject response) throws Exception {
+        StringBuilder text=new StringBuilder(); JSONArray output=response.getJSONArray("output");
+        for(int i=0;i<output.length();i++) { JSONObject item=output.getJSONObject(i); if(!item.optString("type").equals("message")) continue; JSONArray content=item.optJSONArray("content"); if(content==null) continue; for(int j=0;j<content.length();j++) { JSONObject part=content.getJSONObject(j); if(part.optString("type").equals("refusal")) throw new IOException("The model declined this request. No actions were taken."); if(part.optString("type").equals("output_text")) text.append(part.getString("text")); } }
+        if(text.length()==0||text.length()>24000) throw new IOException("The model returned no usable completed plan."); return text.toString();
     }
 }

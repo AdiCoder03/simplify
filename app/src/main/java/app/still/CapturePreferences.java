@@ -11,6 +11,7 @@ public final class CapturePreferences {
         try { return ChatGptAccount.get(context).connected(); } catch(IllegalStateException e) { return false; }
     }
     public static boolean manual(Context context) { return context.getSharedPreferences("settings",0).getBoolean("manual_capture",false); }
+    public static boolean canUseAgent(Context context) { return connected(context)||CompanionApps.available(context); }
     public static void manual(Context context,boolean value) { context.getSharedPreferences("settings",0).edit().putBoolean("manual_capture",value).apply(); }
     public static Intent voiceIntent(Context context,boolean connected) {
         return new Intent(context,connected?AssistantActivity.class:MainActivity.class).setAction(VOICE)
