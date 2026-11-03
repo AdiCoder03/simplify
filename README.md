@@ -1,6 +1,6 @@
 # Simplify
 
-Version 0.7.0 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
+Version 0.8.0 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
 
 Tell **Ask Simplify** what you need. It can create, list, reschedule, complete, snooze, remove and restore tasks, and remember your default reminder time and snooze duration. It chooses supported defaults and shows assumptions in its receipt.
 
@@ -62,7 +62,7 @@ Tools are limited to task management and two preferences. Calendar integration, 
 
 Use Android Studio, JDK 17 and Android SDK 35. Build with `./gradlew assembleDebug assembleDebugAndroidTest` (`gradlew.bat` on Windows). No third-party runtime dependencies are required.
 
-The final build passed **26 integration groups** on an API 35 emulator, including actual alarm delivery, validation, duplicate protection, encrypted storage, mock OAuth/refresh and completed-response handling. Browser sign-in launch was verified. Live subscription authorization and inference are **not yet verified**; the owner chose to test on their S24.
+The final build passed **28 integration groups** on an API 35 emulator, including actual alarm delivery, validation, duplicate protection, encrypted storage, mock OAuth/refresh and completed-response handling. Browser sign-in launch was verified. Live subscription authorization and inference are **not yet verified**; the owner chose to test on their S24.
 
 - [Architecture and extension guide](docs/ARCHITECTURE.md)
 - [Build and test instructions](docs/DEVELOPMENT.md)
@@ -81,3 +81,11 @@ Open **Settings → Life & calendar**, or ask for “morning check-in”, “nig
 - Live event lookup requires a connected model/account that supports web search. Results must link to an official BookMyShow/Misfits page present in response source metadata. Unsupported/failed searches show an honest message and official browse links. No booking/payment occurs.
 
 Calendar, location and Health Connect are optional device permissions. Check-ins use their own gentle notification channel; exact-alarm/notification access is required, and DND can silence that channel. There is no background location or health surveillance. Raw Health Connect records are not sent to AI. App data remains in Android private storage; AI requests still use the online provider.
+
+## Calm home and paired appearance — 0.8.0 / Savour 0.2.0
+
+Both apps default to **dark mode**, independently of Android's system setting. Every preset—Calm, Harry Potter, Mountain, Beach and Ember—has distinct light and dark palettes. Switch mode in Simplify's **Settings → Appearance** or Savour's **Appearance** screen. Custom canvas/accent values are saved separately for each mode. Existing theme selection is kept; old custom colours remain available in the light palette. Native dialogs, fields, cards, system bars and the Simplify widget follow the chosen mode. Preferences belong to each app, so changing Savour does not unexpectedly recolour Simplify.
+
+Simplify home is now a quiet illustrated space, not a schedule. Future reminders are tucked behind **Reminders**. An unfinished reminder that is due now surfaces **“How's it going?”** with Done and Snooze actions. Completed, deleted, inbox and future reminders do not demand attention. Home reassesses the moment while visible, without changing a draft mid-typing.
+
+Type directly in the home message bar. The microphone fills a reviewable draft; sending uses the connected agent, or manual reminder capture when unconnected/overridden. The same compact bar appears in the agent conversation. While typing the mic hides, leaving a small send control next to the field, with an IME Send action. Home shortcuts are smaller and separated from the bar. Touch targets remain 48 dp. The scene contracts above the keyboard. Widget speech retains its existing automatic agent submission behavior.

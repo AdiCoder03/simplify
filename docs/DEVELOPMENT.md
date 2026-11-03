@@ -29,11 +29,11 @@ For integration tests, install the app and Android test APKs on a disposable API
 adb shell am instrument -w app.still.test/app.still.SimplifyInstrumentation
 ```
 
-The custom runner reports 19 integration groups and cleans tasks whose title starts with `TEST · `. Do not use it against personal task data. See README for tested behaviours and limitations.
+The custom runner reports 28 integration groups and cleans tasks whose title starts with `TEST · `. Do not use it against personal task data. See README for tested behaviours and limitations.
 
 ## Signing and secrets
 
-Android Studio uses its standard development key by default. An existing development key can be selected using the `simplifyDebugKeystore` (legacy `stillDebugKeystore` also accepted) Gradle property in your local Gradle user settings. It must have alias `stilldebug` and development password `android`; this option is for local development, not release signing. Signing keys, local paths and build outputs are excluded from Git. Keep the signing key consistent when updating an installed app to avoid uninstalling it and losing tasks.
+Android Studio uses its standard development key by default. An existing development key can be selected using the `simplifyDebugKeystore` (legacy `stillDebugKeystore` also accepted) Gradle property in your local Gradle user settings. Configure its alias and passwords through private local Gradle user properties; this option is for local development, not release signing. Signing keys, local paths and build outputs are excluded from Git. Keep the signing key consistent when updating an installed app to avoid uninstalling it and losing tasks.
 
 ## Screens
 
@@ -57,14 +57,18 @@ The launcher widget uses AppWidgetProvider/RemoteViews and a direct activity Pen
 
 ## Themes
 
-Settings → Appearance offers Calm, Harry Potter, Mountain, Beach and custom background/accent colours. Presets and custom extremes are checked for foreground contrast, persistent selection, invalid-input preservation and widget RemoteViews tint application. Previews are saved separately as local deliverables; no phone screenshots are published.
+Settings → Appearance offers Calm, Harry Potter, Mountain, Beach, Ember and mode-specific custom background/accent colours. Presets and custom extremes are checked for foreground contrast, persistent selection, invalid-input preservation and widget RemoteViews tint application. Previews are saved separately as local deliverables; no phone screenshots are published.
 
 ## Companion development
 
-The root build produces both :app and :savour debug APKs. Install Simplify first, then the same-signed Savour APK before running the master instrumentation suite: its new round-trip checks require the real companion. Run Savour’s independent five-group suite with `adb shell am instrument -w app.simplify.savour.test/app.simplify.savour.FoodInstrumentation`. Both runners are for disposable emulators. See savour/README.md and contracts/food-handoff-v1.json.
+The root build produces both :app and :savour debug APKs. Install Simplify first, then the same-signed Savour APK before running the master instrumentation suite: its new round-trip checks require the real companion. Run Savour’s independent six-group suite with `adb shell am instrument -w app.simplify.savour.test/app.simplify.savour.FoodInstrumentation`. Both runners are for disposable emulators. See savour/README.md and contracts/food-handoff-v1.json.
 
 ## Calendar and life feature development
 
 The `life` package separates canonical persistence, audit/schedule computation, native calendar, optional health, profile extraction and event discovery from `LifeActivity` presentation. Add schemas to ToolCatalog and route through LifeActions; one life action is independent of reminder batches. Preserve UUID receipts and Calendar Provider duplicate markers. Source attribution and stale-extraction protection must remain when changing profile learning.
 
 For emulator integration tests, grant READ_CALENDAR and WRITE_CALENDAR to app.still **on the disposable emulator only**. LifeChecks creates/removes its own local test calendar and restores the prior calendar selection. LifeUiChecks snapshots/restores the life journal and uses synthetic notes with profile inference disabled. Never run these tests against a personal phone. Health Connect needs a real permission grant and a data-writing source for live validation; empty emulator data is not a successful health-sync test.
+
+## Local signing configuration
+
+Both apps use Android's standard debug signer when no explicit signing file is configured. To build compatible updates to an existing installation, keep the signing file outside the repository and configure its path with `simplifyDebugKeystore` (legacy `stillDebugKeystore` is supported). Set `simplifyDebugKeyAlias`, `simplifyDebugStorePassword` and `simplifyDebugKeyPassword` in your private Gradle user properties as well. Signing passwords and keystore files must not be committed. Both companion APKs need the same signing identity for delegation.

@@ -13,7 +13,7 @@ import java.util.*;
 import java.util.regex.*;
 
 /** Local food-memory UI; no account, network permission, embedded model key or automatic purchase. */
-public final class FoodActivity extends Activity {
+public final class FoodActivity extends FoodThemedActivity {
     private FoodRepository repository; private LinearLayout results; private EditText search;
     private String query="",place="",requestId="",outcome="reviewed"; private boolean likedOnly=true;
     private final Handler main=new Handler(Looper.getMainLooper()); private final Runnable update=this::showResults;
@@ -31,13 +31,13 @@ public final class FoodActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle state) { state.putString("query",query); state.putString("place",place); state.putBoolean("liked_only",likedOnly); state.putString("outcome",outcome); if(editor!=null&&editor.isShowing()&&captureEditor!=null) { captureEditor.run(); state.putString("editor",editing.json().toString()); } super.onSaveInstanceState(state); }
     @Override protected void onDestroy() { main.removeCallbacksAndMessages(null); if(editor!=null) editor.dismiss(); super.onDestroy(); }
     private void render() {
-        LinearLayout shell=FoodUi.column(this); shell.setBackgroundColor(FoodUi.BG); setContentView(shell); FoodUi.bars(this); int p=FoodUi.dp(this,22);
+        LinearLayout shell=FoodUi.column(this); shell.setBackgroundColor(FoodUi.colors(this).background); setContentView(shell); FoodUi.bars(this); int p=FoodUi.dp(this,22);
         shell.setOnApplyWindowInsetsListener((v,i)->{ var bars=i.getInsets(WindowInsets.Type.systemBars()); shell.setPadding(0,bars.top,0,Math.max(bars.bottom,i.getInsets(WindowInsets.Type.ime()).bottom)); return i; });
-        LinearLayout header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setPadding(p,0,p,0); header.addView(FoodUi.title(this,"savour.",30,FoodUi.INK),new LinearLayout.LayoutParams(0,-2,1)); header.addView(FoodUi.button(this,"Your taste",this::preferences,false),new LinearLayout.LayoutParams(-2,-2)); shell.addView(header);
-        LinearLayout intro=FoodUi.column(this); intro.setPadding(p,0,p,FoodUi.dp(this,8)); intro.addView(FoodUi.title(this,"Find the feeling.\nRemember the dish.",28,FoodUi.INK));
+        LinearLayout header=new LinearLayout(this); header.setGravity(Gravity.CENTER_VERTICAL); header.setPadding(p,0,p,0); header.addView(FoodUi.title(this,"savour.",30,FoodUi.colors(this).ink),new LinearLayout.LayoutParams(0,-2,1)); header.addView(FoodUi.button(this,"Appearance",()->startActivity(new Intent(this,FoodAppearanceActivity.class)),false),new LinearLayout.LayoutParams(-2,-2)); LinearLayout.LayoutParams tasteLayout=new LinearLayout.LayoutParams(-2,-2); tasteLayout.setMargins(FoodUi.dp(this,8),0,0,0); header.addView(FoodUi.button(this,"Your taste",this::preferences,false),tasteLayout); shell.addView(header);
+        LinearLayout intro=FoodUi.column(this); intro.setPadding(p,0,p,FoodUi.dp(this,8)); intro.addView(FoodUi.title(this,"Find the feeling.\nRemember the dish.",28,FoodUi.colors(this).ink));
         if(!requestId.isEmpty()) intro.addView(FoodUi.button(this,"‹  Back to Simplify",this::finish,false));
-        search=new EditText(this); search.setText(query); search.setHint("Crunchy and spicy, but not greasy…"); search.setTextSize(15); search.setTextColor(FoodUi.INK); search.setHintTextColor(FoodUi.MUTED); search.setSingleLine(); search.setContentDescription("Search cravings or dishes"); search.setPadding(FoodUi.dp(this,14),FoodUi.dp(this,12),FoodUi.dp(this,14),FoodUi.dp(this,12)); search.setBackground(FoodUi.shape(Color.WHITE,FoodUi.dp(this,16))); intro.addView(search);
-        LinearLayout actions=new LinearLayout(this); actions.addView(FoodUi.button(this,"Speak",this::speak,false),new LinearLayout.LayoutParams(0,-2,1)); actions.addView(FoodUi.button(this,place.isEmpty()?"All places":place,this::choosePlace,false),new LinearLayout.LayoutParams(0,-2,1)); intro.addView(actions);
+        search=new EditText(this); search.setText(query); search.setHint("Crunchy and spicy, but not greasy…"); search.setTextSize(15); search.setTextColor(FoodUi.colors(this).ink); search.setHintTextColor(FoodUi.colors(this).muted); search.setSingleLine(); search.setContentDescription("Search cravings or dishes"); search.setPadding(FoodUi.dp(this,14),FoodUi.dp(this,12),FoodUi.dp(this,14),FoodUi.dp(this,12)); search.setBackground(FoodUi.shape(FoodUi.colors(this).card,FoodUi.dp(this,16))); intro.addView(search);
+        LinearLayout actions=new LinearLayout(this); actions.addView(FoodUi.button(this,"Speak",this::speak,false),new LinearLayout.LayoutParams(0,-2,1)); actions.addView(FoodUi.button(this,place.isEmpty()?"All places":place,this::choosePlace,false),new LinearLayout.LayoutParams(0,-2,1)); intro.addView(space(10)); for(int n=0;n<actions.getChildCount();n++) { LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)actions.getChildAt(n).getLayoutParams(); lp.setMargins(n==0?0:FoodUi.dp(this,8),0,0,0); } intro.addView(actions);
         Switch liked=new Switch(this); liked.setText("Only dishes I liked"); liked.setMinHeight(FoodUi.dp(this,48)); liked.setChecked(likedOnly); liked.setOnCheckedChangeListener((button,value)->{ likedOnly=value; showResults(); }); intro.addView(liked); shell.addView(intro);
         ScrollView scroll=new ScrollView(this); scroll.setVerticalScrollBarEnabled(false); results=FoodUi.column(this); results.setPadding(p,0,p,FoodUi.dp(this,12)); scroll.addView(results); shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         LinearLayout bottom=FoodUi.column(this); bottom.setPadding(p,FoodUi.dp(this,8),p,FoodUi.dp(this,8)); bottom.addView(FoodUi.button(this,"+  Remember a dish",()->edit(new Dish()),true)); shell.addView(bottom);
@@ -45,16 +45,17 @@ public final class FoodActivity extends Activity {
         search.setOnEditorActionListener((v,action,event)->{ showResults(); ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(search.getWindowToken(),0); search.clearFocus(); return true; });
         shell.setFocusableInTouchMode(true); shell.requestFocus(); showResults();
     }
+    private View space(int n) { View v=new View(this); v.setLayoutParams(new LinearLayout.LayoutParams(1,FoodUi.dp(this,n))); return v; }
     private void showResults() {
         if(results==null||isDestroyed()) return; results.removeAllViews();
         try {
             List<Dish> all=repository.all(); List<TasteMatcher.Match> found=TasteMatcher.find(all,query,place,likedOnly);
-            results.addView(FoodUi.text(this,found.size()+" food memories"+(query.isBlank()?"":" · matched to your request"),13,FoodUi.MUTED));
-            if(found.isEmpty()) { LinearLayout empty=FoodUi.card(this,results); empty.addView(FoodUi.title(this,all.isEmpty()?"Your next favourite starts here.":"No saved match yet.",23,FoodUi.INK)); empty.addView(FoodUi.text(this,all.isEmpty()?"Save a dish, its exact outlet, what you liked and what you didn’t. Next time, search by the feeling you want.":"Try fewer cravings, another place, or include dishes you didn’t like. Savour only recommends from your saved memories.",15,FoodUi.MUTED)); }
+            results.addView(FoodUi.text(this,found.size()+" food memories"+(query.isBlank()?"":" · matched to your request"),13,FoodUi.colors(this).muted));
+            if(found.isEmpty()) { LinearLayout empty=FoodUi.card(this,results); empty.addView(FoodUi.title(this,all.isEmpty()?"Your next favourite starts here.":"No saved match yet.",23,FoodUi.colors(this).ink)); empty.addView(FoodUi.text(this,all.isEmpty()?"Save a dish, its exact outlet, what you liked and what you didn’t. Next time, search by the feeling you want.":"Try fewer cravings, another place, or include dishes you didn’t like. Savour only recommends from your saved memories.",15,FoodUi.colors(this).muted)); }
             for(TasteMatcher.Match match:found) {
-                Dish d=match.dish; LinearLayout card=FoodUi.card(this,results); card.addView(FoodUi.text(this,d.rating==1?"♥  LIKED":d.rating<0?"DIDN’T LIKE":"NEUTRAL",11,FoodUi.ACCENT)); card.addView(FoodUi.title(this,d.name,21,FoodUi.INK)); card.addView(FoodUi.text(this,d.place(),14,FoodUi.MUTED)); card.addView(FoodUi.text(this,match.reason,13,FoodUi.MUTED)); card.addView(FoodUi.button(this,"Review & order",()->detail(d),false));
+                Dish d=match.dish; LinearLayout card=FoodUi.card(this,results); card.addView(FoodUi.text(this,d.rating==1?"♥  LIKED":d.rating<0?"DIDN’T LIKE":"NEUTRAL",11,FoodUi.colors(this).accentText)); card.addView(FoodUi.title(this,d.name,21,FoodUi.colors(this).ink)); card.addView(FoodUi.text(this,d.place(),14,FoodUi.colors(this).muted)); card.addView(FoodUi.text(this,match.reason,13,FoodUi.colors(this).muted)); card.addView(FoodUi.button(this,"Review & order",()->detail(d),false));
             }
-        } catch(Exception e) { results.addView(FoodUi.text(this,e.getMessage(),15,FoodUi.ACCENT)); }
+        } catch(Exception e) { results.addView(FoodUi.text(this,e.getMessage(),15,FoodUi.colors(this).accentText)); }
     }
     private void choosePlace() {
         try { TreeSet<String> places=new TreeSet<>(); for(Dish d:repository.all()) places.add(d.place()); List<String> options=new ArrayList<>(List.of("All places")); options.addAll(places); new AlertDialog.Builder(this).setTitle("Choose a restaurant & outlet").setItems(options.toArray(new String[0]),(dialog,index)->{ place=index==0?"":options.get(index); render(); }).show(); } catch(Exception e) { toast(e.getMessage()); }
@@ -62,29 +63,29 @@ public final class FoodActivity extends Activity {
     private void detail(Dish d) {
         final Dialog[] detail={null};
         LinearLayout body=FoodUi.column(this); int p=FoodUi.dp(this,18); body.setPadding(p,p,p,p); ScrollView scroll=new ScrollView(this); scroll.addView(body);
-        body.addView(FoodUi.title(this,d.name,25,FoodUi.INK)); body.addView(FoodUi.text(this,d.place(),15,FoodUi.MUTED));
-        body.addView(FoodUi.text(this,"Satisfied: "+join(d.satisfied)+"\nDidn’t work: "+join(d.disliked)+"\nSuggested only: "+join(d.suggested),14,FoodUi.MUTED));
-        body.addView(FoodUi.text(this,d.notes.isBlank()?"No tasting notes yet.":d.notes,16,FoodUi.INK));
+        body.addView(FoodUi.title(this,d.name,25,FoodUi.colors(this).ink)); body.addView(FoodUi.text(this,d.place(),15,FoodUi.colors(this).muted));
+        body.addView(FoodUi.text(this,"Satisfied: "+join(d.satisfied)+"\nDidn’t work: "+join(d.disliked)+"\nSuggested only: "+join(d.suggested),14,FoodUi.colors(this).muted));
+        body.addView(FoodUi.text(this,d.notes.isBlank()?"No tasting notes yet.":d.notes,16,FoodUi.colors(this).ink));
         body.addView(FoodUi.button(this,"Edit memory / add feedback",()->{ if(detail[0]!=null) detail[0].dismiss(); edit(d); },false));
         if(!d.swiggy.isBlank()) body.addView(FoodUi.button(this,"Open restaurant on Swiggy",()->order(d.swiggy,"swiggy"),true));
         if(!d.zomato.isBlank()) body.addView(FoodUi.button(this,"Open restaurant on Zomato",()->order(d.zomato,"zomato"),true));
-        body.addView(FoodUi.text(this,"Ordering opens your saved restaurant or dish link. Review the live menu, address and payment there. Savour does not place or pay for an order.",13,FoodUi.MUTED));
-        if(d.swiggy.isBlank()&&d.zomato.isBlank()) body.addView(FoodUi.text(this,"Add a full Swiggy or Zomato restaurant link in Edit to order from this memory.",14,FoodUi.ACCENT));
-        if(d.history.length()>1) { body.addView(FoodUi.title(this,"Past feedback",18,FoodUi.INK)); for(int i=d.history.length()-2;i>=Math.max(0,d.history.length()-5);i--) { JSONObject event=d.history.optJSONObject(i); if(event!=null) body.addView(FoodUi.text(this,new java.text.SimpleDateFormat("d MMM yyyy",Locale.getDefault()).format(new Date(event.optLong("at")))+" · "+event.optString("notes",""),13,FoodUi.MUTED)); } }
+        body.addView(FoodUi.text(this,"Ordering opens your saved restaurant or dish link. Review the live menu, address and payment there. Savour does not place or pay for an order.",13,FoodUi.colors(this).muted));
+        if(d.swiggy.isBlank()&&d.zomato.isBlank()) body.addView(FoodUi.text(this,"Add a full Swiggy or Zomato restaurant link in Edit to order from this memory.",14,FoodUi.colors(this).accentText));
+        if(d.history.length()>1) { body.addView(FoodUi.title(this,"Past feedback",18,FoodUi.colors(this).ink)); for(int i=d.history.length()-2;i>=Math.max(0,d.history.length()-5);i--) { JSONObject event=d.history.optJSONObject(i); if(event!=null) body.addView(FoodUi.text(this,new java.text.SimpleDateFormat("d MMM yyyy",Locale.getDefault()).format(new Date(event.optLong("at")))+" · "+event.optString("notes",""),13,FoodUi.colors(this).muted)); } }
         body.addView(FoodUi.button(this,"Delete memory",()->new AlertDialog.Builder(this).setTitle("Delete this food memory?").setMessage(d.name+" at "+d.place()).setNegativeButton("Keep",null).setPositiveButton("Delete",(dialog,which)->{ try { repository.remove(d.id); if(detail[0]!=null) detail[0].dismiss(); showResults(); toast("Memory deleted."); } catch(Exception e) { toast(e.getMessage()); } }).show(),false));
         detail[0]=new AlertDialog.Builder(this).setView(scroll).setPositiveButton("Done",null).show();
     }
     private void edit(Dish original) {
         try {
-            Dish draft=Dish.from(original.json()); if(editor!=null) editor.dismiss(); Dialog dialog=new Dialog(this); editor=dialog; editing=draft; LinearLayout body=FoodUi.column(this); int p=FoodUi.dp(this,22); body.setPadding(p,p,p,p); body.setBackgroundColor(FoodUi.BG);
-            body.addView(FoodUi.title(this,"A dish worth remembering.",25,FoodUi.INK));
+            Dish draft=Dish.from(original.json()); if(editor!=null) editor.dismiss(); Dialog dialog=new Dialog(this); editor=dialog; editing=draft; LinearLayout body=FoodUi.column(this); int p=FoodUi.dp(this,22); body.setPadding(p,p,p,p); body.setBackgroundColor(FoodUi.colors(this).background);
+            body.addView(FoodUi.title(this,"A dish worth remembering.",25,FoodUi.colors(this).ink));
             EditText name=FoodUi.field(this,body,"Dish",draft.name,false),restaurant=FoodUi.field(this,body,"Restaurant",draft.restaurant,false),outlet=FoodUi.field(this,body,"Outlet / area",draft.outlet,false);
             Spinner rating=new Spinner(this); rating.setAdapter(new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"I liked it","Neutral / not tried","I didn’t like it"})); rating.setSelection(draft.rating==1?0:draft.rating==0?1:2); rating.setContentDescription("Overall rating"); body.addView(rating);
             EditText notes=FoodUi.field(this,body,"What worked, what didn’t, customisations",draft.notes,true);
-            body.addView(FoodUi.title(this,"Cravings it actually satisfied",17,FoodUi.INK)); body.addView(FoodUi.text(this,"Choose from your own experience. Name-based suggestions are shown separately and are not treated as confirmed.",13,FoodUi.MUTED));
+            body.addView(FoodUi.title(this,"Cravings it actually satisfied",17,FoodUi.colors(this).ink)); body.addView(FoodUi.text(this,"Choose from your own experience. Name-based suggestions are shown separately and are not treated as confirmed.",13,FoodUi.colors(this).muted));
             Map<String,CheckBox> positive=tags(body,draft.satisfied,"Choose satisfied cravings");
-            body.addView(FoodUi.title(this,"Aspects you didn’t like",17,FoodUi.INK)); Map<String,CheckBox> negative=tags(body,draft.disliked,"Choose disliked aspects");
-            TextView suggested=FoodUi.text(this,"Suggested only: "+join(draft.suggested),13,FoodUi.MUTED); body.addView(suggested);
+            body.addView(FoodUi.title(this,"Aspects you didn’t like",17,FoodUi.colors(this).ink)); Map<String,CheckBox> negative=tags(body,draft.disliked,"Choose disliked aspects");
+            TextView suggested=FoodUi.text(this,"Suggested only: "+join(draft.suggested),13,FoodUi.colors(this).muted); body.addView(suggested);
             body.addView(FoodUi.button(this,"Suggest tags from dish name",()->{ draft.suggested.clear(); draft.suggested.addAll(TasteMatcher.suggest(name.getText().toString())); suggested.setText("Suggested only: "+join(draft.suggested)+". Tick confirmed tastes above after trying it."); },false));
             EditText swiggy=FoodUi.field(this,body,"Swiggy restaurant / dish link (optional)",draft.swiggy,false),zomato=FoodUi.field(this,body,"Zomato restaurant / dish link (optional)",draft.zomato,false);
             captureEditor=()->{

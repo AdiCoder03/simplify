@@ -13,8 +13,10 @@
     </style>
     <style name="AppTheme.Dark" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#E4BD6B</item>
-        <item name="android:windowBackground">#141B2B</item>
+        <item name="android:colorAccent">#A3CDB6</item>
+        <item name="android:windowBackground">#12231E</item>
+        <item name="android:windowSplashScreenBackground">#12231E</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_simplify</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowActionModeOverlay">true</item>
@@ -22,4 +24,9 @@
     <style name="AppTheme.HarryPotter" parent="AppTheme.Dark"><item name="android:colorAccent">#E4BD6B</item></style>
     <style name="AppTheme.Mountain" parent="AppTheme"><item name="android:colorAccent">#24596E</item></style>
     <style name="AppTheme.Beach" parent="AppTheme"><item name="android:colorAccent">#006C70</item></style>
+ <style name="AppTheme.HarryPotterLight" parent="AppTheme"><item name="android:colorAccent">#75404C</item></style>
+ <style name="AppTheme.MountainDark" parent="AppTheme.Dark"><item name="android:colorAccent">#9AC8DE</item></style>
+ <style name="AppTheme.BeachDark" parent="AppTheme.Dark"><item name="android:colorAccent">#8ED3C5</item></style>
+ <style name="AppTheme.EmberDark" parent="AppTheme.Dark"><item name="android:colorAccent">#F1AE91</item></style>
+ <style name="AppTheme.EmberLight" parent="AppTheme"><item name="android:colorAccent">#A84835</item></style>
 </resources>

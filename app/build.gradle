@@ -3,14 +3,15 @@ android {
     namespace 'app.still'
     compileSdk 35
     buildToolsVersion '35.0.0'
-    defaultConfig { applicationId 'app.still'; minSdk 31; targetSdk 35; versionCode 8; versionName '0.7.0'; testInstrumentationRunner 'app.still.SimplifyInstrumentation' }
+    defaultConfig { applicationId 'app.still'; minSdk 31; targetSdk 35; versionCode 9; versionName '0.8.0'; testInstrumentationRunner 'app.still.SimplifyInstrumentation' }
+    sourceSets.main.java.srcDir "../shared/src/main/java"
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     if (project.hasProperty('simplifyDebugKeystore') || project.hasProperty('stillDebugKeystore')) {
         signingConfigs.debug {
             storeFile file(project.findProperty('simplifyDebugKeystore') ?: project.property('stillDebugKeystore'))
-            storePassword 'android'
-            keyAlias 'stilldebug'
-            keyPassword 'android'
+            storePassword project.property('simplifyDebugStorePassword')
+            keyAlias project.property('simplifyDebugKeyAlias')
+            keyPassword project.property('simplifyDebugKeyPassword')
         }
     }
 }

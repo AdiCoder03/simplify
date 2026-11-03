@@ -8,14 +8,16 @@ import android.widget.*;
 
 /** Theme previews and a deliberately small custom editor, all backed by semantic palettes. */
 public final class ThemeActivity extends ThemedActivity {
-    private EditText background,accent;
-    @Override public void onCreate(Bundle state) { super.onCreate(state); render(); if(state!=null) { background.setText(state.getString("background",background.getText().toString())); accent.setText(state.getString("accent",accent.getText().toString())); } }
-    @Override protected void onSaveInstanceState(Bundle state) { state.putString("background",background.getText().toString()); state.putString("accent",accent.getText().toString()); super.onSaveInstanceState(state); }
+    private EditText background,accent; private String editedAppearance;
+    @Override public void onCreate(Bundle state) { super.onCreate(state); editedAppearance=Themes.signature(this); render(); if(state!=null&&editedAppearance.equals(state.getString("draft_appearance"))) { background.setText(state.getString("background",background.getText().toString())); accent.setText(state.getString("accent",accent.getText().toString())); } }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putString("draft_appearance",editedAppearance); state.putString("background",background.getText().toString()); state.putString("accent",accent.getText().toString()); super.onSaveInstanceState(state); }
     private void render() {
         ThemePalette current=Themes.current(this); LinearLayout root=Ui.screen(this);
         LinearLayout header=Ui.row(this); View back=Ui.icon(this,"close",current.ink,this::finish); back.setContentDescription("Back to settings"); header.addView(back); header.addView(Ui.title(this,"Make it yours",28,current.ink)); root.addView(header);
         root.addView(Ui.text(this,"A different place to leave your thoughts.\nYour theme follows you into the agent, alarms and widget.",15,current.muted)); root.addView(Ui.space(this,16));
-        for(ThemePalette palette:Themes.PRESETS) {
+        Switch night=new Switch(this); night.setText("Dark mode"); night.setMinHeight(Ui.dp(this,48)); night.setChecked(app.simplify.design.AppAppearance.dark(this)); night.setOnCheckedChangeListener((v,on)->{ Themes.mode(this,on); recreate(); }); root.addView(night);
+        root.addView(Ui.text(this,"Every theme has a separate day and night palette. Your choice stays on this device.",14,current.muted));
+        for(ThemePalette preset:Themes.PRESETS) { ThemePalette palette=Themes.variant(preset.id,app.simplify.design.AppAppearance.dark(this));
             FrameLayout card=new FrameLayout(this); GradientDrawable gradient=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{palette.heroStart,palette.heroEnd}); gradient.setCornerRadius(Ui.dp(this,24)); card.setBackground(gradient); card.setClipToOutline(true);
             card.addView(new ThemeArtwork(this,palette),new FrameLayout.LayoutParams(-1,-1));
             LinearLayout body=Ui.column(this); int p=Ui.dp(this,20); body.setPadding(p,p,p,p);
@@ -26,10 +28,10 @@ public final class ThemeActivity extends ThemedActivity {
             card.addView(body,new FrameLayout.LayoutParams(-1,-2)); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.setMargins(0,Ui.dp(this,6),0,Ui.dp(this,8)); root.addView(card,lp);
             card.setFocusable(true); card.setContentDescription(palette.name+" theme"+(palette.id.equals(current.id)?", selected":"")); card.setOnClickListener(v->{ try { Themes.select(this,palette.id); recreate(); } catch(Exception e) { toast(e.getMessage()); } });
         }
-        LinearLayout custom=Ui.card(this,root); custom.addView(Ui.title(this,"Your own colours"+(current.id.equals("custom")?"  ✓":""),22,current.ink)); custom.addView(Ui.text(this,"Choose your canvas and accent. Text and buttons adjust to keep things readable.",14,current.muted));
-        background=field(custom,"Background",Themes.prefs(this).getString("background","#F5F6F2"));
+        LinearLayout custom=Ui.card(this,root); custom.addView(Ui.title(this,"Your own colours"+(current.id.equals("custom")?"  ✓":""),22,current.ink)); custom.addView(Ui.text(this,"Choose the canvas and accent for this mode. Light and dark colours are saved separately. Text and buttons adjust to keep things readable.",14,current.muted));
+        background=field(custom,"Background",app.simplify.design.AppAppearance.background(this,app.simplify.design.AppAppearance.dark(this)));
         swatches(custom,background,new String[]{"#F5F6F2","#FFFFFF","#141B2B","#172B25","#FFF7E9","#EEF4F6"});
-        accent=field(custom,"Accent",Themes.prefs(this).getString("accent","#276451"));
+        accent=field(custom,"Accent",app.simplify.design.AppAppearance.accent(this,app.simplify.design.AppAppearance.dark(this)));
         swatches(custom,accent,new String[]{"#276451","#E4BD6B","#24596E","#006C70","#89527B","#B74735"});
         custom.addView(Ui.button(this,"Apply my colours",()->{ try { Themes.custom(this,background.getText().toString().trim(),accent.getText().toString().trim()); recreate(); } catch(Exception e) { toast(e.getMessage()); } }));
         Ui.appear(root);

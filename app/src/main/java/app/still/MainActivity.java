@@ -18,8 +18,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 public final class MainActivity extends ThemedActivity {
-    private EditText entry;
-    private LinearLayout root;
+    private EditText entry,homeInput; private String homeDraft=""; private boolean showingTasks; private final Handler homeHandler=new Handler(Looper.getMainLooper()); private final Runnable homeTick=new Runnable(){public void run(){ if(!showingTasks&&(homeInput==null||!homeInput.hasFocus())&&(composer==null||!composer.isShowing())&&(setupDialog==null||!setupDialog.isShowing())) render(); homeHandler.postDelayed(this,30000); }};
+    private LinearLayout root; private View calmArtwork; private TextView calmTitle; private boolean keyboardVisible;
     private String draft="";
     private Dialog composer;
     private Dialog setupDialog;
@@ -31,30 +31,28 @@ public final class MainActivity extends ThemedActivity {
     private android.content.SharedPreferences settings() { return getSharedPreferences("settings",MODE_PRIVATE); }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state); AlarmEngine.channels(this);
-        if(state!=null) { draft=state.getString("draft",""); filter=state.getString("filter","Upcoming"); restoreComposer=state.getBoolean("composer_open",false); }
+        if(state!=null) { homeDraft=state.getString("home_draft",""); showingTasks=state.getBoolean("showing_tasks",false); draft=state.getString("draft",""); filter=state.getString("filter","Upcoming"); restoreComposer=state.getBoolean("composer_open",false); }
         pendingVoice=state==null&&CapturePreferences.VOICE.equals(getIntent().getAction());
     }
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); pendingVoice=CapturePreferences.VOICE.equals(intent.getAction()); }
-    @Override protected void onSaveInstanceState(Bundle state) { state.putString("draft",entry==null?draft:entry.getText().toString()); state.putString("filter",filter); state.putBoolean("composer_open",composer!=null&&composer.isShowing()); super.onSaveInstanceState(state); }
-    @Override protected void onResume() { super.onResume(); AlarmEngine.restore(this); render(); if(restoreComposer) { restoreComposer=false; compose(); } }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putString("home_draft",homeInput==null?homeDraft:homeInput.getText().toString()); state.putBoolean("showing_tasks",showingTasks); state.putString("draft",entry==null?draft:entry.getText().toString()); state.putString("filter",filter); state.putBoolean("composer_open",composer!=null&&composer.isShowing()); super.onSaveInstanceState(state); }
+    @Override protected void onResume() { super.onResume(); AlarmEngine.restore(this); render(); homeHandler.removeCallbacks(homeTick); homeHandler.postDelayed(homeTick,30000); if(restoreComposer) { restoreComposer=false; compose(); } }
     @Override protected void onPostResume() { super.onPostResume(); if(pendingVoice) { pendingVoice=false; compose(); speak(); } }
+    @Override protected void onPause() { homeHandler.removeCallbacks(homeTick); super.onPause(); }
     private void render() {
-        if(entry!=null) draft=entry.getText().toString();
+        if(homeInput!=null) homeDraft=homeInput.getText().toString();
+        if(entry!=null&&composer!=null&&composer.isShowing()) draft=entry.getText().toString();
         int scrollY=taskScroll==null?0:taskScroll.getScrollY(),p=Ui.dp(this,24);
         LinearLayout shell=Ui.column(this); shell.setBackgroundColor(Ui.colors(this).background); setContentView(shell); Ui.bars(this);
-        shell.setOnApplyWindowInsetsListener((v,i)->{ var bars=i.getInsets(WindowInsets.Type.systemBars()); shell.setPadding(0,bars.top,0,bars.bottom); return i; });
+        shell.setOnApplyWindowInsetsListener((v,i)->{ var bars=i.getInsets(WindowInsets.Type.systemBars()); shell.setPadding(0,bars.top,0,Math.max(bars.bottom,i.getInsets(WindowInsets.Type.ime()).bottom)); keyboardVisible=i.isVisible(WindowInsets.Type.ime()); resizeScene(); return i; });
         LinearLayout header=Ui.row(this); header.setPadding(p,Ui.dp(this,6),Ui.dp(this,12),0);
         TextView brand=Ui.title(this,"simplify.",29,Ui.colors(this).ink); header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         View settingsButton=Ui.icon(this,"settings",Ui.colors(this).ink,this::setup); settingsButton.setContentDescription("Simplify settings"); header.addView(settingsButton); shell.addView(header);
-        taskScroll=new ScrollView(this); taskScroll.setVerticalScrollBarEnabled(false); taskScroll.setClipToPadding(false);
+        taskScroll=new ScrollView(this); taskScroll.setFillViewport(true); taskScroll.setVerticalScrollBarEnabled(false); taskScroll.setClipToPadding(false);
         root=Ui.column(this); root.setPadding(p,Ui.dp(this,14),p,Ui.dp(this,16)); taskScroll.addView(root); shell.addView(taskScroll,new LinearLayout.LayoutParams(-1,0,1));
-        root.addView(Ui.title(this,"A little less\non your mind.",33,Ui.colors(this).ink));
-        root.addView(Ui.text(this,"Make space for the rest.",15,Ui.colors(this).muted)); root.addView(Ui.space(this,16));
-        List<Task> tasks=new TaskStore(this).all();
-        tasks.removeIf(t->t.state.equals("deleted"));
-        Task next=null; for(Task t:tasks) if(t.state.equals("ringing")) { next=t; break; }
-        if(next==null) for(Task t:tasks) if(t.state.equals("scheduled")) { next=t; break; }
-        hero(next); root.addView(Ui.space(this,12)); readiness(); root.addView(Ui.space(this,20));
+        calmArtwork=null; calmTitle=null; List<Task> tasks=new TaskStore(this).all(); tasks.removeIf(t->t.state.equals("deleted"));
+        if(showingTasks) {
+            root.addView(Ui.secondary(this,"‹  Back to now",()->{ showingTasks=false; render(); }));
         LinearLayout heading=Ui.row(this); TextView your=Ui.title(this,"Your space",21,Ui.colors(this).ink); heading.addView(your,new LinearLayout.LayoutParams(0,-2,1));
         long count=tasks.stream().filter(t->!t.state.equals("done")).count(); heading.addView(Ui.text(this,count+" open",13,Ui.colors(this).muted)); root.addView(heading); root.addView(Ui.space(this,8));
         LinearLayout tabs=Ui.row(this); tabs.setBackground(Ui.shape(Ui.colors(this).tint,Ui.dp(this,18))); tabs.setPadding(Ui.dp(this,4),Ui.dp(this,4),Ui.dp(this,4),Ui.dp(this,4));
@@ -72,34 +70,25 @@ public final class MainActivity extends ThemedActivity {
             empty.addView(Ui.title(this,filter.equals("Done")?"Small steps add up.":filter.equals("Inbox")?"A place for your thoughts.":"Room to breathe.",19,Ui.colors(this).ink));
             TextView description=Ui.text(this,filter.equals("Done")?"Finished tasks will live here.":filter.equals("Inbox")?"Save a thought now. Give it a time later.":"Nothing scheduled. Leave your next\nreminder here, and let it go.",14,Ui.colors(this).muted); description.setGravity(Gravity.CENTER); empty.addView(description);
         }
+        } else {
+            root.setGravity(Gravity.CENTER_VERTICAL); root.addView(Ui.text(this,"A LITTLE SPACE, JUST FOR YOU",11,Ui.colors(this).muted)); root.addView(Ui.space(this,18));
+            Task due=HomeMoment.due(tasks,System.currentTimeMillis());
+            if(due==null) calmScene(); else progress(due);
+        }
         LinearLayout bottom=Ui.column(this); bottom.setPadding(p,Ui.dp(this,10),p,Ui.dp(this,10)); bottom.setBackgroundColor(Ui.colors(this).background);
-        boolean agent=CapturePreferences.useAgent(CapturePreferences.canUseAgent(this),CapturePreferences.manual(this));
-        bottom.addView(Ui.button(this,agent?"Ask Simplify":"+   Add a reminder",()->{ if(agent) startActivity(new Intent(this,AssistantActivity.class)); else compose(); })); shell.addView(bottom);
+        MessageBar bar=new MessageBar(this,homeDraft,"What’s on your mind?",app.still.agent.AgentCoordinator.get(this).busy(),this::sendHome,this::speakHome); homeInput=bar.input; bottom.addView(bar);
+        bottom.addView(Ui.space(this,14)); LinearLayout shortcuts=Ui.row(this);
+        shortcuts.addView(smallAction("Reminders",()->{ showingTasks=!showingTasks; render(); }),new LinearLayout.LayoutParams(0,Ui.dp(this,48),1));
+        LinearLayout.LayoutParams shortcutGap=new LinearLayout.LayoutParams(0,Ui.dp(this,48),1); shortcutGap.setMargins(Ui.dp(this,8),0,0,0); shortcuts.addView(smallAction("Life & calendar",()->startActivity(new Intent(this,LifeActivity.class))),shortcutGap); bottom.addView(shortcuts); shell.addView(bottom);
         root.setFocusableInTouchMode(true); root.requestFocus(); taskScroll.post(()->taskScroll.scrollTo(0,scrollY));
         if(firstRender) { Ui.appear(root); firstRender=false; }
     }
-    private void hero(Task next) {
-        ThemePalette theme=Themes.current(this);
-        FrameLayout hero=new FrameLayout(this); GradientDrawable gradient=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{theme.heroStart,theme.heroEnd}); gradient.setCornerRadius(Ui.dp(this,28)); hero.setBackground(gradient); hero.setClipToOutline(true);
-        hero.addView(new ThemeArtwork(this,theme),new FrameLayout.LayoutParams(-1,-1));
-        LinearLayout content=Ui.column(this); int pad=Ui.dp(this,24); content.setPadding(pad,pad,pad,pad);
-        TextView eyebrow=Ui.title(this,next==null?"A MOMENT OF CALM":next.state.equals("ringing")?"TIME TO ACT":"UP NEXT",11,theme.heroMuted); eyebrow.setLetterSpacing(0.13f); content.addView(eyebrow); content.addView(Ui.space(this,12));
-        content.addView(Ui.title(this,next==null?"You’re all clear.":next.title,26,theme.heroText)); content.addView(Ui.space(this,8));
-        content.addView(Ui.text(this,next==null?"We’ll keep the important things here.":relative(next.due)+(next.daily?"  ·  Every day":""),14,theme.heroMuted));
-        hero.addView(content,new FrameLayout.LayoutParams(-1,-2)); root.addView(hero,new LinearLayout.LayoutParams(-1,-2));
-        if(next!=null&&next.state.equals("ringing")) { hero.setOnClickListener(v->startActivity(new Intent(this,AlarmActivity.class))); hero.setContentDescription("Open active reminder: "+next.title); }
-    }
-    private void readiness() {
-        boolean exact=AlarmEngine.canSchedule(this),notify=AlarmEngine.notifications(this);
-        NotificationManager nm=getSystemService(NotificationManager.class);
-        boolean fullscreen=Build.VERSION.SDK_INT<34||nm.canUseFullScreenIntent();
-        int filter=nm.getCurrentInterruptionFilter();
-        boolean ready=exact&&notify&&fullscreen&&(filter==NotificationManager.INTERRUPTION_FILTER_ALL||filter==NotificationManager.INTERRUPTION_FILTER_ALARMS)&&settings().getString("audio_error","").isEmpty();
-        LinearLayout status=Ui.row(this); status.setPadding(Ui.dp(this,10),0,Ui.dp(this,10),0); status.setBackground(Ui.surface(this,ready?Ui.colors(this).tint:Ui.colors(this).warning,16,false));
-        status.addView(Ui.icon(this,ready?"check":"clock",ready?Ui.colors(this).accentText:Ui.colors(this).onWarning,null));
-        TextView label=Ui.text(this,ready?"Alarm permissions enabled":"Your reminders need a quick check",13,ready?Ui.colors(this).accentText:Ui.colors(this).onWarning); status.addView(label,new LinearLayout.LayoutParams(0,-2,1));
-        status.setOnClickListener(v->setup()); status.setFocusable(true); status.setContentDescription(label.getText()+". Open reminder setup"); root.addView(status);
-    }
+    private View smallAction(String label,Runnable action) { TextView v=Ui.title(this,label,13,Ui.colors(this).muted);v.setGravity(Gravity.CENTER);v.setBackground(Ui.surface(this,Ui.colors(this).tint,16,false));v.setFocusable(true);v.setContentDescription(label);v.setOnClickListener(w->action.run());return v; }
+    private void resizeScene() { if(calmArtwork!=null) { var lp=calmArtwork.getLayoutParams(); int height=Ui.dp(this,keyboardVisible?96:260); if(lp.height!=height){lp.height=height;calmArtwork.setLayoutParams(lp);} } if(calmTitle!=null) calmTitle.setTextSize(keyboardVisible?22:29); }
+    private void calmScene() { calmArtwork=new CalmScene(this,Themes.current(this)); root.addView(calmArtwork,new LinearLayout.LayoutParams(-1,Ui.dp(this,keyboardVisible?96:260))); TextView title=Ui.title(this,"A little room to breathe.",keyboardVisible?22:29,Ui.colors(this).ink);calmTitle=title;title.setGravity(Gravity.CENTER);root.addView(title);TextView detail=Ui.text(this,"Nothing needs you right now.",15,Ui.colors(this).muted);detail.setGravity(Gravity.CENTER);root.addView(detail); }
+    private void progress(Task task) { root.addView(Ui.title(this,"How’s it going?",32,Ui.colors(this).ink));root.addView(Ui.space(this,12));LinearLayout card=Ui.card(this,root);card.addView(Ui.title(this,task.title,25,Ui.colors(this).ink));card.addView(Ui.text(this,"A moment to check in. Finish it, take a little longer, or leave it here.",15,Ui.colors(this).muted));card.addView(Ui.space(this,12));card.addView(Ui.button(this,"It’s done",()->checkComplete(task,card)));card.addView(Ui.secondary(this,"Give me "+app.still.agent.AndroidAgentRepository.snoozeMinutes(this)+" more minutes",()->{AlarmEngine.finish(this,task.id,true);AlarmEngine.refreshService(this);refresh();})); }
+    private void sendHome() { if(homeInput==null)return;String text=homeInput.getText().toString().trim();if(text.isEmpty())return;try { boolean agent=CapturePreferences.useAgent(CapturePreferences.canUseAgent(this),CapturePreferences.manual(this));if(agent){var coordinator=app.still.agent.AgentCoordinator.get(this);if(coordinator.busy()){Toast.makeText(this,"Your agent is working. Your draft is kept here.",Toast.LENGTH_SHORT).show();return;}coordinator.submit(text);}else{var parsed=CommandParser.parse(text,ZonedDateTime.now());Task task=new TaskStore(this).add(parsed.title(),parsed.due(),parsed.daily());boolean armed=AlarmEngine.schedule(this,task);Toast.makeText(this,parsed.due()==0?"Saved to inbox":armed?"Reminder set":"Saved. Finish alarm setup in Settings.",Toast.LENGTH_LONG).show();}homeDraft="";homeInput.setText("");((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(homeInput.getWindowToken(),0);homeInput.clearFocus();if(agent)startActivity(new Intent(this,AssistantActivity.class));else render();}catch(Exception e){message(e.getMessage()==null?"Could not send your request. Your draft is kept here.":e.getMessage());} }
+    private void speakHome() { try { startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true),43); }catch(ActivityNotFoundException e){message("Speech input is unavailable. You can type instead.");} }
     private void taskCard(Task t) {
         LinearLayout card=Ui.card(this,root); card.setPadding(Ui.dp(this,6),Ui.dp(this,10),Ui.dp(this,4),Ui.dp(this,10)); LinearLayout row=Ui.row(this);
         View check=Ui.icon(this,t.state.equals("done")?"check":"circle",t.state.equals("done")?Ui.colors(this).accentText:Ui.colors(this).muted,t.state.equals("done")?null:()->{
@@ -176,6 +165,7 @@ public final class MainActivity extends ThemedActivity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data) {
         super.onActivityResult(request,result,data);
+        if(request==43&&result==RESULT_OK&&data!=null) { var words=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS); if(words!=null&&!words.isEmpty()) { homeDraft=words.get(0); if(homeInput!=null) homeInput.setText(homeDraft); } return; }
         if(request==41&&result==RESULT_OK&&data!=null) {
             ArrayList<String> words=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
             if(words!=null&&!words.isEmpty()) { draft=words.get(0); if(entry!=null) entry.setText(draft); }
@@ -191,10 +181,10 @@ public final class MainActivity extends ThemedActivity {
         content.addView(Ui.text(this,CompanionApps.available(this)?"Connected companion · Savour\nAsk Simplify about food cravings or your saved dishes.":"Food companion · install Savour to connect your food memories.",13,Ui.colors(this).muted));
         content.addView(Ui.secondary(this,"Life & calendar",()->{ if(setupDialog!=null) setupDialog.dismiss(); startActivity(new Intent(this,LifeActivity.class)); }));
         content.addView(Ui.secondary(this,"Appearance · "+Themes.current(this).name,()->{ if(setupDialog!=null) setupDialog.dismiss(); startActivity(new Intent(this,ThemeActivity.class)); }));
-        Switch manual=new Switch(this); manual.setText("Use manual reminder button"); manual.setMinHeight(Ui.dp(this,48)); manual.setChecked(CapturePreferences.manual(this));
+        Switch manual=new Switch(this); manual.setText("Use manual reminder capture"); manual.setMinHeight(Ui.dp(this,48)); manual.setChecked(CapturePreferences.manual(this));
         manual.setThumbTintList(android.content.res.ColorStateList.valueOf(Ui.colors(this).accent));
         manual.setOnCheckedChangeListener((button,on)->{ CapturePreferences.manual(this,on); render(); }); content.addView(manual);
-        content.addView(Ui.text(this,"By default, the large button opens your connected agent. Without an agent it opens manual reminders. Turn this on to always use manual capture. The widget still talks to your agent when connected.",13,Ui.colors(this).muted));
+        content.addView(Ui.text(this,"The home message bar sends to your connected agent. Without an agent it saves a manual reminder. Turn this on to always use manual capture. The widget still talks to your agent when connected.",13,Ui.colors(this).muted));
         content.addView(Ui.secondary(this,"AI connection & model",()->CapturePreferences.settings(this)));
         content.addView(Ui.secondary(this,"Add voice widget to home screen",()->VoiceWidget.pin(this)));
         content.addView(Ui.text(this,"The widget starts speech after a tap and sends the finished request to your agent. Cancel speech to send nothing. Without an agent, speech fills the manual reminder editor for review.",13,Ui.colors(this).muted));

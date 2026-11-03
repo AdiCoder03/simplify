@@ -3,4 +3,18 @@
     <item name="android:windowBackground">#FFF8F0</item><item name="android:statusBarColor">#FFF8F0</item><item name="android:navigationBarColor">#FFF8F0</item>
     <item name="android:windowLightStatusBar">true</item><item name="android:windowLightNavigationBar">true</item>
     <item name="android:windowSplashScreenBackground">#FFF8F0</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_savour</item>
-</style></resources>
+</style>
+<style name="FoodTheme.Dark" parent="android:style/Theme.Material.NoActionBar">
+ <item name="android:fontFamily">sans</item><item name="android:colorAccent">#F1AE91</item>
+ <item name="android:windowBackground">#241B19</item><item name="android:statusBarColor">#241B19</item><item name="android:navigationBarColor">#241B19</item>
+ <item name="android:windowLightStatusBar">false</item><item name="android:windowLightNavigationBar">false</item>
+ <item name="android:windowSplashScreenBackground">#241B19</item><item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_savour</item>
+</style><style name="FoodTheme.CalmLight" parent="FoodTheme"><item name="android:colorAccent">#276451</item></style>
+<style name="FoodTheme.CalmDark" parent="FoodTheme.Dark"><item name="android:colorAccent">#A3CDB6</item></style>
+<style name="FoodTheme.HarryLight" parent="FoodTheme"><item name="android:colorAccent">#75404C</item></style>
+<style name="FoodTheme.HarryDark" parent="FoodTheme.Dark"><item name="android:colorAccent">#E4BD6B</item></style>
+<style name="FoodTheme.MountainLight" parent="FoodTheme"><item name="android:colorAccent">#24596E</item></style>
+<style name="FoodTheme.MountainDark" parent="FoodTheme.Dark"><item name="android:colorAccent">#9AC8DE</item></style>
+<style name="FoodTheme.BeachLight" parent="FoodTheme"><item name="android:colorAccent">#006C70</item></style>
+<style name="FoodTheme.BeachDark" parent="FoodTheme.Dark"><item name="android:colorAccent">#8ED3C5</item></style>
+</resources>

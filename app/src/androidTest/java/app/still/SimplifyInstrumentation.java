@@ -79,6 +79,7 @@ public final class SimplifyInstrumentation extends Instrumentation {
             for(String label:CompanionChecks.run(this)) pass(label);
             for(String label:LifeChecks.run(this)) pass(label);
             pass(LifeUiChecks.run(this));
+            for(String label:HomeChecks.run(this)) pass(label);
             result.putString("stream","\n"+passed.size()+" integration groups passed.\n");
         } catch(Throwable t) {
             result.putString("stream","\nFAILED: "+t+"\n"); resultCode=Activity.RESULT_CANCELED;

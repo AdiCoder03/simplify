@@ -28,7 +28,7 @@ final class CompanionChecks {
 
         String prompt="I'm craving crunchy and spicy"; Activity assistant=inst.startActivitySync(new Intent(context,AssistantActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
         try {
-            inst.runOnMainSync(()->{ EditText input=(EditText)find(assistant.getWindow().getDecorView(),"Request for Simplify"); check(input!=null,"Agent composer visible"); input.setText(prompt); View send=find(assistant.getWindow().getDecorView(),"Send"); check(send!=null,"Send action visible"); send.performClick(); });
+            inst.runOnMainSync(()->{ EditText input=(EditText)find(assistant.getWindow().getDecorView(),"Request for Simplify"); check(input!=null,"Agent composer visible"); input.setText(prompt); View send=find(assistant.getWindow().getDecorView(),"Send request"); check(send!=null,"Send action visible"); send.performClick(); });
             long deadline=SystemClock.uptimeMillis()+10000; boolean arrived=false;
             while(SystemClock.uptimeMillis()<deadline) { var root=inst.getUiAutomation().getRootInActiveWindow(); if(contains(root,"savour.")&&contains(root,prompt)) { arrived=true; break; } SystemClock.sleep(80); }
             check(arrived,"Real cross-app handoff delivered full craving request");

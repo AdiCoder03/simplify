@@ -42,6 +42,7 @@ final class Ui {
                 else if(kind.equals("more")) { p.setStyle(Paint.Style.FILL); for(int y=-6;y<=6;y+=6) canvas.drawCircle(0,y,1.5f,p); }
                 else if(kind.equals("close")) { canvas.drawLine(-5,-5,5,5,p); canvas.drawLine(-5,5,5,-5,p); }
                 else if(kind.equals("settings")) { canvas.drawLine(-8,-5,8,-5,p); canvas.drawLine(-8,5,8,5,p); p.setStyle(Paint.Style.FILL); canvas.drawCircle(-3,-5,3,p); canvas.drawCircle(4,5,3,p); }
+                else if(kind.equals("send")) { Path arrow=new Path(); arrow.moveTo(-7,-6); arrow.lineTo(8,0); arrow.lineTo(-7,6); arrow.lineTo(-4,0); arrow.close(); canvas.drawPath(arrow,p); canvas.drawLine(-4,0,7,0,p); }
                 else if(kind.equals("mic")) { canvas.drawRoundRect(-3,-9,3,3,3,3,p); canvas.drawArc(-6,-4,6,6,0,180,false,p); canvas.drawLine(0,6,0,10,p); canvas.drawLine(-3,10,3,10,p); }
                 else { canvas.drawArc(-9,-6,9,6,0,180,false,p); canvas.drawArc(-6,-9,6,3,0,180,false,p); }
                 canvas.restore();

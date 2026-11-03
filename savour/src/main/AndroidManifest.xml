@@ -1,7 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="app.still.permission.DELEGATE_FOOD"/>
     <queries><package android:name="app.still"/></queries>
-    <application android:label="Savour" android:theme="@style/FoodTheme" android:icon="@drawable/ic_savour" android:allowBackup="false" android:supportsRtl="true" android:usesCleartextTraffic="false">
+    <application android:label="Savour" android:theme="@style/FoodTheme.Dark" android:icon="@drawable/ic_savour" android:allowBackup="false" android:supportsRtl="true" android:usesCleartextTraffic="false">
+        <activity android:name=".FoodAppearanceActivity" android:exported="false"/>
         <activity android:name=".FoodActivity" android:exported="true" android:windowSoftInputMode="adjustResize|stateAlwaysHidden">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>

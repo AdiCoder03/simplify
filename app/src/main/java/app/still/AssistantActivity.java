@@ -91,10 +91,10 @@ public final class AssistantActivity extends ThemedActivity {
                 if(state.equals("failed")) reply.addView(Ui.secondary(this,"Retry",()->{ if(!coordinator.busy()) try { coordinator.retry(run.getString("id"),run.getString("input")); } catch(Exception e) { toast(e.getMessage()); } }));
             }
         } catch(JSONException e) { toast("Could not display an assistant entry."); }
-        LinearLayout compose=Ui.column(this); compose.setPadding(p,Ui.dp(this,8),p,Ui.dp(this,10));
-        input=new EditText(this); input.setText(draft); input.setHint("What can I take off your mind?"); input.setContentDescription("Request for Simplify"); input.setTextSize(16); input.setTextColor(Ui.colors(this).ink); input.setHintTextColor(Ui.colors(this).muted); input.setMinLines(1); input.setMaxLines(4); input.setPadding(Ui.dp(this,16),Ui.dp(this,14),Ui.dp(this,16),Ui.dp(this,14)); input.setBackground(Ui.surface(this,Ui.colors(this).card,20,true)); input.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE); compose.addView(input);
-        LinearLayout actions=Ui.row(this); Button voice=Ui.secondary(this,"Speak",this::speak); actions.addView(voice,new LinearLayout.LayoutParams(0,-2,1)); View gap=Ui.space(this,1); actions.addView(gap,new LinearLayout.LayoutParams(Ui.dp(this,10),1)); Button send=Ui.button(this,coordinator.busy()?"Working…":"Send",this::send); send.setEnabled(!coordinator.busy()); actions.addView(send,new LinearLayout.LayoutParams(0,-2,1)); compose.addView(actions); shell.addView(compose);
-        shell.setFocusableInTouchMode(true); shell.requestFocus(); conversation.post(()->conversation.fullScroll(View.FOCUS_DOWN));
+        boolean typing=input!=null&&input.hasFocus();
+        LinearLayout compose=Ui.column(this); compose.setPadding(p,Ui.dp(this,16),p,Ui.dp(this,12));
+        MessageBar bar=new MessageBar(this,draft,"What’s on your mind?",coordinator.busy(),this::send,this::speak); input=bar.input; compose.addView(bar); shell.addView(compose);
+        shell.setFocusableInTouchMode(true); if(typing) input.requestFocus(); else shell.requestFocus(); conversation.post(()->conversation.fullScroll(View.FOCUS_DOWN));
         if(foreground&&activeLife==null&&coordinator.pendingLife()!=null) main.post(this::launchLife);
         if(foreground&&activeHandoff==null&&coordinator.pendingHandoff()!=null) main.post(this::launchPendingHandoff);
     }
