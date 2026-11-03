@@ -16,6 +16,7 @@
         </activity>
         <activity android:name=".AlarmActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" />
         <activity android:name=".WidgetLaunchActivity" android:exported="false" android:excludeFromRecents="true" />
+        <activity android:name=".ThemeActivity" android:exported="false" />
         <receiver android:name=".VoiceWidget" android:exported="false" android:label="Talk to Simplify">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/voice_widget_info"/>

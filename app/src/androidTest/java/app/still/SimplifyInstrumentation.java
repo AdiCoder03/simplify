@@ -75,6 +75,7 @@ public final class SimplifyInstrumentation extends Instrumentation {
             }); pass("Overlapping reminders and restore path");
             for(String label:AgentChecks.run(context)) pass(label);
             for(String label:CaptureChecks.run(this)) pass(label);
+            pass(ThemeChecks.run(this));
             result.putString("stream","\n"+passed.size()+" integration groups passed.\n");
         } catch(Throwable t) {
             result.putString("stream","\nFAILED: "+t+"\n"); resultCode=Activity.RESULT_CANCELED;

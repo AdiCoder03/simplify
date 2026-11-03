@@ -8,22 +8,22 @@ import android.view.*;
 import android.widget.*;
 
 final class Ui {
-    static final int BG=0xffF5F6F2,INK=0xff203B34,GREEN=0xff276451,MUTED=0xff64766D,MINT=0xffE4EDE3,LINE=0xffE3E8E0;
+    static ThemePalette colors(android.content.Context context) { return Themes.current(context); }
     static int dp(Activity a,int n) { return Math.round(n*a.getResources().getDisplayMetrics().density); }
     static LinearLayout column(Activity a) { LinearLayout l=new LinearLayout(a); l.setOrientation(LinearLayout.VERTICAL); return l; }
     static TextView text(Activity a,String s,int size,int color) { TextView t=new TextView(a); t.setText(s); t.setTextSize(size); t.setTextColor(color); t.setIncludeFontPadding(false); t.setLineSpacing(dp(a,3),1); t.setPadding(0,dp(a,5),0,dp(a,5)); return t; }
-    static TextView title(Activity a,String s,int size,int color) { TextView t=text(a,s,size,color); t.setTypeface(Typeface.create("sans-serif-medium",0)); t.setLetterSpacing(-0.025f); return t; }
+    static TextView title(Activity a,String s,int size,int color) { TextView t=text(a,s,size,color); t.setTypeface(Typeface.create(colors(a).id.equals("harry_potter")?"serif":"sans-serif-medium",0)); t.setLetterSpacing(-0.025f); return t; }
     static GradientDrawable shape(int color,int radius) { GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius); return d; }
     static Drawable surface(Activity a,int color,int radius,boolean stroke) {
-        GradientDrawable d=shape(color,dp(a,radius)); if(stroke) d.setStroke(dp(a,1),LINE);
-        return new RippleDrawable(ColorStateList.valueOf(0x14276451),d,shape(Color.WHITE,dp(a,radius)));
+        GradientDrawable d=shape(color,dp(a,radius)); if(stroke) d.setStroke(dp(a,1),colors(a).line);
+        return new RippleDrawable(ColorStateList.valueOf((colors(a).accent & 0x00ffffff)|0x22000000),d,shape(Color.WHITE,dp(a,radius)));
     }
     static Button button(Activity a,String title,Runnable action) { return action(a,title,action,true); }
     static Button secondary(Activity a,String title,Runnable action) { return action(a,title,action,false); }
     private static Button action(Activity a,String title,Runnable action,boolean primary) {
-        Button b=new Button(a); b.setText(title); b.setAllCaps(false); b.setTextSize(15); b.setTypeface(Typeface.create("sans-serif-medium",0)); b.setTextColor(primary?Color.WHITE:GREEN);
+        Button b=new Button(a); b.setText(title); b.setAllCaps(false); b.setTextSize(15); b.setTypeface(Typeface.create("sans-serif-medium",0)); b.setTextColor(primary?colors(a).onAccent:colors(a).accentText);
         b.setMinHeight(dp(a,54)); b.setMinimumHeight(dp(a,54)); b.setPadding(dp(a,16),dp(a,10),dp(a,16),dp(a,10)); b.setStateListAnimator(null);
-        b.setBackground(surface(a,primary?GREEN:MINT,18,false));
+        b.setBackground(surface(a,primary?colors(a).accent:colors(a).tint,18,false));
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.setMargins(0,dp(a,5),0,dp(a,5)); b.setLayoutParams(lp);
         b.setOnClickListener(v->action.run()); return b;
     }
@@ -58,15 +58,19 @@ final class Ui {
         v.animate().alpha(1).translationY(0).setDuration(200).setInterpolator(new DecelerateInterpolator()).start();
     }
     static void bars(Activity a) {
+        ThemePalette p=colors(a); a.getWindow().setStatusBarColor(p.background); a.getWindow().setNavigationBarColor(p.background);
+        a.getWindow().setBackgroundDrawable(new ColorDrawable(p.background));
         a.getWindow().setNavigationBarContrastEnforced(false);
-        a.getWindow().getDecorView().getWindowInsetsController().setSystemBarsAppearance(WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        int mask=WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS|WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+        a.getWindow().getDecorView().getWindowInsetsController().setSystemBarsAppearance(p.dark?0:mask,mask);
+        a.getWindow().getDecorView().post(()->{ if(!a.isDestroyed()) a.getWindow().getDecorView().getWindowInsetsController().setSystemBarsAppearance(p.dark?0:mask,mask); });
     }
     static LinearLayout card(Activity a,LinearLayout parent) {
-        LinearLayout c=column(a); int p=dp(a,18); c.setPadding(p,p,p,p); c.setBackground(surface(a,Color.WHITE,24,true));
+        LinearLayout c=column(a); int p=dp(a,18); c.setPadding(p,p,p,p); c.setBackground(surface(a,colors(a).card,24,true));
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.setMargins(0,dp(a,6),0,dp(a,6)); parent.addView(c,lp); return c;
     }
     static LinearLayout screen(Activity a) {
-        ScrollView scroll=new ScrollView(a); scroll.setFillViewport(true); scroll.setVerticalScrollBarEnabled(false); scroll.setBackgroundColor(BG);
+        ScrollView scroll=new ScrollView(a); scroll.setFillViewport(true); scroll.setVerticalScrollBarEnabled(false); scroll.setBackgroundColor(colors(a).background);
         LinearLayout root=column(a); int p=dp(a,24); root.setPadding(p,p,p,p); scroll.addView(root); a.setContentView(scroll); bars(a);
         scroll.setOnApplyWindowInsetsListener((v,i)->{ root.setPadding(p,p+i.getInsets(WindowInsets.Type.systemBars()).top,p,p+i.getInsets(WindowInsets.Type.systemBars()).bottom); return i; }); return root;
     }

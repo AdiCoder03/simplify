@@ -29,7 +29,7 @@ For integration tests, install the app and Android test APKs on a disposable API
 adb shell am instrument -w app.still.test/app.still.SimplifyInstrumentation
 ```
 
-The custom runner reports 16 integration groups and cleans tasks whose title starts with `TEST · `. Do not use it against personal task data. See README for tested behaviours and limitations.
+The custom runner reports 17 integration groups and cleans tasks whose title starts with `TEST · `. Do not use it against personal task data. See README for tested behaviours and limitations.
 
 ## Signing and secrets
 
@@ -54,3 +54,7 @@ The screenshot shows a synthetic offline test request; live ChatGPT verification
 Use Settings to choose the manual-button override, manage your AI connection or add the voice widget.
 
 The launcher widget uses AppWidgetProvider/RemoteViews and a direct activity PendingIntent. A short routing activity checks current connection state on every tap, so signing in or out never leaves a stale target. Foreground voice capture uses the installed speech provider; the widget auto-submits recognized agent requests once, while manual mode retains review before saving.
+
+## Themes
+
+Settings → Appearance offers Calm, Harry Potter, Mountain, Beach and custom background/accent colours. Presets and custom extremes are checked for foreground contrast, persistent selection, invalid-input preservation and widget RemoteViews tint application. Previews are saved separately as local deliverables; no phone screenshots are published.

@@ -1,8 +1,14 @@
 # Simplify
 
-Version 0.4.0 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
+Version 0.5.0 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
 
 Tell **Ask Simplify** what you need. It can create, list, reschedule, complete, snooze, remove and restore tasks, and remember your default reminder time and snooze duration. It chooses supported defaults and shows assumptions in its receipt.
+
+## Colours and themes
+
+Open **Settings → Appearance** to choose **Calm**, **Harry Potter**, **Mountain** or **Beach**. Each has its own palette and original vector artwork; Harry Potter adds serif headings with midnight, parchment and gold colours. The selected theme applies to the home screen, editor, agent, alarm screen, controls and voice widget. Existing widgets update immediately when the theme changes.
+
+**Your own colours** offers background/accent swatches and six-digit hexadecimal input. Custom palettes calculate readable text, secondary colours and primary-button text automatically. Themes are saved locally and survive restarts. Changing appearance never changes reminders, account credentials or capture preferences.
 
 ## Agent-first capture and voice widget
 
@@ -46,7 +52,7 @@ Tools are limited to task management and two preferences. Calendar integration, 
 
 Use Android Studio, JDK 17 and Android SDK 35. Build with `./gradlew assembleDebug assembleDebugAndroidTest` (`gradlew.bat` on Windows). No third-party runtime dependencies are required.
 
-The final build passed **16 integration groups** on an API 35 emulator, including actual alarm delivery, validation, duplicate protection, encrypted storage, mock OAuth/refresh and completed-response handling. Browser sign-in launch was verified. Live subscription authorization and inference are **not yet verified**; the owner chose to test on their S24.
+The final build passed **17 integration groups** on an API 35 emulator, including actual alarm delivery, validation, duplicate protection, encrypted storage, mock OAuth/refresh and completed-response handling. Browser sign-in launch was verified. Live subscription authorization and inference are **not yet verified**; the owner chose to test on their S24.
 
 - [Architecture and extension guide](docs/ARCHITECTURE.md)
 - [Build and test instructions](docs/DEVELOPMENT.md)

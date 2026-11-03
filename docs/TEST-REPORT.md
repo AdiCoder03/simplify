@@ -31,3 +31,9 @@ Version 0.3.1 builds successfully and passes all 13 emulator integration groups.
 All 16 integration groups passed on API 35. New checks cover recoverable removal/restoration, atomic invalid batches and duplicate deletion, rejection of removed alarm scheduling and stale notification revival, the agent/manual routing matrix, registered RemoteViews with a tap action, and synthetic speech results. Manual voice leaves the request for review; agent widget voice submits exactly once without a real account or microphone. A real widget was pinned to the emulator launcher and tapping it reached the expected unconnected manual capture path; the emulator has no installed speech recognizer, so actual audio transcription remains a phone check. Live ChatGPT inference still awaits account sign-in.
 
 Physical S24 check: version 0.4.0 installed as an in-place update. The large Ask Simplify button appeared with the saved agent connection. Samsung offered a 3 × 1 widget, Add succeeded, and AppWidgetManager confirmed it bound to the Samsung launcher. Actual spoken requests and live model execution remain to be tested by the owner.
+
+## Appearance — 0.5.0
+
+The emulator runner passes 17 integration groups. New coverage checks preset and custom foreground contrast against surfaces and gradients, persistence, invalid-input rejection without changing the previous selection, safe unknown-theme fallback and RemoteViews tint application for every preset. Home screens for Harry Potter, Mountain and Beach and the dark agent screen were visually inspected. Existing task/voice/account checks remain passing.
+
+The final 0.5.0 APK installed successfully as an in-place update on the connected S24; installed version was verified. Theme selection on the physical phone is left to the owner.
