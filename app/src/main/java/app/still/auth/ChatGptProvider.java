@@ -16,7 +16,7 @@ public final class ChatGptProvider implements PlanningProvider {
     }
     public AgentPlan plan(PlanningContext context) throws Exception {
         String model=account.selectedModel(); if(model.isEmpty()) { model=models().get(0)[0]; account.selectModel(model); }
-        JSONObject format=new JSONObject().put("type","json_schema").put("name","still_plan").put("strict",true).put("schema",ToolCatalog.schema());
+        JSONObject format=new JSONObject().put("type","json_schema").put("name","simplify_plan").put("strict",true).put("schema",ToolCatalog.schema());
         JSONObject body=new JSONObject().put("model",model).put("store",false).put("stream",true).put("instructions",ToolCatalog.INSTRUCTIONS)
             .put("input",new JSONArray().put(new JSONObject().put("role","user").put("content",context.json().toString())))
             .put("text",new JSONObject().put("format",format));

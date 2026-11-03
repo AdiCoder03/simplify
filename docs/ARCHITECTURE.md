@@ -1,6 +1,10 @@
 # Architecture
 
-Still separates UI, interpretation, validation, durable state and Android delivery. The model is an untrusted planner with no direct access to storage or Android services.
+## Rename compatibility
+
+The product is Simplify. Its Android application ID and Java namespace remain `app.still` so existing installations update in place. Persisted preference names, Keystore aliases, signing-key alias and internal intent actions retain their original identifiers to preserve reminders and connections. The development signing property is `simplifyDebugKeystore`, with the previous property accepted for compatibility. New browser return links use `simplify://auth/complete`.
+
+Simplify separates UI, interpretation, validation, durable state and Android delivery. The model is an untrusted planner with no direct access to storage or Android services.
 
 ## Request path
 

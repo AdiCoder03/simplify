@@ -17,7 +17,7 @@ public final class OAuthAttempt implements AutoCloseable {
         redirectUri="http://127.0.0.1:"+listener.getLocalPort()+"/auth/callback";
     }
     public String authorizationUrl(String client,String host) throws Exception {
-        Map<String,String> params=new LinkedHashMap<>(); params.put("client_id",client); if(client.equals("dynamic_agent_client")) params.put("agent_name_hint","Still");
+        Map<String,String> params=new LinkedHashMap<>(); params.put("client_id",client); if(client.equals("dynamic_agent_client")) params.put("agent_name_hint","Simplify");
         params.put("ext_agent_host_id",host); params.put("response_type","code"); params.put("redirect_uri",redirectUri);
         params.put("scope","openid profile email offline_access resource.invoke chatgpt.tokens.use.direct"); params.put("resource","https://api.openai.com/v1"); params.put("state",state); params.put("nonce",nonce); params.put("code_challenge_method","S256"); params.put("code_challenge",Base64.getUrlEncoder().withoutPadding().encodeToString(MessageDigest.getInstance("SHA-256").digest(verifier.getBytes(StandardCharsets.US_ASCII))));
         return "https://auth.openai.com/api/accounts/authorize?"+HttpsTransport.form(params);
@@ -40,7 +40,7 @@ public final class OAuthAttempt implements AutoCloseable {
                 if(uri.isAbsolute()||!"/auth/callback".equals(uri.getPath())) { respond(socket,404,"Not found"); continue; }
                 Map<String,String> values=parseQuery(uri.getRawQuery());
                 if(!MessageDigest.isEqual(state.getBytes(StandardCharsets.UTF_8),values.getOrDefault("state","").getBytes(StandardCharsets.UTF_8))) { respond(socket,400,"This sign-in attempt does not match."); continue; }
-                respond(socket,200,"<h2>Return to Still</h2><p>Your phone is finishing sign-in.</p><a href=\"still://auth/complete\">Open Still</a>");
+                respond(socket,200,"<h2>Return to Simplify</h2><p>Your phone is finishing sign-in.</p><a href=\"simplify://auth/complete\">Open Simplify</a>");
                 if(values.containsKey("error")) throw new IOException("Sign-in was not approved. Your existing connection is unchanged.");
                 if(values.getOrDefault("code","").isBlank()) throw new IOException("No authorization code was returned.");
                 return values;
@@ -54,7 +54,7 @@ public final class OAuthAttempt implements AutoCloseable {
         return values;
     }
     private static String readLine(InputStream in,int max) throws IOException { ByteArrayOutputStream out=new ByteArrayOutputStream(); int b; while((b=in.read())!=-1&&b!='\n') { if(out.size()>=max) throw new IOException("Request line too long"); out.write(b); } return out.toString(StandardCharsets.US_ASCII.name()).trim(); }
-    private static void respond(Socket socket,int status,String html) throws IOException { byte[] body=("<!doctype html><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Still</title>"+html).getBytes(StandardCharsets.UTF_8); OutputStream out=socket.getOutputStream(); out.write(("HTTP/1.1 "+status+" OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: "+body.length+"\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII)); out.write(body); out.flush(); }
+    private static void respond(Socket socket,int status,String html) throws IOException { byte[] body=("<!doctype html><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Simplify</title>"+html).getBytes(StandardCharsets.UTF_8); OutputStream out=socket.getOutputStream(); out.write(("HTTP/1.1 "+status+" OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: "+body.length+"\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII)); out.write(body); out.flush(); }
     private static String random() { byte[] value=new byte[32]; new SecureRandom().nextBytes(value); return Base64.getUrlEncoder().withoutPadding().encodeToString(value); }
     public void close() { closed=true; try { listener.close(); } catch(IOException ignored) {} }
 }

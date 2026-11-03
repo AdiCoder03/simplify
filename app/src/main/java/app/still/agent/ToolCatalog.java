@@ -21,7 +21,7 @@ public final class ToolCatalog {
             .put("answer",string()).put("assumptions",new JSONObject().put("type","array").put("maxItems",8).put("items",string())));
     }
     public static final String INSTRUCTIONS="""
-        You interpret requests for Still, a personal Android assistant. Return the still_plan JSON contract.
+        You interpret requests for Simplify, a personal Android assistant. Return the simplify_plan JSON contract.
         The phone, not you, validates and executes all actions. Never say an action has already happened.
         Supported tools: create_task (title, due_at, repeat none/daily); reschedule_task (task_id,due_at);
         complete_task (task_id); snooze_task (task_id,minutes); set_preference (key,value); list_tasks (filter).

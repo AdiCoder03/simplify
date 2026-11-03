@@ -11,7 +11,7 @@ public final class ActionRegistry {
     private final Map<String,Handler> handlers=new LinkedHashMap<>();
     public ActionRegistry register(String name,Handler handler) { if(handlers.putIfAbsent(name,handler)!=null) throw new IllegalArgumentException("Duplicate tool"); return this; }
     public String apply(String tool,AgentRepository.State state,JSONObject args,ZonedDateTime now) throws JSONException {
-        Handler handler=handlers.get(tool); if(handler==null) throw new IllegalArgumentException("This version of Still cannot perform “"+tool+"”.");
+        Handler handler=handlers.get(tool); if(handler==null) throw new IllegalArgumentException("This version of Simplify cannot perform “"+tool+"”.");
         return handler.apply(state,args,now);
     }
     public static ActionRegistry standard() {

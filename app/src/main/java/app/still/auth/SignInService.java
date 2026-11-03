@@ -18,7 +18,7 @@ public final class SignInService extends Service {
         if(running) return START_NOT_STICKY; running=true;
         getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel("account_sync","Account connection",NotificationManager.IMPORTANCE_LOW));
         PendingIntent cancel=PendingIntent.getService(this,0,new Intent(this,SignInService.class).setAction(STOP),PendingIntent.FLAG_IMMUTABLE);
-        Notification notification=new Notification.Builder(this,"account_sync").setSmallIcon(R.drawable.ic_notification).setContentTitle("Connecting Still to ChatGPT").setContentText("Complete sign-in in your browser. Your reminders keep working.").setOngoing(true).addAction(new Notification.Action.Builder(null,"Cancel",cancel).build()).build();
+        Notification notification=new Notification.Builder(this,"account_sync").setSmallIcon(R.drawable.ic_notification).setContentTitle("Connecting Simplify to ChatGPT").setContentText("Complete sign-in in your browser. Your reminders keep working.").setOngoing(true).addAction(new Notification.Action.Builder(null,"Cancel",cancel).build()).build();
         startForeground(1002,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         boolean newAccount=intent!=null&&intent.getBooleanExtra("new_account",false);
         worker.submit(()->{
@@ -28,9 +28,9 @@ public final class SignInService extends Service {
                 sendBroadcast(new Intent(READY).setPackage(getPackageName()).putExtra("url",url));
                 var callback=attempt.await(); if(Thread.currentThread().isInterrupted()) return;
                 account.completeSignIn(attempt,client,callback);
-                getSharedPreferences("agent_ui",MODE_PRIVATE).edit().putString("auth_result","Connected. Your ChatGPT plan can now power Still.").apply();
+                getSharedPreferences("agent_ui",MODE_PRIVATE).edit().putString("auth_result","Connected. Your ChatGPT plan can now power Simplify.").apply();
             } catch(Exception e) {
-                getSharedPreferences("agent_ui",MODE_PRIVATE).edit().putString("auth_result",e instanceof SecurityException?e.getMessage():"Could not finish sign-in. Return to Still and try again.").apply();
+                getSharedPreferences("agent_ui",MODE_PRIVATE).edit().putString("auth_result",e instanceof SecurityException?e.getMessage():"Could not finish sign-in. Return to Simplify and try again.").apply();
             } finally { if(attempt!=null) attempt.close(); stopSelf(); }
         });
         return START_NOT_STICKY;

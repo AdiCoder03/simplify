@@ -21,3 +21,7 @@ The assistant screen also created a real timed reminder through its offline path
 Earlier checks verified screen-off alarm playback with DND allowing alarms and actual emulator reboot restoration followed by offline delivery. Physical S24 behavior, speaker loudness, Samsung restrictions and long-duration operation remain unverified.
 
 Mocks use synthetic tokens and an isolated test vault. They establish protocol and failure handling, not production account eligibility or service acceptance.
+
+## Simplify rename — 3 November 2026
+
+Version 0.3.1 builds successfully and passes all 13 emulator integration groups. Refreshed home, editor, alarm and assistant screenshots show Simplify. Android update identity and credential/storage identifiers remain compatible. The S24 disconnected before this update could be installed.

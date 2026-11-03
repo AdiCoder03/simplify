@@ -1,6 +1,6 @@
 # Development
 
-Still is a native Java Android app. It combines local reminders with a bounded AI task agent. See ARCHITECTURE.md for module boundaries and extension guidance.
+Simplify is a native Java Android app. It combines local reminders with a bounded AI task agent. See ARCHITECTURE.md for module boundaries and extension guidance.
 
 ## Build
 
@@ -26,14 +26,14 @@ java -cp parser-tests ParserTest
 For integration tests, install the app and Android test APKs on a disposable API 35 emulator, enable notification and exact-alarm permissions, then run:
 
 ```sh
-adb shell am instrument -w app.still.test/app.still.StillInstrumentation
+adb shell am instrument -w app.still.test/app.still.SimplifyInstrumentation
 ```
 
 The custom runner reports 13 integration groups and cleans tasks whose title starts with `TEST · `. Do not use it against personal task data. See README for tested behaviours and limitations.
 
 ## Signing and secrets
 
-Android Studio uses its standard development key by default. An existing development key can be selected using the `stillDebugKeystore` Gradle property in your local Gradle user settings. It must have alias `stilldebug` and development password `android`; this option is for local development, not release signing. Signing keys, local paths and build outputs are excluded from Git. Keep the signing key consistent when updating an installed app to avoid uninstalling it and losing tasks.
+Android Studio uses its standard development key by default. An existing development key can be selected using the `simplifyDebugKeystore` (legacy `stillDebugKeystore` also accepted) Gradle property in your local Gradle user settings. It must have alias `stilldebug` and development password `android`; this option is for local development, not release signing. Signing keys, local paths and build outputs are excluded from Git. Keep the signing key consistent when updating an installed app to avoid uninstalling it and losing tasks.
 
 ## Screens
 

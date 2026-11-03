@@ -9,7 +9,7 @@ import java.time.*;
 import java.util.*;
 
 /** Runs only against disposable emulator data. No third-party test framework required. */
-public final class StillInstrumentation extends Instrumentation {
+public final class SimplifyInstrumentation extends Instrumentation {
     private final List<Integer> created=new ArrayList<>();
     private final List<String> passed=new ArrayList<>();
     private Context context;

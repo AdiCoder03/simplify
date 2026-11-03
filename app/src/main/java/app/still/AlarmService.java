@@ -18,7 +18,7 @@ public final class AlarmService extends Service {
     @Override public IBinder onBind(Intent i) { return null; }
     @Override public void onCreate() {
         super.onCreate(); AlarmEngine.channels(this);
-        wake=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Still:activeAlarm");
+        wake=getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,"Simplify:activeAlarm");
         wake.setReferenceCounted(false); renew.run();
     }
     @Override public int onStartCommand(Intent intent,int flags,int startId) {

@@ -39,7 +39,7 @@ public final class MainActivity extends Activity {
         LinearLayout shell=Ui.column(this); shell.setBackgroundColor(Ui.BG); setContentView(shell); Ui.bars(this);
         shell.setOnApplyWindowInsetsListener((v,i)->{ var bars=i.getInsets(WindowInsets.Type.systemBars()); shell.setPadding(0,bars.top,0,bars.bottom); return i; });
         LinearLayout header=Ui.row(this); header.setPadding(p,Ui.dp(this,6),Ui.dp(this,12),0);
-        TextView brand=Ui.title(this,"still.",29,Ui.INK); header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        TextView brand=Ui.title(this,"simplify.",29,Ui.INK); header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         View settingsButton=Ui.icon(this,"settings",Ui.INK,this::setup); settingsButton.setContentDescription("Reminder settings"); header.addView(settingsButton); shell.addView(header);
         taskScroll=new ScrollView(this); taskScroll.setVerticalScrollBarEnabled(false); taskScroll.setClipToPadding(false);
         root=Ui.column(this); root.setPadding(p,Ui.dp(this,14),p,Ui.dp(this,16)); taskScroll.addView(root); shell.addView(taskScroll,new LinearLayout.LayoutParams(-1,0,1));
@@ -68,7 +68,7 @@ public final class MainActivity extends Activity {
         }
         LinearLayout bottom=Ui.column(this); bottom.setPadding(p,Ui.dp(this,10),p,Ui.dp(this,10)); bottom.setBackgroundColor(Ui.BG);
         bottom.addView(Ui.button(this,"+   Add a reminder",this::compose)); TextView privateText=Ui.text(this,"On your phone. Out of your head.",12,Ui.MUTED); privateText.setGravity(Gravity.CENTER); bottom.addView(privateText); shell.addView(bottom);
-        privateText.setText("Ask Still  ·  Your AI assistant"); privateText.setMinHeight(Ui.dp(this,48)); privateText.setTextColor(Ui.GREEN); privateText.setBackground(Ui.surface(this,Color.TRANSPARENT,16,false)); privateText.setOnClickListener(v->startActivity(new Intent(this,AssistantActivity.class))); privateText.setContentDescription("Open Still AI assistant"); privateText.setFocusable(true);
+        privateText.setText("Ask Simplify  ·  Your AI assistant"); privateText.setMinHeight(Ui.dp(this,48)); privateText.setTextColor(Ui.GREEN); privateText.setBackground(Ui.surface(this,Color.TRANSPARENT,16,false)); privateText.setOnClickListener(v->startActivity(new Intent(this,AssistantActivity.class))); privateText.setContentDescription("Open Simplify AI assistant"); privateText.setFocusable(true);
         root.setFocusableInTouchMode(true); root.requestFocus(); taskScroll.post(()->taskScroll.scrollTo(0,scrollY));
         if(firstRender) { Ui.appear(root); firstRender=false; }
     }
@@ -120,7 +120,7 @@ public final class MainActivity extends Activity {
     private void compose() {
         if(composer!=null&&composer.isShowing()) return;
         composer=new Dialog(this); LinearLayout sheet=Ui.column(this); int p=Ui.dp(this,24); sheet.setPadding(p,p,p,p); sheet.setBackground(Ui.shape(Ui.BG,Ui.dp(this,28)));
-        LinearLayout heading=Ui.row(this); heading.addView(Ui.title(this,"Leave it with Still.",24,Ui.INK),new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout heading=Ui.row(this); heading.addView(Ui.title(this,"Leave it with Simplify.",24,Ui.INK),new LinearLayout.LayoutParams(0,-2,1));
         View close=Ui.icon(this,"close",Ui.MUTED,()->composer.dismiss()); close.setContentDescription("Close reminder editor"); heading.addView(close); sheet.addView(heading);
         sheet.addView(Ui.text(this,"What would you like to remember?",14,Ui.MUTED)); sheet.addView(Ui.space(this,14));
         entry=new EditText(this); entry.setText(draft); entry.setHint("e.g. Read tomorrow at 9 pm"); entry.setContentDescription("Reminder, including when to remind you"); entry.setTextSize(19); entry.setTextColor(Ui.INK); entry.setHintTextColor(0xff7D8D82); entry.setMinLines(2); entry.setMaxLines(4); entry.setGravity(Gravity.TOP); entry.setPadding(p,Ui.dp(this,18),p,Ui.dp(this,18)); entry.setBackground(Ui.surface(this,Color.WHITE,20,true));
@@ -193,7 +193,7 @@ public final class MainActivity extends Activity {
         if(Build.VERSION.SDK_INT>=34) content.addView(Ui.secondary(this,"3 · Allow full-screen alarms",()->open(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,Uri.parse("package:"+getPackageName())))));
         content.addView(Ui.secondary(this,"4 · Allow alarms in Do Not Disturb",()->open(new Intent(Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS))));
         content.addView(Ui.secondary(this,"5 · Check Samsung battery settings",()->open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())))));
-        content.addView(Ui.text(this,"On your S24: App info → Battery → Unrestricted, if available. Also check Settings → Battery → Background usage limits, and keep Still out of Sleeping / Deep sleeping apps.",14,Ui.MUTED));
+        content.addView(Ui.text(this,"On your S24: App info → Battery → Unrestricted, if available. Also check Settings → Battery → Background usage limits, and keep Simplify out of Sleeping / Deep sleeping apps.",14,Ui.MUTED));
         int volume=settings().getInt("volume",70);
         TextView label=Ui.text(this,"Reminder alarm volume · "+volume+"%",16,Ui.INK); content.addView(label);
         SeekBar seek=new SeekBar(this); seek.setMin(10); seek.setMax(100); seek.setProgress(volume); content.addView(seek);
@@ -201,7 +201,7 @@ public final class MainActivity extends Activity {
             public void onProgressChanged(SeekBar bar,int progress,boolean user) { if(user) { settings().edit().putInt("volume",progress).apply(); label.setText("Reminder alarm volume · "+progress+"%"); } }
             public void onStartTrackingTouch(SeekBar bar) {} public void onStopTrackingTouch(SeekBar bar) {}
         });
-        content.addView(Ui.text(this,"When a reminder rings, Still sets the phone’s alarm volume to this level. Ringer volume is unchanged. Alarms still follow your Do Not Disturb rules.",13,Ui.MUTED));
+        content.addView(Ui.text(this,"When a reminder rings, Simplify sets the phone’s alarm volume to this level. Ringer volume is unchanged. Alarms still follow your Do Not Disturb rules.",13,Ui.MUTED));
         Switch vibration=new Switch(this); vibration.setText("Vibrate while ringing"); vibration.setChecked(settings().getBoolean("vibrate",true));
         vibration.setOnCheckedChangeListener((b,on)->settings().edit().putBoolean("vibrate",on).apply()); content.addView(vibration);
         content.addView(Ui.button(this,"Test alarm in 30 seconds",()->{
@@ -210,7 +210,7 @@ public final class MainActivity extends Activity {
             boolean armed=AlarmEngine.schedule(this,t); refresh(); Toast.makeText(this,armed?"Test set for 30 seconds. Lock your phone.":"Test saved, but not armed. Check permissions.",Toast.LENGTH_LONG).show();
         }));
         content.addView(Ui.text(this,"Validation: try the 30-second alarm while locked, on silent, with DND allowing alarms, offline, and after restarting. Until these pass on your phone, keep an existing alarm as backup. Voice input uses your installed speech provider and may use its online service.",14,Ui.MUTED));
-        content.addView(Ui.text(this,"Still works offline. Force-stopping the app, turning off the phone or revoking permissions can prevent reminders. Reopen Still after a force-stop.",13,Ui.MUTED));
+        content.addView(Ui.text(this,"Simplify works offline. Force-stopping the app, turning off the phone or revoking permissions can prevent reminders. Reopen Simplify after a force-stop.",13,Ui.MUTED));
         new AlertDialog.Builder(this).setTitle("Reminder settings").setView(scroll).setPositiveButton("Done",(d,w)->{ AlarmEngine.restore(this); refresh(); }).show();
     }
     private void open(Intent intent) { try { startActivity(intent); } catch(ActivityNotFoundException e) { message("Open this setting manually in Android Settings."); } }

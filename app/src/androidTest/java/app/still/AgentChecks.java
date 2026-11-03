@@ -97,7 +97,7 @@ final class AgentChecks {
         try(OAuthAttempt attempt=new OAuthAttempt()) {
             String url=attempt.authorizationUrl("dynamic_agent_client","urn:uuid:"+UUID.randomUUID()); Map<String,String> parameters=OAuthAttempt.parseQuery(URI.create(url).getRawQuery());
             check(parameters.get("redirect_uri").startsWith("http://127.0.0.1:")&&parameters.get("redirect_uri").endsWith("/auth/callback"),"Exact loopback callback");
-            check(parameters.get("code_challenge_method").equals("S256")&&parameters.get("agent_name_hint").equals("Still"),"PKCE and stable app name");
+            check(parameters.get("code_challenge_method").equals("S256")&&parameters.get("agent_name_hint").equals("Simplify"),"PKCE and stable app name");
             ExecutorService worker=Executors.newSingleThreadExecutor(); Future<Map<String,String>> callback=worker.submit(attempt::await);
             try {
                 callback(attempt.redirectUri,"wrong-state"); check(!callback.isDone(),"Wrong state cannot complete sign-in");

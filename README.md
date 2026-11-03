@@ -1,28 +1,28 @@
-# Still
+# Simplify
 
-Version 0.3.0 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
+Version 0.3.1 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
 
-Tell **Ask Still** what you need. It can create, list, reschedule, complete and snooze tasks, and remember your default reminder time and snooze duration. It chooses supported defaults and shows assumptions in its receipt.
+Tell **Ask Simplify** what you need. It can create, list, reschedule, complete and snooze tasks, and remember your default reminder time and snooze duration. It chooses supported defaults and shows assumptions in its receipt.
 
 ## Connect ChatGPT
 
-Open **Ask Still → settings → Continue with ChatGPT**. Sign in and approve plan usage in your browser, then return to Still. No API key or hosted backend is required. This implements the official [Sign in with ChatGPT](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt) personal-app flow. An eligible account and available plan allowance are required; models come from your account's model list. Live authorization and inference remain unverified pending testing on the owner's S24.
+Open **Ask Simplify → settings → Continue with ChatGPT**. Sign in and approve plan usage in your browser, then return to Simplify. No API key or hosted backend is required. This implements the official [Sign in with ChatGPT](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt) personal-app flow. An eligible account and available plan allowance are required; models come from your account's model list. Live authorization and inference remain unverified pending testing on the owner's S24.
 
-The app runs on your phone; AI inference runs online. On each AI request, Still sends your request, current task context (up to 150 open tasks), saved defaults, timezone and recent completed conversation turns to OpenAI. Tasks and history are stored locally. OAuth credentials are encrypted using Android Keystore; backup is disabled. Signing out clears local credentials and attempts server-side revocation; task history remains. No analytics or shared API secret is included.
+The app runs on your phone; AI inference runs online. On each AI request, Simplify sends your request, current task context (up to 150 open tasks), saved defaults, timezone and recent completed conversation turns to OpenAI. Tasks and history are stored locally. OAuth credentials are encrypted using Android Keystore; backup is disabled. Signing out clears local credentials and attempts server-side revocation; task history remains. No analytics or shared API secret is included.
 
 Try “Remind me to stretch tomorrow at 8 am”, “Move my stretch reminder to 9 am”, “Use 15 minutes for snooze”, or “What reminders do I have?”
 
-Without a connection, **Add a reminder** supports timed offline commands and a date/time picker. Ask Still also handles a limited set of timed offline commands and labels offline mode.
+Without a connection, **Add a reminder** supports timed offline commands and a date/time picker. Ask Simplify also handles a limited set of timed offline commands and labels offline mode.
 
 ## Alarm setup on your S24
 
 1. Install the supplied development APK. Keep the same signing key for future updates.
 2. Open **Setup & alarm settings**. Enable notifications, exact alarms and full-screen alarm access.
-3. Allow alarms through Do Not Disturb. Exclude Still from Samsung Sleeping / Deep sleeping apps; choose Unrestricted battery use where available.
-4. Choose alarm volume and vibration. Still sets system alarm volume to your chosen level when ringing; that volume remains afterward.
+3. Allow alarms through Do Not Disturb. Exclude Simplify from Samsung Sleeping / Deep sleeping apps; choose Unrestricted battery use where available.
+4. Choose alarm volume and vibration. Simplify sets system alarm volume to your chosen level when ringing; that volume remains afterward.
 5. Run **Test alarm in 30 seconds**, lock your phone and verify sound, Done and Snooze. Repeat with the ringer silent and DND allowing alarms.
 
-Saved reminders work without internet. A powered-off phone cannot ring. Reopen Still after force-stop; unlock once after reboot. Physical S24 delivery and long-term reliability need testing before relying on this development build.
+Saved reminders work without internet. A powered-off phone cannot ring. Reopen Simplify after force-stop; unlock once after reboot. Physical S24 delivery and long-term reliability need testing before relying on this development build.
 
 Offline examples: “Read in 20 minutes”, “Call mum tomorrow at 9 am”, “Stretch every day at 8 pm”. Other text entered through Add becomes an inbox task without an alarm. Daily reminders preserve their local-time anchor after snoozing. Missed daily occurrences coalesce into one outstanding reminder. One-shot reminders use absolute instants; timezone changes do not move an already scheduled occurrence.
 
