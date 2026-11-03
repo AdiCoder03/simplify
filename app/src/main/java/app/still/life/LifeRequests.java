@@ -12,6 +12,8 @@ public final class LifeRequests {
   else if(Set.of("open my calendar","open calendar").contains(value)) mode="calendar";
   else if(Set.of("about me","open my profile","open about me").contains(value)) mode="profile";
   else if(Set.of("find social events","show social events").contains(value)) return new AgentPlan(List.of(new AgentPlan.Action("find_social_events",new JSONObject().put("query",input))),"",List.of());
+  if(Set.of("my documents","open my documents","agent documents","agent profile").contains(value)) mode="documents";
+  if(Set.of("mood check-in","mood check in","log my mood").contains(value))mode="mood";
   if(mode==null) return null;
   return new AgentPlan(List.of(new AgentPlan.Action("open_life_review",new JSONObject().put("mode",mode))),"",List.of());
  }

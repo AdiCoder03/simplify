@@ -29,7 +29,7 @@ For integration tests, install the app and Android test APKs on a disposable API
 adb shell am instrument -w app.still.test/app.still.SimplifyInstrumentation
 ```
 
-The custom runner reports 28 integration groups and cleans tasks whose title starts with `TEST · `. Do not use it against personal task data. See README for tested behaviours and limitations.
+The custom runner reports 34 integration groups and cleans tasks whose title starts with `TEST · `. Do not use it against personal task data. See README for tested behaviours and limitations.
 
 ## Signing and secrets
 
@@ -61,7 +61,7 @@ Settings → Appearance offers Calm, Harry Potter, Mountain, Beach, Ember and mo
 
 ## Companion development
 
-The root build produces both :app and :savour debug APKs. Install Simplify first, then the same-signed Savour APK before running the master instrumentation suite: its new round-trip checks require the real companion. Run Savour’s independent six-group suite with `adb shell am instrument -w app.simplify.savour.test/app.simplify.savour.FoodInstrumentation`. Both runners are for disposable emulators. See savour/README.md and contracts/food-handoff-v1.json.
+The root build produces both :app and :savour debug APKs. Install Simplify first, then the same-signed Savour APK before running the master instrumentation suite: its new round-trip checks require the real companion. Run Savour’s independent seven-group suite with `adb shell am instrument -w app.simplify.savour.test/app.simplify.savour.FoodInstrumentation`. Both runners are for disposable emulators. See savour/README.md and contracts/food-handoff-v1.json.
 
 ## Calendar and life feature development
 

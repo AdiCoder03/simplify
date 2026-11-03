@@ -146,6 +146,7 @@ public final class LifeActivity extends ThemedActivity {
         } catch(Exception e) { toast("Location could not be read. Enter a city or use your saved travel plans."); }
     }
     private void settings() {
+        button(root,"Mood & monthly agent review settings",()->startActivity(new Intent(this,CoachActivity.class).putExtra("section","settings")),false);
         title(root,"Your rhythm, your choice."); JSONObject config=store.config();
         for(String kind:List.of("morning","night","weekly")) { Switch enabled=new Switch(this); enabled.setText(kind.substring(0,1).toUpperCase()+kind.substring(1)+" check-in"); enabled.setMinHeight(Ui.dp(this,48)); enabled.setChecked(config.optBoolean(kind+"_enabled",true)); enabled.setOnCheckedChangeListener((v,on)->setConfig(kind+"_enabled",on)); root.addView(enabled); String time=LifeStore.time(config,kind+"_time",kind.equals("morning")?"09:00":kind.equals("night")?"22:00":"15:00"); button(root,kind+" · "+time,()->{ LocalTime current=LocalTime.parse(time); new TimePickerDialog(this,(v,h,m)->{ setConfig(kind+"_time",String.format(Locale.ROOT,"%02d:%02d",h,m)); render(); },current.getHour(),current.getMinute(),false).show(); },false); }
         button(root,"Weekly day · "+DayOfWeek.of(config.optInt("weekly_day",7)),()->new AlertDialog.Builder(this).setTitle("Weekly review day").setItems(new String[]{"Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"},(d,index)->{ setConfig("weekly_day",index+1); render(); }).show(),false);

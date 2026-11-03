@@ -41,13 +41,15 @@ public final class AlarmEngine {
     public static void restore(Context c) {
         channels(c);
         app.still.life.RoutineReceiver.restore(c);
+        try { var life=new app.still.life.LifeStore(c);if(life.config().optBoolean("monthly_enabled",true))new app.still.coach.CoachStore(c).review(java.time.ZonedDateTime.now(),life.read().optJSONArray("moods"),false); } catch(RuntimeException ignored) {}
         for(Task t:new TaskStore(c).all()) schedule(c,t);
     }
     public static List<Task> ringing(Context c) {
         List<Task> result=new ArrayList<>(); for(Task t:new TaskStore(c).all()) if(t.state.equals("ringing")) result.add(t); return result;
     }
     public static void finish(Context c,int id,boolean snooze) {
-        TaskStore store=new TaskStore(c); Task t=store.get(id); if(t==null||t.state.equals("deleted")) return;
+        TaskStore store=new TaskStore(c); Task t=store.get(id); if(t==null||t.state.equals("deleted")||t.state.equals("done")) return;
+        try { new app.still.coach.CoachStore(c).event(snooze?"snoozed":"completed"); } catch(RuntimeException ignored) {}
         cancel(c,id);
         if(snooze) { t.due=System.currentTimeMillis()+app.still.agent.AndroidAgentRepository.snoozeMinutes(c)*60_000L; t.state="scheduled"; }
         else if(t.daily) {

@@ -1,6 +1,6 @@
 # Simplify
 
-Version 0.8.0 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
+Version 0.9.0 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
 
 Tell **Ask Simplify** what you need. It can create, list, reschedule, complete, snooze, remove and restore tasks, and remember your default reminder time and snooze duration. It chooses supported defaults and shows assumptions in its receipt.
 
@@ -62,7 +62,7 @@ Tools are limited to task management and two preferences. Calendar integration, 
 
 Use Android Studio, JDK 17 and Android SDK 35. Build with `./gradlew assembleDebug assembleDebugAndroidTest` (`gradlew.bat` on Windows). No third-party runtime dependencies are required.
 
-The final build passed **28 integration groups** on an API 35 emulator, including actual alarm delivery, validation, duplicate protection, encrypted storage, mock OAuth/refresh and completed-response handling. Browser sign-in launch was verified. Live subscription authorization and inference are **not yet verified**; the owner chose to test on their S24.
+The final build passed **34 integration groups** on an API 35 emulator, including actual alarm delivery, validation, duplicate protection, encrypted storage, mock OAuth/refresh and completed-response handling. Browser sign-in launch was verified. Live subscription authorization and inference are **not yet verified**; the owner chose to test on their S24.
 
 - [Architecture and extension guide](docs/ARCHITECTURE.md)
 - [Build and test instructions](docs/DEVELOPMENT.md)
@@ -89,3 +89,15 @@ Both apps default to **dark mode**, independently of Android's system setting. E
 Simplify home is now a quiet illustrated space, not a schedule. Future reminders are tucked behind **Reminders**. An unfinished reminder that is due now surfaces **“How's it going?”** with Done and Snooze actions. Completed, deleted, inbox and future reminders do not demand attention. Home reassesses the moment while visible, without changing a draft mid-typing.
 
 Type directly in the home message bar. The microphone fills a reviewable draft; sending uses the connected agent, or manual reminder capture when unconnected/overridden. The same compact bar appears in the agent conversation. While typing the mic hides, leaving a small send control next to the field, with an IME Send action. Home shortcuts are smaller and separated from the bar. Touch targets remain 48 dp. The scene contracts above the keyboard. Widget speech retains its existing automatic agent submission behavior.
+
+## Friendly agent, documents and mood rhythm — 0.9.0
+
+The microphone now stays at the **left edge** of the message bar while typing and after the keyboard is dismissed. Tap it to open audio mode. Your agent's face and friendly greeting appear in both text and audio views. Audio mode hides the chat transcript; tap to talk, cancel listening, and interrupt a spoken reply. Choose the name, greeting, face, installed voice and speaking pace in **Agent menu → Agent profile**. Voice uses your installed Android speech services and needs microphone permission on first use.
+
+**Agent menu → Documents & goals** lets you view/edit the agent's attitude/personality/communication document and your goals, restore previous versions, open About me, and ask the connected agent to make a document change. **Monthly approach** shows a local reflection on the prior month's recorded outcomes and explicit feedback. It adapts the suggested support style without rewriting your goals or increasing reminder frequency. You can disable it or give feedback such as smaller steps or less pressure. Full product contracts: [Agent profile](docs/AGENT-PROFILE.md), [Voice and memory](docs/VOICE-AND-MEMORY.md).
+
+Mood check-ins start every **3½ hours from 10:30 to 21:00**: 10:30, 14:00, 17:30 and 21:00. Change the interval/window, pause for 24 hours or turn them off in **Agent menu → Check-in settings**. Scores and notes are explicit self-report; missing check-ins are never treated as failure. Raw mood sharing with AI is separately off by default.
+
+Completed casual responses with no actions are no longer retained locally by default. The current reply stays visible in memory; task/document/profile updates and action receipts remain durable. Enable casual retention if desired. Existing historical records are not silently erased. Pending/failed requests remain retryable.
+
+Savour 0.3.0 has a cleaner search-first home with consistent gutters and spacing. The overflow menu holds restaurant/outlet filtering, liked-only selection, taste profile and appearance. The craving mic sits beside search; secondary controls no longer crowd the main page.

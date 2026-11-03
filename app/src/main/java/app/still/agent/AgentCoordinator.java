@@ -25,7 +25,7 @@ public final class AgentCoordinator {
     public void remove(Runnable observer) { observers.remove(observer); }
     public boolean busy() { return busy; }
     public JSONArray history() { return journal.all(); }
-    public void submit(String input) { run(UUID.randomUUID().toString(),input,0); }
+    public String submit(String input) {if(busy)throw new IllegalStateException("Your agent is still working. Your words have not been sent.");String id=UUID.randomUUID().toString();run(id,input,0);return id;}
     public void retry(String id,String input) { run(id,input,0); }
     private void changed() { for(Runnable observer:new ArrayList<>(observers)) observer.run(); }
     private void run(String id,String input,int retries) {
@@ -40,17 +40,24 @@ public final class AgentCoordinator {
         worker.submit(()->{
             try {
                 org.json.JSONObject lifeState=new app.still.life.LifeStore(context).read();
-                snapshot.life=new JSONObject().put("profile",lifeState.getJSONObject("facts")).put("settings",lifeState.getJSONObject("config")).put("activity_review",new app.still.life.LifeAudit(lifeState,ZonedDateTime.now()).summary());
+                app.still.coach.CoachStore coach=new app.still.coach.CoachStore(context); if(lifeState.getJSONObject("config").optBoolean("monthly_enabled",true))coach.review(ZonedDateTime.now(),lifeState.getJSONArray("moods"),false);
+                snapshot.life=new JSONObject().put("profile",lifeState.getJSONObject("facts")).put("settings",lifeState.getJSONObject("config")).put("activity_review",new app.still.life.LifeAudit(lifeState,ZonedDateTime.now()).summary()).put("coach",coach.context());
+                if(!lifeState.getJSONObject("config").optBoolean("monthly_enabled",true))snapshot.life.getJSONObject("coach").getJSONObject("documents").put("approach","Monthly adaptation is off. Follow the user-authored agent and goals documents.");
+                if(lifeState.getJSONObject("config").optBoolean("share_mood_with_ai",false)){JSONArray recent=new JSONArray(),moods=lifeState.getJSONArray("moods");for(int i=Math.max(0,moods.length()-8);i<moods.length();i++)recent.put(moods.get(i));snapshot.life.put("recent_mood",recent);}
                 if(lifeState.getJSONObject("config").optBoolean("share_calendar_with_ai",true)) { var calendar=new app.still.life.DeviceCalendar(context); if(calendar.allowed()) try { snapshot.life.put("upcoming_calendar",calendar.upcoming(Instant.now(),Instant.now().plusSeconds(14*86400))); } catch(Exception ignored) {} }
                 AgentPlan plan;
                 if(app.still.life.LifeRequests.direct(input)!=null) plan=app.still.life.LifeRequests.direct(input);
+                else if(Set.of("hi","hello","hey","thanks","thank you").contains(input.toLowerCase(java.util.Locale.ROOT).replaceAll("[.!?]","").trim()))plan=new AgentPlan(List.of(),"I’m here. We can take this one step at a time.",List.of());
                 else if(CompanionRequests.direct(input)) plan=CompanionRequests.directPlan(input);
                 else { ChatGptAccount account=ChatGptAccount.get(context); PlanningProvider provider=account.connected()?new ChatGptProvider(account,HttpsTransport.system()):new OfflinePlanningProvider(); plan=provider.plan(snapshot); }
+                AgentPlan.Action coaching=app.still.coach.CoachActions.action(plan);
+                if(coaching!=null){String result=app.still.coach.CoachActions.execute(context,id,input,coaching,snapshot.life.getJSONObject("coach").getJSONObject("documents"));main.post(()->{journal.update(id,input,"done",result);busy=false;changed();});return;}
+                if(plan.actions.isEmpty()){String answer=plan.answer.isBlank()?"I’m here. We can take this one step at a time.":plan.answer;main.post(()->{if(new app.still.life.LifeStore(context).config().optBoolean("retain_casual",false))journal.update(id,input,"done",answer);else journal.transientReply(id,input,answer);busy=false;changed();});return;}
                 AgentPlan.Action life=app.still.life.LifeActions.action(plan);
                 if(life!=null) {
                     if(life.tool.equals("open_life_review")||life.tool.equals("find_social_events")) {
                         String mode=life.tool.equals("find_social_events")?"events":life.args.getString("mode");
-                        if(!Set.of("home","morning","night","weekly","calendar","social","profile","settings","events").contains(mode)) throw new IllegalArgumentException("Unknown life screen.");
+                        if(!Set.of("home","morning","night","weekly","calendar","social","profile","settings","events","documents","mood").contains(mode)) throw new IllegalArgumentException("Unknown life screen.");
                         String payload=new JSONObject().put("mode",mode).put("query",life.args.optString("query")).toString();
                         main.post(()->{ journal.update(id,input,"life_ready",payload); busy=false; changed(); });
                     } else { String result=app.still.life.LifeActions.execute(context,id,input,life,ZonedDateTime.now()); main.post(()->{ journal.update(id,input,"done",result); busy=false; changed(); }); }
@@ -63,8 +70,10 @@ public final class AgentCoordinator {
                             CompanionApps.request(context,id,food); // Validate availability and signature before recording a ready handoff.
                             journal.update(id,input,"handoff",food); busy=false; changed(); return;
                         }
+                        boolean newExecution=repository.receipt(id)==null;
                         ActionExecutor executor=new ActionExecutor(repository,AndroidAgentRepository.scheduler(context),ActionRegistry.standard());
                         JSONObject receipt=executor.execute(id,snapshot.revision,plan,ZonedDateTime.now());
+                        if(newExecution&&plan.actions.stream().anyMatch(a->Set.of("complete_task","snooze_task").contains(a.tool)))new app.still.coach.CoachStore(context).change(id,state->{for(var action:plan.actions)if(Set.of("complete_task","snooze_task").contains(action.tool))state.getJSONArray("events").put(new JSONObject().put("kind",action.tool.equals("complete_task")?"completed":"snoozed").put("at",Instant.now().toString()));return "Action outcomes logged.";});
                         journal.update(id,input,"done",format(receipt)); busy=false; changed();
                     } catch(ActionExecutor.StaleContextException e) { if(retries==0) run(id,input,1); else fail(id,input,"Your tasks kept changing, so no new actions were applied. Retry when ready."); }
                     catch(Exception e) { fail(id,input,friendly(e)); }

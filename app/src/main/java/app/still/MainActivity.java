@@ -47,6 +47,7 @@ public final class MainActivity extends ThemedActivity {
         shell.setOnApplyWindowInsetsListener((v,i)->{ var bars=i.getInsets(WindowInsets.Type.systemBars()); shell.setPadding(0,bars.top,0,Math.max(bars.bottom,i.getInsets(WindowInsets.Type.ime()).bottom)); keyboardVisible=i.isVisible(WindowInsets.Type.ime()); resizeScene(); return i; });
         LinearLayout header=Ui.row(this); header.setPadding(p,Ui.dp(this,6),Ui.dp(this,12),0);
         TextView brand=Ui.title(this,"simplify.",29,Ui.colors(this).ink); header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        View agentButton=Ui.icon(this,"calm",Ui.colors(this).accentText,()->startActivity(new Intent(this,AssistantActivity.class)));agentButton.setContentDescription("Talk with your agent");header.addView(agentButton);
         View settingsButton=Ui.icon(this,"settings",Ui.colors(this).ink,this::setup); settingsButton.setContentDescription("Simplify settings"); header.addView(settingsButton); shell.addView(header);
         taskScroll=new ScrollView(this); taskScroll.setFillViewport(true); taskScroll.setVerticalScrollBarEnabled(false); taskScroll.setClipToPadding(false);
         root=Ui.column(this); root.setPadding(p,Ui.dp(this,14),p,Ui.dp(this,16)); taskScroll.addView(root); shell.addView(taskScroll,new LinearLayout.LayoutParams(-1,0,1));
@@ -76,7 +77,7 @@ public final class MainActivity extends ThemedActivity {
             if(due==null) calmScene(); else progress(due);
         }
         LinearLayout bottom=Ui.column(this); bottom.setPadding(p,Ui.dp(this,10),p,Ui.dp(this,10)); bottom.setBackgroundColor(Ui.colors(this).background);
-        MessageBar bar=new MessageBar(this,homeDraft,"What’s on your mind?",app.still.agent.AgentCoordinator.get(this).busy(),this::sendHome,this::speakHome); homeInput=bar.input; bottom.addView(bar);
+        MessageBar bar=new MessageBar(this,homeDraft,"What’s on your mind?",app.still.agent.AgentCoordinator.get(this).busy(),this::sendHome,()->startActivity(new Intent(this,AssistantActivity.class).putExtra("audio_mode",true))); homeInput=bar.input; bottom.addView(bar);
         bottom.addView(Ui.space(this,14)); LinearLayout shortcuts=Ui.row(this);
         shortcuts.addView(smallAction("Reminders",()->{ showingTasks=!showingTasks; render(); }),new LinearLayout.LayoutParams(0,Ui.dp(this,48),1));
         LinearLayout.LayoutParams shortcutGap=new LinearLayout.LayoutParams(0,Ui.dp(this,48),1); shortcutGap.setMargins(Ui.dp(this,8),0,0,0); shortcuts.addView(smallAction("Life & calendar",()->startActivity(new Intent(this,LifeActivity.class))),shortcutGap); bottom.addView(shortcuts); shell.addView(bottom);
@@ -179,6 +180,7 @@ public final class MainActivity extends ThemedActivity {
         content.addView(Ui.title(this,"A little setup. More peace of mind.",23,Ui.colors(this).ink));
         content.addView(Ui.title(this,"Make Simplify yours",19,Ui.colors(this).ink));
         content.addView(Ui.text(this,CompanionApps.available(this)?"Connected companion · Savour\nAsk Simplify about food cravings or your saved dishes.":"Food companion · install Savour to connect your food memories.",13,Ui.colors(this).muted));
+        content.addView(Ui.secondary(this,"Agent profile & documents",()->{if(setupDialog!=null)setupDialog.dismiss();startActivity(new Intent(this,CoachActivity.class));}));
         content.addView(Ui.secondary(this,"Life & calendar",()->{ if(setupDialog!=null) setupDialog.dismiss(); startActivity(new Intent(this,LifeActivity.class)); }));
         content.addView(Ui.secondary(this,"Appearance · "+Themes.current(this).name,()->{ if(setupDialog!=null) setupDialog.dismiss(); startActivity(new Intent(this,ThemeActivity.class)); }));
         Switch manual=new Switch(this); manual.setText("Use manual reminder capture"); manual.setMinHeight(Ui.dp(this,48)); manual.setChecked(CapturePreferences.manual(this));

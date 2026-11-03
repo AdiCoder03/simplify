@@ -1,6 +1,6 @@
 # Savour — food memories and craving search
 
-Savour 0.2.0 is a separate Android app (`app.simplify.savour`) with its own launcher icon, process and private local store. It works independently of Simplify and does not require a model account or internet permission.
+Savour 0.3.0 is a separate Android app (`app.simplify.savour`) with its own launcher icon, process and private local store. It works independently of Simplify and does not require a model account or internet permission.
 
 ## What it does
 
@@ -47,3 +47,7 @@ Install the debug app and test APK on a disposable emulator, then run `adb shell
 ## Savour 0.2.0 appearance
 
 Dark mode is enabled by default. Open **Appearance** for Calm, Harry Potter, Mountain, Beach or Ember. Each has a distinct light/dark palette and matching native controls. Custom background/accent colours are stored separately by mode. Your selection is local to Savour; it uses the same shared palette implementation as Simplify without sharing food records or app preferences.
+
+## Savour 0.3.0 navigation
+
+The home screen is focused on craving search and saved dishes. Use the **⋯ menu** for restaurant/outlet selection, liked-only filtering, taste profile, appearance and clearing search. Active filters stay visible below search. The mic is aligned to the left of the search field; header, content and capture action share consistent horizontal gutters. Dish capture/review and signed Simplify handoff behavior are unchanged.

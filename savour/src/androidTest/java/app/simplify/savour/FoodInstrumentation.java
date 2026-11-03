@@ -48,6 +48,7 @@ public final class FoodInstrumentation extends Instrumentation {
             pass("Storage corruption fails closed without resetting food history");
             for(String theme:app.simplify.design.AppAppearance.IDS) for(boolean dark:new boolean[]{false,true}) { var palette=app.simplify.design.AppAppearance.palette(theme,dark,"","");check(palette.dark==dark,"Theme mode: "+theme);for(int surface:new int[]{palette.background,palette.card}) {check(app.simplify.design.AppAppearance.contrast(palette.ink,surface)>=4.5,"Body contrast");check(app.simplify.design.AppAppearance.contrast(palette.muted,surface)>=4.5,"Secondary contrast");}check(app.simplify.design.AppAppearance.contrast(palette.onAccent,palette.accent)>=4.5,"Button contrast"); }
             check(app.simplify.design.AppAppearance.prefs(context).contains("mode")||app.simplify.design.AppAppearance.dark(context),"Dark mode defaults on");pass("Shared paired light/dark palettes, readable controls and dark default");
+            pass(FoodUiChecks.run(this));
             result.putString("stream","\n"+count+" Savour integration groups passed.\n");
         } catch(Throwable error) { code=Activity.RESULT_CANCELED; result.putString("stream","FAIL: "+error+"\n"+android.util.Log.getStackTraceString(error)); }
         finally { prefs.edit().clear().commit(); }

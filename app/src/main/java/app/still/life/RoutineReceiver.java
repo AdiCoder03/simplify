@@ -1,41 +1,22 @@
 package app.still.life;
-
 import android.app.*;
 import android.content.*;
 import android.net.Uri;
 import app.still.*;
+import app.still.coach.CoachStore;
 import java.time.*;
 import java.util.*;
-
-/** Gentle check-in notifications, separate from persistent reminder-alarm audio. */
-public final class RoutineReceiver extends BroadcastReceiver {
-    public static final String CHANNEL="life_checkins_v1";
-    public static void restore(Context context) {
-        NotificationChannel channel=new NotificationChannel(CHANNEL,"Check-ins and life reviews",NotificationManager.IMPORTANCE_DEFAULT); channel.setDescription("Morning, night and weekly check-ins; optional social goal nudges."); context.getSystemService(NotificationManager.class).createNotificationChannel(channel);
-        var config=new LifeStore(context).config(); AlarmManager manager=context.getSystemService(AlarmManager.class);
-        for(String kind:List.of("morning","night","weekly","social")) {
-            PendingIntent intent=pending(context,kind); manager.cancel(intent);
-            if(!(kind.equals("social")?config.optBoolean("social_goal",false):config.optBoolean(kind+"_enabled",true))||!manager.canScheduleExactAlarms()) continue;
-            try { manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,RoutineSchedule.next(kind.equals("social")?"morning":kind,config,ZonedDateTime.now()).toInstant().toEpochMilli(),intent); } catch(SecurityException ignored) {}
-        }
-    }
-    private static PendingIntent pending(Context c,String kind) { return PendingIntent.getBroadcast(c,0,new Intent(c,RoutineReceiver.class).setData(Uri.parse("simplify://routine/"+kind)).putExtra("kind",kind),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE); }
-    @Override public void onReceive(Context context,Intent intent) {
-        String kind=intent.getStringExtra("kind"); if(!List.of("morning","night","weekly","social").contains(kind==null?"":kind)) return;
-        restore(context); var store=new LifeStore(context); var config=store.config(); if(!(kind.equals("social")?config.optBoolean("social_goal",false):config.optBoolean(kind+"_enabled",true))||!AlarmEngine.notifications(context)) return;
-        String occurrence=kind+":"+LocalDate.now(); var delivered=context.getSharedPreferences("life_notifications",0); if(delivered.contains(occurrence)) return;
-        if(!kind.equals("social")) {
-        Intent open=new Intent(context,LifeActivity.class).putExtra("mode",kind).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent tap=PendingIntent.getActivity(context,kind.hashCode(),open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-        String title=kind.equals("morning")?"What’s on your mind today?":kind.equals("night")?"A moment to look back on today":"Your weekly review is ready";
-        String text=kind.equals("morning")?"Review today’s calendar, your plans and anything you want a reminder for.":kind.equals("night")?"Record your day, physical activity and any social time.":new LifeAudit(store.read(),ZonedDateTime.now()).summary();
-        Notification note=new Notification.Builder(context,CHANNEL).setSmallIcon(R.drawable.ic_notification).setContentTitle(title).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(tap).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).build();
-        context.getSystemService(NotificationManager.class).notify(12000+kind.hashCode(),note); delivered.edit().putBoolean(occurrence,true).apply();
-        }
-        LifeAudit audit=new LifeAudit(store.read(),ZonedDateTime.now()); long last=delivered.getLong("last_social_nudge",0);
-        if(audit.socialDue&&System.currentTimeMillis()-last>config.optInt("social_cooldown_days",7)*86400000L) {
-            PendingIntent social=PendingIntent.getActivity(context,11999,new Intent(context,LifeActivity.class).putExtra("mode","social"),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-            context.getSystemService(NotificationManager.class).notify(11999,new Notification.Builder(context,CHANNEL).setSmallIcon(R.drawable.ic_notification).setContentTitle("Make room for a little connection").setContentText("No social activity has been logged for "+audit.daysSinceSocial+" days. Review local events or record something you attended.").setContentIntent(social).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).build()); delivered.edit().putLong("last_social_nudge",System.currentTimeMillis()).apply();
-        }
-    }
+/** Gentle, bounded check-ins. No hidden microphone, background health read or background AI request. */
+public final class RoutineReceiver extends BroadcastReceiver{
+ public static final String CHANNEL="life_checkins_v1";private static final List<String>KINDS=List.of("morning","night","weekly","social","mood","monthly");
+ private static boolean enabled(org.json.JSONObject c,String kind){return kind.equals("social")?c.optBoolean("social_goal",false):c.optBoolean(kind+"_enabled",true);}
+ public static void restore(Context context){NotificationChannel channel=new NotificationChannel(CHANNEL,"Check-ins and life reviews",NotificationManager.IMPORTANCE_DEFAULT);channel.setDescription("Daily, mood and monthly check-ins, with optional social goal nudges.");context.getSystemService(NotificationManager.class).createNotificationChannel(channel);var config=new LifeStore(context).config();AlarmManager manager=context.getSystemService(AlarmManager.class);for(String kind:KINDS){PendingIntent intent=pending(context,kind,0);manager.cancel(intent);if(!enabled(config,kind)||!manager.canScheduleExactAlarms())continue;try{long when=RoutineSchedule.next(kind.equals("social")?"morning":kind,config,ZonedDateTime.now()).toInstant().toEpochMilli();manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,when,pending(context,kind,when));}catch(SecurityException ignored){}}}
+ private static PendingIntent pending(Context c,String kind,long when){return PendingIntent.getBroadcast(c,0,new Intent(c,RoutineReceiver.class).setData(Uri.parse("simplify://routine/"+kind)).putExtra("kind",kind).putExtra("scheduled_for",when),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);}
+ @Override public void onReceive(Context context,Intent intent){String kind=intent.getStringExtra("kind");if(kind==null||!KINDS.contains(kind))return;long scheduled=intent.getLongExtra("scheduled_for",0);restore(context);var store=new LifeStore(context);var config=store.config();if(!enabled(config,kind))return;if(kind.equals("monthly"))try{new CoachStore(context).review(ZonedDateTime.now(),store.read().optJSONArray("moods"),false);}catch(RuntimeException ignored){}if(!AlarmEngine.notifications(context))return;
+ var delivered=context.getSharedPreferences("life_notifications",0);String occurrence=kind+":"+(kind.equals("mood")?(scheduled>0?scheduled:System.currentTimeMillis()/60000):LocalDate.now());if(delivered.contains(occurrence))return;
+ if(kind.equals("mood")){if(System.currentTimeMillis()<config.optLong("mood_paused_until",0))return;ZonedDateTime now=ZonedDateTime.now();LocalTime start=LocalTime.parse(LifeStore.time(config,"mood_start","10:30")),end=LocalTime.parse(LifeStore.time(config,"mood_end","21:00"));if(now.isBefore(now.toLocalDate().atTime(start).atZone(now.getZone()).minusMinutes(15))||now.isAfter(now.toLocalDate().atTime(end).atZone(now.getZone()).plusMinutes(15)))return;}
+ if(!kind.equals("social")){boolean coach=kind.equals("mood")||kind.equals("monthly");Intent open=coach?new Intent(context,CoachActivity.class).putExtra("section",kind.equals("mood")?"mood":"review"):new Intent(context,LifeActivity.class).putExtra("mode",kind);open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP);PendingIntent tap=PendingIntent.getActivity(context,kind.hashCode(),open,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+ String title=switch(kind){case "morning"->"What’s on your mind today?";case "night"->"A moment to look back on today";case "mood"->"How are you feeling?";case "monthly"->"A small look at what helps you";default->"Your weekly review is ready";};String text=switch(kind){case "morning"->"Review your plans and anything you want a reminder for.";case "night"->"Record your day, activity and any social time.";case "mood"->"A quick mood and energy check-in, if you feel like it. Skipping is fine.";case "monthly"->"Your monthly approach is ready to read or change. Your goals stay yours.";default->new LifeAudit(store.read(),ZonedDateTime.now()).summary();};context.getSystemService(NotificationManager.class).notify(12000+kind.hashCode(),new Notification.Builder(context,CHANNEL).setSmallIcon(R.drawable.ic_notification).setContentTitle(title).setContentText(text).setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(tap).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).build());delivered.edit().putBoolean(occurrence,true).apply();}
+ if(kind.equals("mood")||kind.equals("monthly"))return;LifeAudit audit=new LifeAudit(store.read(),ZonedDateTime.now());long last=delivered.getLong("last_social_nudge",0);if(audit.socialDue&&System.currentTimeMillis()-last>config.optInt("social_cooldown_days",7)*86400000L){PendingIntent social=PendingIntent.getActivity(context,11999,new Intent(context,LifeActivity.class).putExtra("mode","social"),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);context.getSystemService(NotificationManager.class).notify(11999,new Notification.Builder(context,CHANNEL).setSmallIcon(R.drawable.ic_notification).setContentTitle("Make room for a little connection").setContentText("No social activity has been logged for "+audit.daysSinceSocial+" days. Review events or record something you attended.").setContentIntent(social).setAutoCancel(true).setVisibility(Notification.VISIBILITY_PRIVATE).build());delivered.edit().putLong("last_social_nudge",System.currentTimeMillis()).apply();}
+ }
 }

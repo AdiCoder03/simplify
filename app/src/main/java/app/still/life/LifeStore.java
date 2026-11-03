@@ -14,7 +14,7 @@ public final class LifeStore {
     public JSONObject read() {
         synchronized(LOCK) { try {
             JSONObject root=new JSONObject(prefs.getString("state","{}")); if(root.optInt("version",1)!=1) throw new IllegalStateException("Unsupported life journal version."); root.put("version",1);
-            for(String key:List.of("activities","social","checkins","events")) if(!root.has(key)) root.put(key,new JSONArray());
+            for(String key:List.of("activities","social","checkins","events","moods")) if(!root.has(key)) root.put(key,new JSONArray());
             for(String key:List.of("config","facts","receipts")) if(!root.has(key)) root.put(key,new JSONObject());
             return root;
         } catch(JSONException e) { throw new IllegalStateException("Life journal could not be read. Existing data is preserved."); } }
