@@ -13,7 +13,7 @@ Simplify separates UI, interpretation, validation, durable state and Android del
 - **UI:** native activities and Ui helpers. Network work runs off the main thread. The application-scoped coordinator survives screen recreation; the journal restores interrupted requests after process loss.
 - **Interpretation:** PlanningProvider is the replaceable port. ChatGptProvider uses the public Responses API and account model discovery; OfflinePlanningProvider wraps the bounded parser. PlanningContext captures tasks, defaults, clock, timezone and bounded history.
 - **Protocol:** AgentPlan parses versioned JSON; ToolCatalog supplies schema and instructions. ResponseStream accepts only authoritative completed responses, never partial streamed actions.
-- **Validation:** ActionRegistry checks all arguments on detached state. Only create/list/reschedule/complete/snooze and two preference keys are exposed. ActionExecutor rejects stale revisions, uses request IDs for duplicate protection and generates receipts from executed operations.
+- **Validation:** ActionRegistry checks all arguments on detached state. Only create/list/reschedule/complete/snooze/remove/restore and two preference keys are exposed. ActionExecutor rejects stale revisions, uses request IDs for duplicate protection and generates receipts from executed operations.
 - **Persistence:** AndroidAgentRepository shares task preferences with TaskStore; tasks, defaults and execution receipts use one synchronous commit. Task and journal stores contain no account tokens.
 - **Delivery:** ReminderScheduler adapts to AlarmEngine. Alarm registration cannot be atomic with disk writes. Failures produce a warning; lifecycle and reboot restore paths reconcile saved tasks. Deliveries validate current task state to ignore obsolete triggers.
 
@@ -36,3 +36,9 @@ Add a model service by implementing PlanningProvider while retaining the executo
 ## Limits
 
 Requests are serialized, with at most eight actions and one stale-context replan. Inputs over 2,000 characters are rejected. The journal retains 100 runs; planning receives six recent completed turns. Execution receipts are retained for retry safety. No continuous health monitor, unbounded autonomous loop, calendar integration, cross-device sync or export exists. Device permissions and Samsung background restrictions remain external requirements.
+
+## Capture and widget boundary
+
+CapturePreferences owns primary-button routing: automatic uses the agent only when connected; the persisted manual override always opens the editor. VoiceWidget only creates RemoteViews with an immutable direct activity PendingIntent. WidgetLaunchActivity resolves connection state at tap time, independent of the main-button preference. Activities consume the voice action once and preserve recognition state across recreation. Widget speech auto-submits the recognized text through AgentCoordinator; regular in-app Speak leaves text for review. No microphone service or background listener exists.
+
+Agent delete_task writes a deleted tombstone in the existing atomic transaction; no record is erased. Reconciliation cancels its alarm. AlarmEngine rejects deleted states and stale snooze/done actions cannot revive them. restore_task validates a new future due time (or inbox for a non-recurring task). Normal UI and task lists hide tombstones. PlanningContext separates up to 30 removed records from 150 open records so recovery does not crowd out active tasks. Existing manual Delete remains the separate, confirmed permanent-delete action.

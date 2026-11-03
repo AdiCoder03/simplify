@@ -1,14 +1,24 @@
 # Simplify
 
-Version 0.3.1 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
+Version 0.4.0 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
 
-Tell **Ask Simplify** what you need. It can create, list, reschedule, complete and snooze tasks, and remember your default reminder time and snooze duration. It chooses supported defaults and shows assumptions in its receipt.
+Tell **Ask Simplify** what you need. It can create, list, reschedule, complete, snooze, remove and restore tasks, and remember your default reminder time and snooze duration. It chooses supported defaults and shows assumptions in its receipt.
+
+## Agent-first capture and voice widget
+
+The large green home button opens **Ask Simplify** when an agent is connected. With no agent it opens **Add a reminder**. The separate small assistant button has been removed. In **Settings → Use manual reminder button**, choose manual capture even with an agent connected. AI connection and model controls remain in Settings.
+
+Add **Talk to Simplify** from **Settings → Add voice widget to home screen**, or long-press the launcher and choose **Widgets → Simplify**. Tap the widget, speak, and the recognized request is sent automatically to the agent. Cancel speech to send nothing. The app opens visibly for capture and results; it does not listen in the background. With no agent connected, speech fills the manual editor for review and Save. The widget deliberately uses a connected agent even when the main button is set to manual.
+
+Try “Remove my stretch reminder” or “Restore my stretch reminder tomorrow at 8 am”. Agent removal stops that reminder and its recurring series while retaining a recoverable record. Removed tasks are hidden from normal lists; ask to list removed reminders or restore one. They remain in local storage and a bounded set is included in AI context for restoration. Permanent erasure is not an agent tool. The widget supports the same bounded task tools as the app; arbitrary control of other apps is not implemented.
+
+Voice recognition uses the installed speech provider, which may process audio online. If it is unavailable or cancelled, no agent action is submitted. The widget uses native [Android AppWidgetProvider and RemoteViews](https://developer.android.com/develop/ui/views/appwidgets).
 
 ## Connect ChatGPT
 
 Open **Ask Simplify → settings → Continue with ChatGPT**. Sign in and approve plan usage in your browser, then return to Simplify. No API key or hosted backend is required. This implements the official [Sign in with ChatGPT](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt) personal-app flow. An eligible account and available plan allowance are required; models come from your account's model list. Live authorization and inference remain unverified pending testing on the owner's S24.
 
-The app runs on your phone; AI inference runs online. On each AI request, Simplify sends your request, current task context (up to 150 open tasks), saved defaults, timezone and recent completed conversation turns to OpenAI. Tasks and history are stored locally. OAuth credentials are encrypted using Android Keystore; backup is disabled. Signing out clears local credentials and attempts server-side revocation; task history remains. No analytics or shared API secret is included.
+The app runs on your phone; AI inference runs online. On each AI request, Simplify sends your request, current task context (up to 150 open tasks), saved defaults, up to 30 recoverable removed tasks, timezone and recent completed conversation turns to OpenAI. Tasks and history are stored locally. OAuth credentials are encrypted using Android Keystore; backup is disabled. Signing out clears local credentials and attempts server-side revocation; task history remains. No analytics or shared API secret is included.
 
 Try “Remind me to stretch tomorrow at 8 am”, “Move my stretch reminder to 9 am”, “Use 15 minutes for snooze”, or “What reminders do I have?”
 
@@ -36,7 +46,7 @@ Tools are limited to task management and two preferences. Calendar integration, 
 
 Use Android Studio, JDK 17 and Android SDK 35. Build with `./gradlew assembleDebug assembleDebugAndroidTest` (`gradlew.bat` on Windows). No third-party runtime dependencies are required.
 
-The final build passed **13 integration groups** on an API 35 emulator, including actual alarm delivery, validation, duplicate protection, encrypted storage, mock OAuth/refresh and completed-response handling. Browser sign-in launch was verified. Live subscription authorization and inference are **not yet verified**; the owner chose to test on their S24.
+The final build passed **16 integration groups** on an API 35 emulator, including actual alarm delivery, validation, duplicate protection, encrypted storage, mock OAuth/refresh and completed-response handling. Browser sign-in launch was verified. Live subscription authorization and inference are **not yet verified**; the owner chose to test on their S24.
 
 - [Architecture and extension guide](docs/ARCHITECTURE.md)
 - [Build and test instructions](docs/DEVELOPMENT.md)

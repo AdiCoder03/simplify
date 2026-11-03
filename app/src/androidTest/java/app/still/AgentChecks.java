@@ -61,6 +61,24 @@ final class AgentChecks {
         rejects(()->AgentPlan.parse("{\"version\":2,\"actions\":[],\"answer\":\"\",\"assumptions\":[]}"),"Protocol version checked");
         passed.add("Saved preferences, snooze, recurrence and tool-boundary checks");
 
+        MemoryRepository removedRepo=new MemoryRepository(); Scheduler removedScheduler=new Scheduler();
+        ActionExecutor removedExecutor=new ActionExecutor(removedRepo,removedScheduler,ActionRegistry.standard());
+        removedExecutor.execute(UUID.randomUUID().toString(),removedRepo.load().revision,plan("["+create()+"]"),NOW);
+        String deleteId=UUID.randomUUID().toString(),deleteRevision=removedRepo.load().revision;
+        AgentPlan deletion=plan("[{\"tool\":\"delete_task\",\"args\":{\"task_id\":1}}]");
+        removedExecutor.execute(deleteId,deleteRevision,deletion,NOW);
+        check(removedRepo.tasks.get(0).state.equals("deleted"),"Removal persisted without erasing record");
+        JSONObject removedContext=new PlanningContext("restore",removedRepo.load(),NOW,new JSONArray()).json();
+        check(removedContext.getJSONArray("tasks").length()==0&&removedContext.getJSONArray("removed_tasks").length()==1,"Removed tasks separated from open planning context");
+        removedExecutor.execute(deleteId,deleteRevision,deletion,NOW);
+        rejects(()->removedExecutor.execute(UUID.randomUUID().toString(),removedRepo.load().revision,plan("[{\"tool\":\"snooze_task\",\"args\":{\"task_id\":1}}]"),NOW),"Removed reminder cannot be snoozed");
+        removedExecutor.execute(UUID.randomUUID().toString(),removedRepo.load().revision,plan("[{\"tool\":\"restore_task\",\"args\":{\"task_id\":1,\"due_at\":\"2030-01-04T08:00:00+05:30\"}}]"),NOW);
+        check(removedRepo.tasks.get(0).state.equals("scheduled")&&removedRepo.tasks.get(0).dailyHour==8,"Daily removal is recoverable with new anchor");
+        int removedEffects=removedScheduler.calls;
+        rejects(()->removedExecutor.execute(UUID.randomUUID().toString(),removedRepo.load().revision,plan("[{\"tool\":\"delete_task\",\"args\":{\"task_id\":1}},{\"tool\":\"snooze_task\",\"args\":{\"task_id\":1}}]"),NOW),"Invalid removal batch rejected atomically");
+        check(removedRepo.tasks.get(0).state.equals("scheduled")&&removedScheduler.calls==removedEffects,"Rejected deletion leaves reminder and alarms intact");
+        passed.add("Recoverable removal, restoration, duplicate retry and atomic invalid batches");
+
         AgentPlan expected=plan("["+create()+"]"); String json=new JSONObject().put("version",1).put("actions",new JSONArray().put(new JSONObject().put("tool","create_task").put("args",expected.actions.get(0).args))).put("answer","").put("assumptions",new JSONArray()).toString();
         JSONObject completed=new JSONObject().put("type","response.completed").put("response",new JSONObject().put("status","completed").put("output",new JSONArray().put(new JSONObject().put("type","message").put("content",new JSONArray().put(new JSONObject().put("type","output_text").put("text",json))))));
         String stream="data: {\"type\":\"response.output_text.delta\",\"delta\":\"partial\"}\n\ndata: "+completed+"\n\n";

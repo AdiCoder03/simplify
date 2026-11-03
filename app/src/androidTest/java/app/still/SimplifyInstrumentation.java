@@ -74,6 +74,7 @@ public final class SimplifyInstrumentation extends Instrumentation {
                 check(!new TaskStore(context).get(future.id).state.equals("done"),"Restore retains reminder");
             }); pass("Overlapping reminders and restore path");
             for(String label:AgentChecks.run(context)) pass(label);
+            for(String label:CaptureChecks.run(this)) pass(label);
             result.putString("stream","\n"+passed.size()+" integration groups passed.\n");
         } catch(Throwable t) {
             result.putString("stream","\nFAILED: "+t+"\n"); resultCode=Activity.RESULT_CANCELED;

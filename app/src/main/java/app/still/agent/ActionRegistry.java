@@ -32,6 +32,21 @@ public final class ActionRegistry {
             .register("complete_task",(s,a,now)->{
                 AgentPlan.only(a,"task_id"); Task t=active(s,a); complete(t,now); return "Completed: "+t.title+" [#"+t.id+"]";
             })
+            .register("delete_task",(s,a,now)->{
+                AgentPlan.only(a,"task_id"); Task t=s.task(integer(a,"task_id"));
+                if(t.state.equals("deleted")) throw new IllegalArgumentException("That reminder is already removed.");
+                t.state="deleted";
+                return "Removed: "+t.title+" [#"+t.id+"]\nYou can ask to restore it.";
+            })
+            .register("restore_task",(s,a,now)->{
+                AgentPlan.only(a,"task_id","due_at"); Task t=s.task(integer(a,"task_id"));
+                if(!t.state.equals("deleted")) throw new IllegalArgumentException("That reminder has not been removed.");
+                t.due=due(a.getString("due_at"),now,true);
+                if(t.daily&&t.due==0) throw new IllegalArgumentException("A daily reminder needs a future time.");
+                t.state=t.due==0?"inbox":"scheduled";
+                if(t.daily) { ZonedDateTime local=Instant.ofEpochMilli(t.due).atZone(now.getZone()); t.dailyHour=local.getHour(); t.dailyMinute=local.getMinute(); }
+                return "Restored: "+t.title+" [#"+t.id+"]"+(t.due==0?" · Inbox":"\n"+displayTime(t.due,now.getZone()));
+            })
             .register("snooze_task",(s,a,now)->{
                 AgentPlan.only(a,"task_id","minutes"); Task t=active(s,a);
                 int minutes=a.has("minutes")?integer(a,"minutes"):Integer.parseInt(s.defaults.getOrDefault("snooze_minutes","10"));
@@ -48,9 +63,10 @@ public final class ActionRegistry {
             })
             .register("list_tasks",(s,a,now)->{
                 AgentPlan.only(a,"filter"); String filter=a.optString("filter","open");
-                if(!Set.of("all","open","today","inbox","done").contains(filter)) throw new IllegalArgumentException("Unsupported task filter.");
+                if(!Set.of("all","open","today","inbox","done","removed").contains(filter)) throw new IllegalArgumentException("Unsupported task filter.");
                 StringBuilder result=new StringBuilder(); int count=0;
                 for(Task t:s.tasks) {
+                    if(t.state.equals("deleted")!=filter.equals("removed")) continue;
                     boolean done=t.state.equals("done"),today=t.due>0&&Instant.ofEpochMilli(t.due).atZone(now.getZone()).toLocalDate().equals(now.toLocalDate());
                     if(filter.equals("open")&&done||filter.equals("today")&&(!today||done)||filter.equals("inbox")&&!t.state.equals("inbox")||filter.equals("done")&&!done) continue;
                     if(count++<30) result.append("• ").append(t.title).append(" [#").append(t.id).append("]").append(t.due>0?" · "+displayTime(t.due,now.getZone()):" · Inbox").append(done?" · Completed":"").append('\n');
@@ -58,7 +74,7 @@ public final class ActionRegistry {
                 if(count==0) return "No matching tasks."; if(count>30) result.append("And ").append(count-30).append(" more."); return result.toString().trim();
             });
     }
-    private static Task active(AgentRepository.State state,JSONObject args) throws JSONException { Task t=state.task(integer(args,"task_id")); if(t.state.equals("done")) throw new IllegalArgumentException("That task is already completed."); return t; }
+    private static Task active(AgentRepository.State state,JSONObject args) throws JSONException { Task t=state.task(integer(args,"task_id")); if(t.state.equals("done")) throw new IllegalArgumentException("That task is already completed."); if(t.state.equals("deleted")) throw new IllegalArgumentException("That reminder is removed. Restore it first."); return t; }
     private static int integer(JSONObject args,String key) throws JSONException { Object raw=args.get(key); if(!(raw instanceof Number)||((Number)raw).doubleValue()!=((Number)raw).intValue()) throw new IllegalArgumentException("Invalid integer argument."); return ((Number)raw).intValue(); }
     private static String title(String title) { if(title==null||title.isBlank()||title.length()>240) throw new IllegalArgumentException("Task titles must contain 1–240 characters."); return title.trim(); }
     private static long due(String value,ZonedDateTime now,boolean allowInbox) {

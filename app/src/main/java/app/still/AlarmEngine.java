@@ -29,7 +29,7 @@ public final class AlarmEngine {
         return PendingIntent.getBroadcast(c,id,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
     }
     public static boolean schedule(Context c,Task t) {
-        if(t.due<=0||t.state.equals("done")||t.state.equals("inbox")) return false;
+        if(t.due<=0||(!t.state.equals("scheduled")&&!t.state.equals("ringing"))) return false;
         if(!canSchedule(c)||!notifications(c)) return false;
         long when=t.state.equals("ringing")?System.currentTimeMillis()+120_000:Math.max(t.due,System.currentTimeMillis()+1500);
         PendingIntent show=PendingIntent.getActivity(c,t.id,new Intent(c,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
@@ -46,7 +46,7 @@ public final class AlarmEngine {
         List<Task> result=new ArrayList<>(); for(Task t:new TaskStore(c).all()) if(t.state.equals("ringing")) result.add(t); return result;
     }
     public static void finish(Context c,int id,boolean snooze) {
-        TaskStore store=new TaskStore(c); Task t=store.get(id); if(t==null) return;
+        TaskStore store=new TaskStore(c); Task t=store.get(id); if(t==null||t.state.equals("deleted")) return;
         cancel(c,id);
         if(snooze) { t.due=System.currentTimeMillis()+app.still.agent.AndroidAgentRepository.snoozeMinutes(c)*60_000L; t.state="scheduled"; }
         else if(t.daily) {

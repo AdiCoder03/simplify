@@ -25,3 +25,9 @@ Mocks use synthetic tokens and an isolated test vault. They establish protocol a
 ## Simplify rename — 3 November 2026
 
 Version 0.3.1 builds successfully and passes all 13 emulator integration groups. Refreshed home, editor, alarm and assistant screenshots show Simplify. Android update identity and credential/storage identifiers remain compatible. The S24 disconnected before this update could be installed.
+
+## Agent-first capture and voice widget — 0.4.0
+
+All 16 integration groups passed on API 35. New checks cover recoverable removal/restoration, atomic invalid batches and duplicate deletion, rejection of removed alarm scheduling and stale notification revival, the agent/manual routing matrix, registered RemoteViews with a tap action, and synthetic speech results. Manual voice leaves the request for review; agent widget voice submits exactly once without a real account or microphone. A real widget was pinned to the emulator launcher and tapping it reached the expected unconnected manual capture path; the emulator has no installed speech recognizer, so actual audio transcription remains a phone check. Live ChatGPT inference still awaits account sign-in.
+
+Physical S24 check: version 0.4.0 installed as an in-place update. The large Ask Simplify button appeared with the saved agent connection. Samsung offered a 3 × 1 widget, Add succeeded, and AppWidgetManager confirmed it bound to the Samsung launcher. Actual spoken requests and live model execution remain to be tested by the owner.

@@ -23,6 +23,7 @@ public final class AssistantActivity extends Activity {
     private final Runnable observer=this::render;
     private boolean foreground;
     private Dialog accountDialog;
+    private boolean pendingVoice,autoSendSpeech,pendingSettings;
     private final BroadcastReceiver authReady=new BroadcastReceiver() {
         public void onReceive(Context context,Intent intent) {
             String url=intent.getStringExtra("url"); if(url==null||!url.startsWith("https://auth.openai.com/api/accounts/authorize?")) return;
@@ -36,8 +37,18 @@ public final class AssistantActivity extends Activity {
         if(!result.isEmpty()) { prefs.edit().remove("auth_result").apply(); toast(result); render(); }
         main.postDelayed(this,1000);
     }};
-    @Override public void onCreate(Bundle state) { super.onCreate(state); coordinator=AgentCoordinator.get(this); if(state!=null) draft=state.getString("draft",""); }
-    @Override protected void onSaveInstanceState(Bundle state) { state.putString("draft",input==null?draft:input.getText().toString()); super.onSaveInstanceState(state); }
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state); coordinator=AgentCoordinator.get(this);
+        if(state!=null) { draft=state.getString("draft",""); autoSendSpeech=state.getBoolean("auto_send_speech",false); }
+        else { pendingVoice=CapturePreferences.VOICE.equals(getIntent().getAction()); pendingSettings=getIntent().getBooleanExtra("show_settings",false); }
+    }
+    @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); pendingVoice=CapturePreferences.VOICE.equals(intent.getAction()); pendingSettings=intent.getBooleanExtra("show_settings",false); }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putString("draft",input==null?draft:input.getText().toString()); state.putBoolean("auto_send_speech",autoSendSpeech); super.onSaveInstanceState(state); }
+    @Override protected void onPostResume() {
+        super.onPostResume();
+        if(pendingSettings) { pendingSettings=false; accountMenu(); }
+        if(pendingVoice) { pendingVoice=false; if(coordinator.busy()) toast("Your agent is working. Tap Speak when it finishes."); else { autoSendSpeech=true; speak(); } }
+    }
     @Override protected void onStart() { super.onStart(); registerReceiver(authReady,new IntentFilter(SignInService.READY),Context.RECEIVER_NOT_EXPORTED); coordinator.observe(observer); }
     @Override protected void onStop() { unregisterReceiver(authReady); coordinator.remove(observer); super.onStop(); }
     @Override protected void onResume() { super.onResume(); AlarmEngine.restore(this); foreground=true; render(); main.post(authPoll); }
@@ -58,7 +69,7 @@ public final class AssistantActivity extends Activity {
         JSONArray history=coordinator.history();
         if(history.length()==0) {
             LinearLayout welcome=Ui.card(this,messages); welcome.addView(Ui.icon(this,"calm",Ui.GREEN,null)); welcome.addView(Ui.title(this,"Tell me once.\nI’ll take it from here.",28,Ui.INK));
-            welcome.addView(Ui.text(this,"Create reminders, move tasks, mark them done, or save your usual reminder time.",15,Ui.MUTED));
+            welcome.addView(Ui.text(this,"Create, move, remove or restore reminders, mark them done, or save your usual reminder time.",15,Ui.MUTED));
             welcome.addView(Ui.text(this,"Try “Remind me to read tomorrow evening” or “Make my usual reminder time 8 am”.",14,Ui.MUTED));
             if(!connected) welcome.addView(Ui.button(this,"Continue with ChatGPT",()->connect(false)));
         }
@@ -123,8 +134,18 @@ public final class AssistantActivity extends Activity {
     }
     private void speak() {
         try { startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true),42); }
-        catch(ActivityNotFoundException e) { toast("Speech input isn’t available. You can type instead."); }
+        catch(ActivityNotFoundException e) { autoSendSpeech=false; toast("Speech input isn’t available. You can type instead."); }
     }
-    @Override protected void onActivityResult(int request,int result,Intent data) { super.onActivityResult(request,result,data); if(request==42&&result==RESULT_OK&&data!=null) { var words=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS); if(words!=null&&!words.isEmpty()) { draft=words.get(0); if(input!=null) input.setText(draft); } } }
+    @Override protected void onActivityResult(int request,int result,Intent data) {
+        super.onActivityResult(request,result,data); if(request!=42) return;
+        boolean submit=autoSendSpeech; autoSendSpeech=false;
+        if(result!=RESULT_OK||data==null) return;
+        var words=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        if(words!=null&&!words.isEmpty()) {
+            draft=words.get(0); if(input!=null) input.setText(draft);
+            if(submit&&!coordinator.busy()) { String text=draft.trim(); if(!text.isEmpty()) try { coordinator.submit(text); draft=""; if(input!=null) input.setText(""); } catch(Exception e) { toast(e.getMessage()); } }
+            else if(submit) toast("Your request is ready. Tap Send when the agent finishes.");
+        }
+    }
     private void toast(String text) { if(!isDestroyed()) Toast.makeText(this,text,Toast.LENGTH_LONG).show(); }
 }

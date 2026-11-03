@@ -26,13 +26,17 @@ public final class MainActivity extends Activity {
     private ScrollView taskScroll;
     private boolean firstRender=true;
     private boolean restoreComposer;
+    private boolean pendingVoice;
     private android.content.SharedPreferences settings() { return getSharedPreferences("settings",MODE_PRIVATE); }
     @Override public void onCreate(Bundle state) {
         super.onCreate(state); AlarmEngine.channels(this);
         if(state!=null) { draft=state.getString("draft",""); filter=state.getString("filter","Upcoming"); restoreComposer=state.getBoolean("composer_open",false); }
+        pendingVoice=state==null&&CapturePreferences.VOICE.equals(getIntent().getAction());
     }
+    @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); pendingVoice=CapturePreferences.VOICE.equals(intent.getAction()); }
     @Override protected void onSaveInstanceState(Bundle state) { state.putString("draft",entry==null?draft:entry.getText().toString()); state.putString("filter",filter); state.putBoolean("composer_open",composer!=null&&composer.isShowing()); super.onSaveInstanceState(state); }
     @Override protected void onResume() { super.onResume(); AlarmEngine.restore(this); render(); if(restoreComposer) { restoreComposer=false; compose(); } }
+    @Override protected void onPostResume() { super.onPostResume(); if(pendingVoice) { pendingVoice=false; compose(); speak(); } }
     private void render() {
         if(entry!=null) draft=entry.getText().toString();
         int scrollY=taskScroll==null?0:taskScroll.getScrollY(),p=Ui.dp(this,24);
@@ -40,12 +44,13 @@ public final class MainActivity extends Activity {
         shell.setOnApplyWindowInsetsListener((v,i)->{ var bars=i.getInsets(WindowInsets.Type.systemBars()); shell.setPadding(0,bars.top,0,bars.bottom); return i; });
         LinearLayout header=Ui.row(this); header.setPadding(p,Ui.dp(this,6),Ui.dp(this,12),0);
         TextView brand=Ui.title(this,"simplify.",29,Ui.INK); header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
-        View settingsButton=Ui.icon(this,"settings",Ui.INK,this::setup); settingsButton.setContentDescription("Reminder settings"); header.addView(settingsButton); shell.addView(header);
+        View settingsButton=Ui.icon(this,"settings",Ui.INK,this::setup); settingsButton.setContentDescription("Simplify settings"); header.addView(settingsButton); shell.addView(header);
         taskScroll=new ScrollView(this); taskScroll.setVerticalScrollBarEnabled(false); taskScroll.setClipToPadding(false);
         root=Ui.column(this); root.setPadding(p,Ui.dp(this,14),p,Ui.dp(this,16)); taskScroll.addView(root); shell.addView(taskScroll,new LinearLayout.LayoutParams(-1,0,1));
         root.addView(Ui.title(this,"A little less\non your mind.",33,Ui.INK));
         root.addView(Ui.text(this,"Make space for the rest.",15,Ui.MUTED)); root.addView(Ui.space(this,16));
         List<Task> tasks=new TaskStore(this).all();
+        tasks.removeIf(t->t.state.equals("deleted"));
         Task next=null; for(Task t:tasks) if(t.state.equals("ringing")) { next=t; break; }
         if(next==null) for(Task t:tasks) if(t.state.equals("scheduled")) { next=t; break; }
         hero(next); root.addView(Ui.space(this,12)); readiness(); root.addView(Ui.space(this,20));
@@ -67,8 +72,8 @@ public final class MainActivity extends Activity {
             TextView description=Ui.text(this,filter.equals("Done")?"Finished tasks will live here.":filter.equals("Inbox")?"Save a thought now. Give it a time later.":"Nothing scheduled. Leave your next\nreminder here, and let it go.",14,Ui.MUTED); description.setGravity(Gravity.CENTER); empty.addView(description);
         }
         LinearLayout bottom=Ui.column(this); bottom.setPadding(p,Ui.dp(this,10),p,Ui.dp(this,10)); bottom.setBackgroundColor(Ui.BG);
-        bottom.addView(Ui.button(this,"+   Add a reminder",this::compose)); TextView privateText=Ui.text(this,"On your phone. Out of your head.",12,Ui.MUTED); privateText.setGravity(Gravity.CENTER); bottom.addView(privateText); shell.addView(bottom);
-        privateText.setText("Ask Simplify  ·  Your AI assistant"); privateText.setMinHeight(Ui.dp(this,48)); privateText.setTextColor(Ui.GREEN); privateText.setBackground(Ui.surface(this,Color.TRANSPARENT,16,false)); privateText.setOnClickListener(v->startActivity(new Intent(this,AssistantActivity.class))); privateText.setContentDescription("Open Simplify AI assistant"); privateText.setFocusable(true);
+        boolean agent=CapturePreferences.useAgent(CapturePreferences.connected(this),CapturePreferences.manual(this));
+        bottom.addView(Ui.button(this,agent?"Ask Simplify":"+   Add a reminder",()->{ if(agent) startActivity(new Intent(this,AssistantActivity.class)); else compose(); })); shell.addView(bottom);
         root.setFocusableInTouchMode(true); root.requestFocus(); taskScroll.post(()->taskScroll.scrollTo(0,scrollY));
         if(firstRender) { Ui.appear(root); firstRender=false; }
     }
@@ -183,6 +188,14 @@ public final class MainActivity extends Activity {
         boolean exact=AlarmEngine.canSchedule(this),notify=AlarmEngine.notifications(this);
         NotificationManager nm=getSystemService(NotificationManager.class);
         content.addView(Ui.title(this,"A little setup. More peace of mind.",23,Ui.INK));
+        content.addView(Ui.title(this,"Make Simplify yours",19,Ui.INK));
+        Switch manual=new Switch(this); manual.setText("Use manual reminder button"); manual.setMinHeight(Ui.dp(this,48)); manual.setChecked(CapturePreferences.manual(this));
+        manual.setOnCheckedChangeListener((button,on)->{ CapturePreferences.manual(this,on); render(); }); content.addView(manual);
+        content.addView(Ui.text(this,"By default, the large button opens your connected agent. Without an agent it opens manual reminders. Turn this on to always use manual capture. The widget still talks to your agent when connected.",13,Ui.MUTED));
+        content.addView(Ui.secondary(this,"AI connection & model",()->CapturePreferences.settings(this)));
+        content.addView(Ui.secondary(this,"Add voice widget to home screen",()->VoiceWidget.pin(this)));
+        content.addView(Ui.text(this,"The widget starts speech after a tap and sends the finished request to your agent. Cancel speech to send nothing. Without an agent, speech fills the manual reminder editor for review.",13,Ui.MUTED));
+        content.addView(Ui.space(this,16));
         content.addView(Ui.text(this,"Exact alarms: "+(exact?"allowed":"needs permission")+"\nNotifications: "+(notify?"allowed":"needs permission")+"\nFull-screen alarms: "+(Build.VERSION.SDK_INT<34||nm.canUseFullScreenIntent()?"allowed":"needs permission"),14,Ui.MUTED));
         content.addView(Ui.text(this,"Allow these once, then test with your phone locked. Recheck after system updates or changing notification settings.",15,Ui.MUTED));
         content.addView(Ui.secondary(this,"1 · Allow notifications",()->{
@@ -211,7 +224,7 @@ public final class MainActivity extends Activity {
         }));
         content.addView(Ui.text(this,"Validation: try the 30-second alarm while locked, on silent, with DND allowing alarms, offline, and after restarting. Until these pass on your phone, keep an existing alarm as backup. Voice input uses your installed speech provider and may use its online service.",14,Ui.MUTED));
         content.addView(Ui.text(this,"Simplify works offline. Force-stopping the app, turning off the phone or revoking permissions can prevent reminders. Reopen Simplify after a force-stop.",13,Ui.MUTED));
-        new AlertDialog.Builder(this).setTitle("Reminder settings").setView(scroll).setPositiveButton("Done",(d,w)->{ AlarmEngine.restore(this); refresh(); }).show();
+        new AlertDialog.Builder(this).setTitle("Simplify settings").setView(scroll).setPositiveButton("Done",(d,w)->{ AlarmEngine.restore(this); refresh(); }).show();
     }
     private void open(Intent intent) { try { startActivity(intent); } catch(ActivityNotFoundException e) { message("Open this setting manually in Android Settings."); } }
     private void refresh() { if(entry!=null) entry.clearFocus(); render(); }

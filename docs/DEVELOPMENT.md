@@ -29,7 +29,7 @@ For integration tests, install the app and Android test APKs on a disposable API
 adb shell am instrument -w app.still.test/app.still.SimplifyInstrumentation
 ```
 
-The custom runner reports 13 integration groups and cleans tasks whose title starts with `TEST · `. Do not use it against personal task data. See README for tested behaviours and limitations.
+The custom runner reports 16 integration groups and cleans tasks whose title starts with `TEST · `. Do not use it against personal task data. See README for tested behaviours and limitations.
 
 ## Signing and secrets
 
@@ -37,7 +37,7 @@ Android Studio uses its standard development key by default. An existing develop
 
 ## Screens
 
-![Home](home.png)
+
 
 ![Reminder editor](editor.png)
 
@@ -48,3 +48,9 @@ Android Studio uses its standard development key by default. An existing develop
 The screenshot shows a synthetic offline test request; live ChatGPT verification is pending.
 
 ![Assistant](assistant.png)
+
+## Capture settings
+
+Use Settings to choose the manual-button override, manage your AI connection or add the voice widget.
+
+The launcher widget uses AppWidgetProvider/RemoteViews and a direct activity PendingIntent. A short routing activity checks current connection state on every tap, so signing in or out never leaves a stale target. Foreground voice capture uses the installed speech provider; the widget auto-submits recognized agent requests once, while manual mode retains review before saving.
