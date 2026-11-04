@@ -13,3 +13,7 @@ Explicit owner feedback authorizes this revision. Intentional Home/assistant/men
 Current development APK SHA-256: a8842d05c3ee96b3405b77daf63780ae64b01f3655f24a73dd5de421de890f39
 
 No universal success claim; previous 6-group phone result applies to the prior composer build.
+
+## Long wavy hair and tapered face follow-up
+
+Owner explicitly requested long flowing wavy hair and a long sharp face, superseding the original curls/rounded face. Updated the existing native vector portrait, retaining open eyes and glasses. Build passed (work/wavy-portrait-build.log), revised emulator portrait visually inspected, and 6 focused integration groups passed on emulator and unlocked S24 (work/wavy-portrait-emulator.log, work/wavy-portrait-s24.log). Current APK installed in place. This clears the previously locked-device consent rerun; real first-tap speech/provider capture and owner appearance feedback remain pending. No personal speech recorded for these tests.

@@ -108,3 +108,7 @@ Shared multimodal input controls are implemented and installed on S24. Current e
 ### Voice/portrait revision verification
 
 Current revision builds and passes 42 emulator groups. Updated APK installed on S24, but phone-safe rerun failed during consent while lock screen was showing; owner unlock/first-tap voice/portrait review requested. Device acceptance remains open. See [current voice verification](VOICE-WELCOME-VERIFICATION-2026-11-04.md); prior device passes do not validate this revision.
+
+## Long wavy hair and tapered face follow-up
+
+Owner explicitly requested long flowing wavy hair and a long sharp face, superseding the original curls/rounded face. Updated the existing native vector portrait, retaining open eyes and glasses. Build passed (work/wavy-portrait-build.log), revised emulator portrait visually inspected, and 6 focused integration groups passed on emulator and unlocked S24 (work/wavy-portrait-emulator.log, work/wavy-portrait-s24.log). Current APK installed in place. This clears the previously locked-device consent rerun; real first-tap speech/provider capture and owner appearance feedback remain pending. No personal speech recorded for these tests.

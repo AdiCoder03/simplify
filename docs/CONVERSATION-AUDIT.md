@@ -101,3 +101,7 @@ Owner requested ChatGPT-like photos/mic/text input, a progress push, maintained 
 ## Immediate voice and portrait feedback
 
 Owner accepted the rest of the composer, requested removing the redundant second voice tap, open eyes and a more welcoming expression, and portrait visibility while typing. Captured as UI06, with direct instruction authorizing these specific interface revisions. Earlier explicit-tap-to-enter-but-not-record behavior is superseded.
+
+## Long wavy hair and tapered face follow-up
+
+Owner explicitly requested long flowing wavy hair and a long sharp face, superseding the original curls/rounded face. Updated the existing native vector portrait, retaining open eyes and glasses. Build passed (work/wavy-portrait-build.log), revised emulator portrait visually inspected, and 6 focused integration groups passed on emulator and unlocked S24 (work/wavy-portrait-emulator.log, work/wavy-portrait-s24.log). Current APK installed in place. This clears the previously locked-device consent rerun; real first-tap speech/provider capture and owner appearance feedback remain pending. No personal speech recorded for these tests.
