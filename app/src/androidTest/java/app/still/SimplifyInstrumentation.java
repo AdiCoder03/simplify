@@ -13,8 +13,8 @@ public final class SimplifyInstrumentation extends Instrumentation {
     private final List<Integer> created=new ArrayList<>();
     private final List<String> passed=new ArrayList<>();
     private Context context;
-    private boolean phoneSafe;
-    @Override public void onCreate(Bundle args) { super.onCreate(args); phoneSafe=args!=null&&"true".equals(args.getString("phoneSafe")); start(); }
+    private boolean phoneSafe,livePlanning;
+    @Override public void onCreate(Bundle args) { super.onCreate(args); phoneSafe=args!=null&&"true".equals(args.getString("phoneSafe")); livePlanning=args!=null&&"true".equals(args.getString("livePlanning")); start(); }
     private void main(Runnable action) {
         final Throwable[] failure={null};
         runOnMainSync(()->{ try { action.run(); } catch(Throwable t) { failure[0]=t; } });
@@ -26,7 +26,8 @@ public final class SimplifyInstrumentation extends Instrumentation {
     @Override public void onStart() {
         context=getTargetContext(); Bundle result=new Bundle(); int resultCode=Activity.RESULT_OK;
         try {
-            if(phoneSafe){ for(String label:ExternalAccessChecks.runPhoneSafe(this)) pass(label); for(String label:ComposerChecks.run(this)) pass(label); result.putString("stream","\n"+passed.size()+" phone-safe integration groups passed.\n"); finish(Activity.RESULT_OK,result); return; }
+            if(livePlanning){for(String label:LivePlanningChecks.run(this))pass(label);result.putString("stream","\n"+passed.size()+" live synthetic planning groups passed. No personal context sent.\n");finish(Activity.RESULT_OK,result);return;}
+            if(phoneSafe){ for(String label:ExternalAccessChecks.runPhoneSafe(this)) pass(label); for(String label:TestActivities.regression(this)) pass(label); for(String label:ComposerChecks.run(this)) pass(label); result.putString("stream","\n"+passed.size()+" phone-safe integration groups passed.\n"); finish(Activity.RESULT_OK,result); return; }
             main(()->{
                 for(Task old:new TaskStore(context).all()) if(old.title.startsWith("TEST · ")) { AlarmEngine.cancel(context,old.id); new TaskStore(context).delete(old.id); }
                 AlarmEngine.refreshService(context);
@@ -86,7 +87,7 @@ public final class SimplifyInstrumentation extends Instrumentation {
             for(String label:ExternalAccessChecks.run(this)) pass(label);
             result.putString("stream","\n"+passed.size()+" integration groups passed.\n");
         } catch(Throwable t) {
-            result.putString("stream","\nFAILED: "+t+"\n"); resultCode=Activity.RESULT_CANCELED;
+            app.simplify.diagnostics.FailureLog.capture("verification",livePlanning?"live_planning":"integration",t);result.putString("stream",livePlanning?"\nFAILED: live synthetic planning · "+t.getClass().getSimpleName()+(t instanceof app.still.auth.HttpsTransport.ServiceException?" · HTTP "+((app.still.auth.HttpsTransport.ServiceException)t).status:"")+"\n":"\nFAILED: "+t+"\n"); resultCode=Activity.RESULT_CANCELED;
         } finally {
             main(()->{ for(int id:created) { AlarmEngine.cancel(context,id); new TaskStore(context).delete(id); } AlarmEngine.refreshService(context); });
         }

@@ -5,5 +5,6 @@ final class VoiceSession{
  int begin(){active=true;return ++generation;}
  boolean active(int token){return active&&token==generation;}
  boolean finish(int token){if(!active(token))return false;active=false;return true;}
+ boolean acceptResult(int token,boolean recording,boolean closed){return recording&&!closed&&finish(token);}
  void cancel(){active=false;generation++;}
 }

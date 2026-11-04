@@ -123,3 +123,7 @@ The preceding soft-chin phone run stalled after five cross-app groups, including
 ## Full progress push and status reconciliation
 
 Owner requested pushing everything and a status update for every action item. Working tree was clean and source through 8dffeea already matched origin/main. Added STATUS.md covering all 75 distinct IDs including QA06, corrected duplicate owner-feedback UX01 to UX09, refreshed stale composer/avatar/EXT/LOG labels, and retained historical evidence boundaries. This turn changes documentation only; diagnostic source audit and diff whitespace checks pass. No feature-suite rerun is claimed for this documentation-only change.
+
+## Reliability checkpoint — QA06 and live synthetic planning
+
+QA06 harness launch/reuse path is repaired: separate owned standard-root test tasks, unique monitors and a 10-second Activity creation wait. Existing-assistant/draft-preservation regression passes on emulator/S24; TTS was not established as a cause. Owner confirms first-tap listening and Cancel work. Also fixed the late cancelled-session result acceptance race in production CoachAudio, with token-gate regression coverage. Current build: 43 full emulator groups and 8 phone-safe S24 groups passed; in-place update succeeded. Two opt-in live synthetic reminder/check-in planning/execution groups passed on S24 without sending personal context or writing personal check-ins. AI02 remains partial for broader normal coordinator workflows. See [verification](RELIABILITY-VERIFICATION-2026-11-04.md).

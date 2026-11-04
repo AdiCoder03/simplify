@@ -207,4 +207,8 @@ The preceding soft-chin phone run stalled after five cross-app groups, including
 
 ## QA06 — intermittent device-test stall
 
-- [ ] **QA06 — assistant/composer phone-test stall.** Investigate the interrupted run, including Activity/TTS lifecycle; cause is unconfirmed. Five cross-app groups and fixture cleanup completed before the stall. Do not conflate a deliberate process stop with a spontaneous product crash. Preserve personal data and rerun appropriate device checks after diagnosis.
+- [x] **QA06 — assistant/composer phone-test stall (reproduced harness launch path).** Instrumentation assumed a new singleTop Activity and could reuse an open screen. Owned standard-root tasks plus bounded creation monitoring resolve the regression on emulator and S24; unsent fixture draft preservation checked. No TTS deadlock was established. See reliability verification.
+
+## Reliability checkpoint — QA06 and live synthetic planning
+
+QA06 harness launch/reuse path is repaired: separate owned standard-root test tasks, unique monitors and a 10-second Activity creation wait. Existing-assistant/draft-preservation regression passes on emulator/S24; TTS was not established as a cause. Owner confirms first-tap listening and Cancel work. Also fixed the late cancelled-session result acceptance race in production CoachAudio, with token-gate regression coverage. Current build: 43 full emulator groups and 8 phone-safe S24 groups passed; in-place update succeeded. Two opt-in live synthetic reminder/check-in planning/execution groups passed on S24 without sending personal context or writing personal check-ins. AI02 remains partial for broader normal coordinator workflows. See [verification](RELIABILITY-VERIFICATION-2026-11-04.md).

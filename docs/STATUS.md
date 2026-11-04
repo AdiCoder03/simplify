@@ -7,9 +7,9 @@
 All product source through `8dffeea` was already pushed before this audit; working tree was clean. Product remains development version 0.9.0/code10. Latest softer-chin/no-outline APK is installed on S24; no new product code changed during this status-only turn.
 
 - Historical isolated suite: 49 groups passed on emulator and S24.
-- Latest full integration run: 42 emulator groups passed before portrait-only refinements.
-- Latest exact no-outline portrait build: build and 6 focused emulator groups passed; installed on S24.
-- Prior portrait S24 runs passed 6 groups. The subsequent soft-chin run stalled after five cross-app groups including fixture cleanup and was stopped. Current-build full phone verification and live first-tap speech remain pending. QA06 tracks the stall.
+- Latest full integration run: 43 emulator groups passed after voice-session hardening.
+- Current app/phone-test build: 43 full emulator groups and 8 phone-safe S24 groups passed; installed in place.
+- The earlier phone-test stall was traced to an instrumentation Activity-reuse defect; the owned-task regression now passes on emulator/S24 (QA06). Owner confirmed first-tap listening and Cancel work as expected. Two live synthetic planning/execution groups also passed on S24; normal personal-context workflows remain open.
 - Savour: 7 groups passed at the unchanged-domain checkpoint; fitness/learning/music drafts are not covered by that count.
 - Appearance direction and composer design were explicitly approved/requested. Latest portrait satisfaction and real voice experience still need owner feedback.
 
@@ -34,7 +34,7 @@ Implemented/tested means the stated scope, not complete acceptance of the entire
 | R06 | Ongoing | Current status and evidence clarified; historical architecture descriptions remain labelled pending migration/rewrite. |
 | R07 | Ongoing | Ledger, inventory and dated reports maintained; complete per-feature device traceability still open. |
 | AI01 | Partial, tested | Stream parser regressions pass; exhaustive failure/index/refusal and real structured execution acceptance open. |
-| AI02 | Pending | Live structured reminder/check-in planning needs explicit successful end-to-end proof. |
+| AI02 | Partial, live synthetic verified | Real reminder and exact-note check-in plans parsed/validated/executed once in isolated stores on S24; normal coordinator/personal-context and broader tool coverage pending. |
 | AI03 | Draft | Qwen/runtime integration code exists; reproducible runtime/model packaging and S24 inference not delivered. |
 | AI04 | Draft, policy tested | 30% battery eligibility boundaries tested; real runtime cancellation/thermal/battery-drop tests pending. |
 | AI05 | Draft | Router/fallback code exists; integrated provider-failure/local inference behavior unverified. |
@@ -83,10 +83,10 @@ Implemented/tested means the stated scope, not complete acceptance of the entire
 | MUSIC05 | Not implemented | Optional music package absent. |
 | QA01 | Ongoing | Existing suites expanded; draft-domain/routing/migration test coverage incomplete. |
 | QA02 | Partial | Synthetic previews and approved UI checks done; full font/theme/IME/lifecycle/error matrix pending. |
-| QA03 | Partial | 49 isolated and several 5/6-group S24 runs passed historically; latest exact portrait build only installed, complete current-run acceptance pending. |
+| QA03 | Partial, current focused pass | Current build passes 8 phone-safe S24 groups; 2 live synthetic planning groups passed. Full feature/device/reliability matrix remains open. |
 | QA04 | Pending matrix | Basic alarm tests pass historically; long-duration Samsung/DND/reboot/permission matrix incomplete. |
 | QA05 | Partial | Source pushed and development APK installed; release version/signing/package acceptance/updated distributable gates open. |
-| QA06 | Open defect | Intermittent assistant/composer phone-test stall; stopped after fixture cleanup; activity/TTS cause unconfirmed. |
+| QA06 | Fixed for reproduced harness path | singleTop reuse violated test launch assumptions; owned standard-root tasks and bounded monitoring pass existing-screen/draft-preservation regression on emulator and S24. No TTS-deadlock claim. |
 | UI05 | Partial, approved | Rounded shared bar,+,persistent dictation,voice/Send,temporary previews implemented; image-only Files,camera thumbnail,review handoff remain limits. |
 | UI06 | Partial | Intentional voice entry attempts listening immediately; latest portrait/typing changes installed; actual speech/resume matrix pending. |
 | SYNC01 | Complete checkpoint | Source progress pushed to main; current status documentation pushed in this turn. |
@@ -97,8 +97,10 @@ Implemented/tested means the stated scope, not complete acceptance of the entire
 
 ## Recommended work order
 
-1. Diagnose QA06 and verify real voice plus structured check-in/task execution on S24 (AI02/AI06/UX06).
+1. Extend the now-passing synthetic planning and owner-confirmed voice checks to normal coordinator/check-in use and the provider/lifecycle matrix (AI02/AI06/UX06); keep the repaired QA06 regression.
 2. Complete single-app package boundaries and migration (R04), with owner-approved navigation.
 3. Finish natural check-in extraction, memory dedup and calm consolidated reviews (LIFE07/MEM02/MEM03), then focus/weekly briefing.
 4. Validate photos/food/calories and then fitness/learning packages individually; research music/service APIs before promising integrations.
 5. Close phone reliability/release gates before calling this a dependable release.
+
+Latest evidence: [reliability and live planning verification](RELIABILITY-VERIFICATION-2026-11-04.md).
