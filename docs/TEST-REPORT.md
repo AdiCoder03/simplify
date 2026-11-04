@@ -73,3 +73,7 @@ The final 0.9.0/0.3.0 APK signatures verified and both installed successfully as
 ### Approved composer checkpoint
 
 Shared multimodal input controls are implemented and installed on S24. Current evidence: 42 emulator groups and 6 phone-safe device groups. See [composer verification](COMPOSER-VERIFICATION-2026-11-04.md) for hashes, provider/lifecycle gaps and pending owner feedback. Prior APK hashes describe prior builds.
+
+### Voice/portrait revision verification
+
+Current revision builds and passes 42 emulator groups. Updated APK installed on S24, but phone-safe rerun failed during consent while lock screen was showing; owner unlock/first-tap voice/portrait review requested. Device acceptance remains open. See [current voice verification](VOICE-WELCOME-VERIFICATION-2026-11-04.md); prior device passes do not validate this revision.

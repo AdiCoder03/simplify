@@ -176,3 +176,11 @@ Current development APK updated in place and 5 dedicated non-destructive native-
 ### UI05 implementation checkpoint
 
 Design explicitly approved. Shared rounded composer implemented and installed on S24; 42 emulator integration groups and 6 phone-safe S24 groups pass. Keep UI05 open: owner experience feedback, actual camera/mic providers, full lifecycle/font/theme matrix, general file support and inline multimodal completion remain pending. Photos currently hand off to the explicit review/Continue flow; camera uses a temporary preview. UX01: owner has not used the build enough yet and will report issues during use; new targeted hands-on request sent.
+
+### Latest owner experience feedback
+
+Rest of composer accepted. **UI06 — immediate intentional voice entry / welcoming open-eyed portrait / face while typing:** implemented in working tree. Intentional entry starts one foreground listening attempt; rotation/resume does not automatically restart it. Home typing companion added; assistant already keeps portrait visible. Verify microphone start/stop with owner on S24; visual comfort remains owner-reviewed. Keep provider/lifecycle matrix open.
+
+### Voice/portrait revision verification
+
+Current revision builds and passes 42 emulator groups. Updated APK installed on S24, but phone-safe rerun failed during consent while lock screen was showing; owner unlock/first-tap voice/portrait review requested. Device acceptance remains open. See [current voice verification](VOICE-WELCOME-VERIFICATION-2026-11-04.md); prior device passes do not validate this revision.

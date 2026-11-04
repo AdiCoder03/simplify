@@ -97,3 +97,7 @@ During testing, the S24 changed to unauthorized USB debugging. The user replied 
 ## Composer and progress-sync follow-up
 
 Owner requested ChatGPT-like photos/mic/text input, a progress push, maintained docs/status/testing, and active requests for experience/design feedback. Captured as UI05/UX01/SYNC01; composer proposal 05 awaits review. Current S24 evidence: 49 isolated groups plus 5 phone-safe installed-product groups; emulator evidence: 49 isolated, 41 full integration and 5 phone-safe groups. Broader draft features remain unaccepted.
+
+## Immediate voice and portrait feedback
+
+Owner accepted the rest of the composer, requested removing the redundant second voice tap, open eyes and a more welcoming expression, and portrait visibility while typing. Captured as UI06, with direct instruction authorizing these specific interface revisions. Earlier explicit-tap-to-enter-but-not-record behavior is superseded.
