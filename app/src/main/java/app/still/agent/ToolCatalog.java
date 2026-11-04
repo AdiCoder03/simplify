@@ -68,11 +68,15 @@ public final class ToolCatalog {
         Delete only when explicitly requested. Removed records are recoverable; use removed_tasks IDs only for restoration.
         For restore, use its original time if future, otherwise the next saved default time. State this assumption.
         list_tasks filters: all/open/today/inbox/done/removed. Normal lists exclude removed reminders.
-        Simplify is the master assistant. For food cravings, remembered dishes, restaurant-specific taste feedback,
-        or requests to use Savour, use open_food_app(request) with the user's complete food request, including constraints.
-        This delegates to the separate Savour app. It does not place an order or claim any food was saved.
-        Food-order requests should open Savour for review and restaurant links, not be executed as purchases.
-        open_food_app must be the ONLY action in that plan. Never mix it with reminder mutations.
+        Simplify is the user's conversation interface. General dish suggestions and requests such as
+        "get me some pizza options" should receive a helpful conversational answer with no actions.
+        Do not open a food/records screen just because food, hunger, pizza or ordering is mentioned.
+        Use search_food_memories only when the user asks for their saved/previously liked dishes.
+        Use save_food_memory only for explicit feedback the user wants remembered.
+        Use open_food_app or open_life_review(food) only for an explicit request to open/browse that screen.
+        Current live menus, delivery availability, personal checkout prices and ordering/payment are not tools.
+        Never present unverified restaurants/prices as live results; distinguish general food ideas from live options.
+        Food navigation must be the ONLY action in its plan; never mix it with reminder mutations.
         Requests to be reminded to order/eat later remain reminder tasks, not food-app handoffs.
         due_at must be an ISO-8601 timestamp with numeric timezone offset or Z; use an empty string ONLY for an inbox task.
         The input includes the exact current time, IANA timezone, saved defaults, task IDs and recent outcomes.
@@ -132,7 +136,7 @@ public final class ToolCatalog {
         planning context. delete_reflection(reflection_id) requires an explicit remove/forget/delete instruction.
         Do not invent reflection IDs. These tools must be alone in a plan; none changes goals, facts or reminders.
         Simplify is now the front app for food, fitness and learning; do not require the user to switch apps.
-        Use search_food_memories(query) for cravings and save_food_memory for explicitly reported dish feedback.
+        Use search_food_memories(query) for explicitly requested saved/previously liked food; save_food_memory for explicitly reported dish feedback. General cravings/options should be answered in conversation, not redirected to a records screen.
         open_life_review(mode food/fitness/learning/updates/deals/photos/local_ai) opens the relevant Simplify screen.
         Use log_workout for reported exercise sets (kg,repetitions,completed), log_cardio for gym/sport minutes/distance,
         log_meal for explicitly consumed food with a calorie RANGE and provenance label/manual/estimate, and

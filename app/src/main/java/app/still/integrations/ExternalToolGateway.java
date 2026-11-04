@@ -21,8 +21,8 @@ public final class ExternalToolGateway implements McpSession.Access {
     public boolean ready(String tool){
         if(CapabilityCatalog.INTERACTIVE.contains(tool))return false;
         if(Set.of("search_food_memories","save_food_memory").contains(tool))return CompanionData.available(context,CompanionData.FOOD);
-        if(Set.of("log_workout","log_cardio","log_meal","log_body_measurement","read_fitness").contains(tool))return CompanionData.available(context,CompanionData.FITNESS);
-        if(Set.of("add_skill","save_learning_source","log_learning","set_source_progress","read_learning").contains(tool))return CompanionData.available(context,"app.simplify.grove");
+        if(Set.of("log_workout","log_cardio","log_meal","log_body_measurement","read_fitness").contains(tool))return app.still.domains.DomainStore.available(context,CompanionData.FITNESS);
+        if(Set.of("add_skill","save_learning_source","log_learning","set_source_progress","read_learning").contains(tool))return app.still.domains.DomainStore.available(context,"app.simplify.grove");
         if(Set.of("create_calendar_event","list_calendar_events").contains(tool))return new DeviceCalendar(context).allowed();return true;
     }
     public static String revision(String text)throws Exception{byte[] bytes=MessageDigest.getInstance("SHA-256").digest(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));StringBuilder hash=new StringBuilder();for(byte b:bytes)hash.append(String.format(Locale.ROOT,"%02x",b&255));return hash.toString();}

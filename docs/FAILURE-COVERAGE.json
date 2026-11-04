@@ -2,7 +2,7 @@
   "scope": "main-source catch sites; callbacks and non-exception results require separate tests",
   "counts": {
     "logged": 198,
-    "expected-control-flow": 3,
+    "expected-control-flow": 4,
     "logger-self-protection": 16
   },
   "sites": [
@@ -58,17 +58,17 @@
     },
     {
       "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
-      "line": 81,
-      "status": "logged"
-    },
-    {
-      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
       "line": 82,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
-      "line": 84,
+      "line": 83,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
+      "line": 85,
       "status": "logged"
     },
     {
@@ -148,37 +148,32 @@
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 90,
+      "line": 91,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 92,
+      "line": 93,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 107,
+      "line": 108,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 112,
+      "line": 113,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 117,
+      "line": 118,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 142,
-      "status": "logged"
-    },
-    {
-      "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 160,
+      "line": 143,
       "status": "logged"
     },
     {
@@ -188,17 +183,22 @@
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 166,
+      "line": 162,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 178,
+      "line": 167,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 187,
+      "line": 179,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 188,
       "status": "logged"
     },
     {
@@ -415,6 +415,11 @@
       "file": "app/src/main/java/app/still/DiagnosticsActivity.java",
       "line": 28,
       "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/domains/DomainStore.java",
+      "line": 5,
+      "status": "expected-control-flow"
     },
     {
       "file": "app/src/main/java/app/still/food/DealComparison.java",

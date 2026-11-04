@@ -40,3 +40,5 @@ For each new failure path: assign a stable component/operation/code; record at t
 ## Executor observation and source audit
 
 DiagnosticExecutors observes submitted/scheduled Future failures while preserving caller exceptions and cancellation. The source guard rejects unobserved executor construction in product code. Current audit: 195 logged catch sites, 3 expected-control-flow sites and 16 logger-self-protection sites. This is source coverage, not proof of every runtime path.
+
+Current source-guard checkpoint after domain-store repair:198 logged catch sites,4 expected-control-flow sites,16 logger-self-protection sites. Missing optional legacy owners are expected discovery; actual record-service binding failures are logged.

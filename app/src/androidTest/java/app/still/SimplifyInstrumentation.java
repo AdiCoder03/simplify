@@ -27,7 +27,7 @@ public final class SimplifyInstrumentation extends Instrumentation {
         context=getTargetContext(); Bundle result=new Bundle(); int resultCode=Activity.RESULT_OK;
         try {
             if(livePlanning){for(String label:LivePlanningChecks.run(this))pass(label);result.putString("stream","\n"+passed.size()+" live synthetic planning groups passed. No personal context sent.\n");finish(Activity.RESULT_OK,result);return;}
-            if(phoneSafe){ for(String label:ExternalAccessChecks.runPhoneSafe(this)) pass(label); for(String label:TestActivities.regression(this)) pass(label); for(String label:ComposerChecks.run(this)) pass(label); result.putString("stream","\n"+passed.size()+" phone-safe integration groups passed.\n"); finish(Activity.RESULT_OK,result); return; }
+            if(phoneSafe){ for(String label:DomainRepairChecks.run(this))pass(label); for(String label:ExternalAccessChecks.runPhoneSafe(this)) pass(label); for(String label:TestActivities.regression(this)) pass(label); for(String label:ComposerChecks.run(this)) pass(label); result.putString("stream","\n"+passed.size()+" phone-safe integration groups passed.\n"); finish(Activity.RESULT_OK,result); return; }
             main(()->{
                 for(Task old:new TaskStore(context).all()) if(old.title.startsWith("TEST · ")) { AlarmEngine.cancel(context,old.id); new TaskStore(context).delete(old.id); }
                 AlarmEngine.refreshService(context);
@@ -79,7 +79,7 @@ public final class SimplifyInstrumentation extends Instrumentation {
             for(String label:AgentChecks.run(context)) pass(label);
             for(String label:CaptureChecks.run(this)) pass(label);
             pass(ThemeChecks.run(this));
-            for(String label:CompanionChecks.run(this)) pass(label);
+            for(String label:CompanionChecks.run(this)) pass(label); for(String label:DomainRepairChecks.run(this))pass(label);
             for(String label:LifeChecks.run(this)) pass(label);
             pass(LifeUiChecks.run(this));
             for(String label:HomeChecks.run(this)) pass(label); for(String label:ComposerChecks.run(this)) pass(label);

@@ -80,3 +80,9 @@ Reuse a request UUID only for an unchanged retry. Receipts are client-namespaced
 ## Physical product verification follow-up
 
 The main app has now been updated in place on the S24. Five dedicated phone-safe real cross-UID integration groups passed for discovery, consent, task create/read/retry, revocation, diagnostics and fixture cleanup. The 49 isolated checks also passed. Other workflows and vendor-specific compatibility remain separate acceptance gates.
+
+## Pizza/companion failure repaired
+
+Owner-reported pizza-options failure traced to contradictory food delegation instructions and an outdated installed Savour APK lacking its data service. Routing corrected; actual service availability checked; Savour updated in place; existing food records remain readable. Fitness/learning can now use bundled local stores when no legacy owner is installed; migration of existing companion data remains open. Passed 46 Simplify emulator groups,11 phone-safe S24 groups and3 live synthetic planning groups. Owner retried the voice request and confirmed it works. Additional Savour UI regression initially hit a system ANR overlay; see [repair evidence](FOOD-ROUTING-REPAIR-2026-11-04.md) for exact boundaries and retry status.
+
+Fitness/learning readiness now includes bundled local stores where no legacy owner exists. Local ownership is pinned; pre-existing legacy data owners remain separate until explicit migration. Food-memory tools still require the compatible installed Savour data service. None of this implements package installation/activation or live ordering.

@@ -18,7 +18,7 @@ final class CompanionChecks {
     private static AccessibilityNodeInfo node(AccessibilityNodeInfo root,String text) { if(root==null) return null; if(text.contentEquals(root.getText()==null?"":root.getText())) return root; for(int i=0;i<root.getChildCount();i++) { var found=node(root.getChild(i),text); if(found!=null) return found; } return null; }
     static List<String> run(Instrumentation inst) throws Exception {
         var context=inst.getTargetContext(); check(CompanionApps.available(context),"Install both signed debug APKs before companion checks");
-        check(CompanionRequests.direct("Open Savour")&&CompanionRequests.direct("I'm craving crunchy and spicy")&&CompanionRequests.direct("Order dinner"),"Explicit food commands route locally");
+        check(CompanionRequests.direct("Open Savour")&&!CompanionRequests.direct("I'm craving crunchy and spicy")&&!CompanionRequests.direct("Order dinner")&&!CompanionRequests.direct("get me some pizza options")&&CompanionRequests.memoryQuery("Search my food memories for crunchy"),"Explicit food commands route locally");
         check(!CompanionRequests.direct("Remind me to order dinner tomorrow at 8 pm"),"Future reminders are not hijacked");
         check(CompanionRequests.request(CompanionRequests.directPlan("Open Savour")).equals("Open Savour"),"Handoff request preserved verbatim");
         boolean rejected=false; try { var actions=new ArrayList<>(CompanionRequests.directPlan("Open Savour").actions); actions.add(new AgentPlan.Action("list_tasks",new JSONObject().put("filter","open"))); CompanionRequests.request(new AgentPlan(actions,"",List.of())); } catch(IllegalArgumentException e) { rejected=true; }
@@ -27,7 +27,7 @@ final class CompanionChecks {
         List<String> passed=new ArrayList<>(); passed.add("Master routing, reminder precedence, signed target and isolated handoff contract");
 
         // Current front-door behavior searches food data without requiring a companion UI switch.
-        String fixture=UUID.randomUUID().toString(),prompt="I'm craving crunchy and spicy; test "+fixture;
+        String fixture=UUID.randomUUID().toString(),prompt="Search my food memories for crunchy and spicy; test "+fixture;
         JSONObject dish=new JSONObject().put("id",fixture).put("name","TEST crispy paneer").put("restaurant","TEST kitchen").put("outlet","TEST outlet").put("rating",1).put("satisfied",new JSONArray().put("crunchy").put("spicy"));
         CompanionData.call(context,CompanionData.FOOD,UUID.randomUUID().toString(),"put",new JSONObject().put("kind","dishes").put("record",dish));
         Activity assistant=inst.startActivitySync(new Intent(context,AssistantActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));

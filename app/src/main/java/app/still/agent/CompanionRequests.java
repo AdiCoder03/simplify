@@ -8,8 +8,9 @@ public final class CompanionRequests {
     public static boolean direct(String input) {
         String s=input.trim().toLowerCase(Locale.ROOT);
         if(s.matches("^(remind me|remind|snooze|complete|reschedule|set (an? )?alarm|move my reminder).*")) return false;
-        return s.matches("(?s).*\\b(savour|food app|food memories|craving|cravings|hungry)\\b.*")||s.matches("(?s).*(order (some )?(food|lunch|dinner|breakfast)|something to eat).*");
+        return s.matches("^(open|show|browse) (my |the )?(savour|food app|food memories)[.!?]*$");
     }
+    public static boolean memoryQuery(String input){return input.trim().toLowerCase(Locale.ROOT).matches("(?s)^(search|find|show) (my )?(saved food memories|food memories|previously liked dishes)\\b.*");}
     public static AgentPlan directPlan(String prompt) throws JSONException { return new AgentPlan(List.of(new AgentPlan.Action("open_food_app",new JSONObject().put("request",prompt))),"",List.of()); }
     public static String request(AgentPlan plan) throws JSONException {
         boolean found=plan.actions.stream().anyMatch(a->a.tool.equals("open_food_app")); if(!found) return null;

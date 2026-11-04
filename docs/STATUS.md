@@ -7,10 +7,10 @@
 All product source through `8dffeea` was already pushed before this audit; working tree was clean. Product remains development version 0.9.0/code10. Latest softer-chin/no-outline APK is installed on S24; no new product code changed during this status-only turn.
 
 - Historical isolated suite: 49 groups passed on emulator and S24.
-- Latest full integration run: 43 emulator groups passed after voice-session hardening.
-- Current app/phone-test build: 43 full emulator groups and 8 phone-safe S24 groups passed; installed in place.
-- The earlier phone-test stall was traced to an instrumentation Activity-reuse defect; the owned-task regression now passes on emulator/S24 (QA06). Owner confirmed first-tap listening and Cancel work as expected. Two live synthetic planning/execution groups also passed on S24; normal personal-context workflows remain open.
-- Savour: 7 groups passed at the unchanged-domain checkpoint; fitness/learning/music drafts are not covered by that count.
+- Latest full integration run: 46 emulator groups passed after pizza routing and domain backend repair.
+- Current app/phone-test build: 46 full emulator groups and 11 phone-safe S24 groups passed; Simplify and compatible Savour updated in place.
+- The earlier phone-test stall was traced to an instrumentation Activity-reuse defect; the owned-task regression now passes on emulator/S24 (QA06). Owner confirmed first-tap listening and Cancel work as expected. Three live synthetic planning/execution groups also passed on S24, including pizza options; owner confirmed the original voice pizza request now works. Other normal personal-context workflows remain open.
+- Savour: 7 groups passed again after emulator system-ANR recovery; the initial failed UI run is recorded. Local fitness/learning stores have narrow fixture coverage, not complete package acceptance.
 - Appearance direction and composer design were explicitly approved/requested. Latest portrait satisfaction and real voice experience still need owner feedback.
 
 ## Every action item
@@ -29,7 +29,7 @@ Implemented/tested means the stated scope, not complete acceptance of the entire
 | R01 | Checkpoint complete | Expansion source reconciled and committed/pushed with drafts identified; no uncommitted product changes. |
 | R02 | Partial | All modules built at integration checkpoint; later app builds/tests pass; complete feature acceptance still open. |
 | R03 | Partial | Connections and composer designs approved; portrait revisions explicitly directed; remaining home/check-in/package layouts need review. |
-| R04 | Not implemented | Single-app package boundaries, activation and safe companion-data migration remain major work. |
+| R04 | Partial foundation | Fitness/learning use bundled local engines if no legacy owner exists, with ownership pinned against later installation changes; prior companions retain ownership. Package activation and safe existing-data migration remain major work; food still uses the bridge. |
 | R05 | Partial | In-place S24 updates and isolated/native-client checks done; calendar, live AI, voice and alarm baseline incomplete. |
 | R06 | Ongoing | Current status and evidence clarified; historical architecture descriptions remain labelled pending migration/rewrite. |
 | R07 | Ongoing | Ledger, inventory and dated reports maintained; complete per-feature device traceability still open. |
@@ -62,7 +62,7 @@ Implemented/tested means the stated scope, not complete acceptance of the entire
 | LIFE06 | Partial | Monthly rule-based guidance exists; real downstream agent adaptation and phone behavior unverified. |
 | LIFE07 | Partial, tested | One-account night capture/headless note tools preserve prior data; structured extraction/corrections/weekly integration pending. |
 | FOOD01 | Partial | Existing Savour memories work; safe migration into one optional in-app package pending. |
-| FOOD02 | Partial | Draft conversational memory search/save and links exist; remove mandatory companion dependency and verify all flows. |
+| FOOD02 | Partial, reported pizza failure fixed | General pizza suggestions stay in chat; explicit saved-food reads work after compatible Savour update. Owner confirmed voice request works. Full food-store consolidation/live ordering integration pending. |
 | FOOD03 | Draft | Photo extraction/review exists; real Swiggy/Zomato screenshot quality and duplicate-safe acceptance pending. |
 | FOOD04 | Partial | Reviewed matching quote comparison exists; stale/eligibility tests and automatic live personalized prices absent. |
 | FOOD05 | Not implemented | No actual order placement, default-address checkout or payment automation. |
@@ -83,7 +83,7 @@ Implemented/tested means the stated scope, not complete acceptance of the entire
 | MUSIC05 | Not implemented | Optional music package absent. |
 | QA01 | Ongoing | Existing suites expanded; draft-domain/routing/migration test coverage incomplete. |
 | QA02 | Partial | Synthetic previews and approved UI checks done; full font/theme/IME/lifecycle/error matrix pending. |
-| QA03 | Partial, current focused pass | Current build passes 8 phone-safe S24 groups; 2 live synthetic planning groups passed. Full feature/device/reliability matrix remains open. |
+| QA03 | Partial, current focused pass | Current build passes 11 phone-safe S24 groups; 3 live synthetic planning groups passed. Owner confirms pizza voice flow. Full feature/device/reliability matrix remains open. |
 | QA04 | Pending matrix | Basic alarm tests pass historically; long-duration Samsung/DND/reboot/permission matrix incomplete. |
 | QA05 | Partial | Source pushed and development APK installed; release version/signing/package acceptance/updated distributable gates open. |
 | QA06 | Fixed for reproduced harness path | singleTop reuse violated test launch assumptions; owned standard-root tasks and bounded monitoring pass existing-screen/draft-preservation regression on emulator and S24. No TTS-deadlock claim. |
@@ -104,3 +104,5 @@ Implemented/tested means the stated scope, not complete acceptance of the entire
 5. Close phone reliability/release gates before calling this a dependable release.
 
 Latest evidence: [reliability and live planning verification](RELIABILITY-VERIFICATION-2026-11-04.md).
+
+Latest bug-fix evidence: [pizza/companion repair](FOOD-ROUTING-REPAIR-2026-11-04.md).
