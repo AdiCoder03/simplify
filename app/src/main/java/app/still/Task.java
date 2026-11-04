@@ -15,7 +15,7 @@ public final class Task {
     public JSONObject json() {
         JSONObject o=new JSONObject();
         try { o.put("id",id); o.put("title",title); o.put("due",due); o.put("daily",daily); o.put("state",state); o.put("hour",dailyHour); o.put("minute",dailyMinute); }
-        catch(Exception e) { throw new IllegalStateException(e); }
+        catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("Task","catch_1",e); throw new IllegalStateException(e); }
         return o;
     }
     public static Task from(JSONObject o) {

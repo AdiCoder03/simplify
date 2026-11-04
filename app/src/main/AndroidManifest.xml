@@ -1,7 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <permission android:name="app.still.permission.COMPANION_DATA" android:protectionLevel="signature"/>
+    <uses-permission android:name="app.still.permission.COMPANION_DATA"/>
     <permission android:name="app.still.permission.DELEGATE_FOOD" android:protectionLevel="signature"/>
     <uses-permission android:name="app.still.permission.DELEGATE_FOOD"/>
-    <queries><package android:name="app.simplify.savour"/><intent><action android:name="android.speech.RecognitionService"/></intent><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
+    <queries><intent><action android:name="app.simplify.AGENT_CLIENT"/></intent><package android:name="app.simplify.savour"/><package android:name="app.simplify.stride"/><package android:name="app.simplify.grove"/><intent><action android:name="android.speech.RecognitionService"/></intent><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -19,12 +21,27 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.health.READ_STEPS"/>
     <uses-permission android:name="android.permission.health.READ_EXERCISE"/>
-    <application android:label="Simplify" android:theme="@style/AppTheme.Dark" android:icon="@drawable/ic_simplify" android:allowBackup="false" android:supportsRtl="true" android:usesCleartextTraffic="false">
+    <application android:name="app.simplify.diagnostics.DiagnosticsApplication" android:extractNativeLibs="true" android:label="Simplify" android:theme="@style/AppTheme.Dark" android:icon="@drawable/ic_simplify" android:allowBackup="false" android:supportsRtl="true" android:usesCleartextTraffic="false">
+        <service android:name=".integrations.AgentMcpService" android:exported="true">
+            <intent-filter><action android:name="app.simplify.AGENT_MCP"/></intent-filter>
+            <meta-data android:name="app.simplify.agent_protocol" android:value="mcp-android-1"/>
+        </service>
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
         <activity android:name=".AlarmActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" />
         <activity android:name=".WidgetLaunchActivity" android:exported="false" android:excludeFromRecents="true" />
+        <activity android:name=".ConnectionsActivity" android:exported="true"/>
+        <activity android:name=".DiagnosticsActivity" android:exported="false"/>
+        <activity android:name=".ConnectionActivity" android:exported="true" android:permission="android.permission.DUMP"/>
+        <provider android:name="app.simplify.media.PrivatePhotoProvider" android:authorities="app.still.context.photos" android:exported="false"/>
+        <receiver android:name=".updates.ReviewReceiver" android:exported="false"/>
+        <activity android:name=".LocalAiActivity" android:exported="false"/>
+        <activity android:name=".DealActivity" android:exported="false"/>
+        <activity android:name=".UpdatesActivity" android:exported="false"/>
+        <activity android:name=".PhotoActivity" android:exported="true" android:windowSoftInputMode="adjustResize"><intent-filter><action android:name="android.intent.action.SEND"/><action android:name="android.intent.action.SEND_MULTIPLE"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="image/*"/></intent-filter></activity>
+        <activity android:name=".HubActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name="app.simplify.ui.PhotoViewerActivity" android:exported="false"/>
         <activity android:name=".CoachActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".LifeActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
         <activity-alias android:name=".HealthPrivacy" android:targetActivity=".LifeActivity" android:exported="true" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">

@@ -22,17 +22,39 @@ public final class ToolCatalog {
         JSONObject integer=new JSONObject().put("type","integer"),bool=new JSONObject().put("type","boolean");
         variants.put(action("create_calendar_event",new JSONObject().put("title",string()).put("start_at",string()).put("end_at",string()).put("timezone",string()).put("all_day",bool).put("recurrence",enumeration("none","daily","weekly","monthly","yearly")).put("description",string()).put("location",string()).put("reminder_minutes",integer)));
         variants.put(action("list_calendar_events",new JSONObject().put("days",integer)));
+        variants.put(action("read_profile",new JSONObject().put("cursor",string()).put("limit",integer)));
+        variants.put(action("read_checkins",new JSONObject().put("days",integer).put("cursor",string()).put("limit",integer)));
+        variants.put(action("read_life_audit",new JSONObject().put("scope",enumeration("week"))));
+        variants.put(action("save_checkin",new JSONObject().put("date",string()).put("kind",enumeration("morning","night")).put("text",string())));
         variants.put(action("log_activity",new JSONObject().put("date",string()).put("label",string()).put("minutes",integer)));
         variants.put(action("log_social",new JSONObject().put("date",string()).put("label",string()).put("feedback",string()).put("rating",integer)));
         variants.put(action("set_life_preference",new JSONObject().put("key",enumeration("morning_time","night_time","weekly_time","morning_enabled","night_enabled","weekly_enabled","weekly_day","weekly_minutes","social_gap_days","social_cooldown_days","social_goal","profile_learning")).put("value",string())));
         variants.put(action("update_profile",new JSONObject().put("facts",new JSONObject().put("type","array").put("maxItems",12).put("items",object(new JSONObject().put("operation",enumeration("upsert","remove")).put("key",string()).put("value",string()).put("kind",enumeration("fact","current_city","planned_city","interest","preference")).put("valid_from",string()).put("valid_until",string()).put("source",string()))))));
-        variants.put(action("open_life_review",new JSONObject().put("mode",enumeration("home","morning","night","weekly","calendar","social","profile","settings","documents","mood"))));
+        variants.put(action("open_life_review",new JSONObject().put("mode",enumeration("home","morning","night","weekly","calendar","social","profile","settings","documents","mood","updates","food","fitness","learning","deals","photos","local_ai"))));
         variants.put(action("find_social_events",new JSONObject().put("query",string())));
         variants.put(action("edit_agent_document",new JSONObject().put("document",enumeration("agent","goals")).put("instruction",string()).put("content",string())));
         variants.put(action("read_agent_document",new JSONObject().put("document",enumeration("agent","goals","approach"))));
         variants.put(action("set_agent_profile",new JSONObject().put("key",enumeration("name","greeting","face")).put("value",string())));
         variants.put(action("coaching_feedback",new JSONObject().put("preference",enumeration("smaller_steps","less_pressure","steady_pace"))));
         variants.put(action("log_mood",new JSONObject().put("mood",integer).put("energy",integer).put("note",string())));
+        variants.put(action("save_reflection",new JSONObject().put("date",string()).put("kind",enumeration("night","weekly","anytime")).put("text",string())));
+        variants.put(action("read_reflections",new JSONObject().put("days",integer)));
+        variants.put(action("delete_reflection",new JSONObject().put("reflection_id",string())));
+        JSONObject num=new JSONObject().put("type","number");
+        JSONObject set=object(new JSONObject().put("weight_kg",num).put("reps",integer).put("completed",bool));JSONObject exercise=object(new JSONObject().put("name",string()).put("sets",new JSONObject().put("type","array").put("items",set).put("maxItems",30)));
+        variants.put(action("log_workout",new JSONObject().put("date",string()).put("title",string()).put("exercises",new JSONObject().put("type","array").put("items",exercise).put("maxItems",30)).put("notes",string())));
+        variants.put(action("log_cardio",new JSONObject().put("date",string()).put("activity",string()).put("minutes",integer).put("distance_km",num).put("calories_burned",num).put("notes",string())));
+        variants.put(action("log_meal",new JSONObject().put("date",string()).put("dish",string()).put("portion",string()).put("kcal_low",num).put("kcal_high",num).put("source",enumeration("label","manual","estimate")).put("notes",string())));
+        variants.put(action("log_body_measurement",new JSONObject().put("date",string()).put("weight_kg",num).put("waist_cm",num).put("notes",string())));
+        variants.put(action("add_skill",new JSONObject().put("title",string()).put("why",string()).put("target",string())));
+        variants.put(action("save_learning_source",new JSONObject().put("skill_id",string()).put("title",string()).put("url",string()).put("author",string()).put("type",enumeration("book","course","video","paper","podcast","website","other")).put("progress_percent",integer).put("notes",string())));
+        variants.put(action("log_learning",new JSONObject().put("date",string()).put("skill_id",string()).put("source_id",string()).put("minutes",integer).put("practiced",string()).put("notes",string())));
+        variants.put(action("set_source_progress",new JSONObject().put("source_id",string()).put("progress_percent",integer).put("notes",string())));
+        variants.put(action("read_fitness",new JSONObject().put("date",string())));variants.put(action("read_learning",new JSONObject().put("scope",enumeration("all"))));
+        variants.put(action("save_food_memory",new JSONObject().put("name",string()).put("restaurant",string()).put("outlet",string()).put("notes",string()).put("rating",integer).put("satisfied",new JSONObject().put("type","array").put("items",string())).put("swiggy",string()).put("zomato",string())));
+        variants.put(action("search_food_memories",new JSONObject().put("query",string())));
+        variants.put(action("capture_update",new JSONObject().put("kind",enumeration("intent","idea","action","mood","aspiration","note")).put("areas",new JSONObject().put("type","array").put("items",enumeration("work","personal","long_term","health","social","learning","finance","uncategorized"))).put("text",string())));
+        variants.put(action("list_updates",new JSONObject().put("kind",enumeration("all","intent","idea","action","mood","aspiration","note")).put("area",enumeration("all","work","personal","long_term","health","social","learning","finance","uncategorized"))));
         return object(new JSONObject().put("version",new JSONObject().put("type","integer").put("enum",new JSONArray().put(1)))
             .put("actions",new JSONObject().put("type","array").put("maxItems",8).put("items",new JSONObject().put("anyOf",variants)))
             .put("answer",string()).put("assumptions",new JSONObject().put("type","array").put("maxItems",8).put("items",string())));
@@ -96,11 +118,43 @@ public final class ToolCatalog {
         edit_agent_document(document agent/goals,instruction EXACT substring of current message,content) rewrites
         the chosen editable document only on explicit edit instructions. Preserve unrelated content; 8,000 chars max.
         read_agent_document(document agent/goals/approach) reads it. open_life_review(mode documents) opens the editor.
-        set_agent_profile(key name/greeting/face,value) customises the profile; face is round/orbit/star.
+        set_agent_profile(key name/greeting/face,value) customises the profile; face is owl_glasses/warm/midnight.
         coaching_feedback(preference smaller_steps/less_pressure/steady_pace) records explicit feedback.
         log_mood(mood 1..5,energy 1..5,note) records ONLY explicit self-report; never infer scores from tone.
         Document/profile/mood operations must be alone in a plan, separate from reminders and calendar actions.
         Mood check-ins are optional; missed/low ratings are not diagnoses, failure or grounds for pressure.
+        Follow life.coach.care_guidance: caring, encouraging support without expectations of perfection.
+        Stay with the present request or current focus. Bring broader neglected items up only during a night/weekly
+        review or an explicit request for that review, never as unsolicited guilt in normal conversation.
+        Self-reflection is optional and unscored. save_reflection(date YYYY-MM-DD,kind night/weekly/anytime,text)
+        stores an EXACT quote of an explicit self-reflection the user asks to keep; never save ordinary conversation
+        or inferred traits as a reflection. read_reflections(days 1..366) reads only when requested, not for automatic
+        planning context. delete_reflection(reflection_id) requires an explicit remove/forget/delete instruction.
+        Do not invent reflection IDs. These tools must be alone in a plan; none changes goals, facts or reminders.
+        Simplify is now the front app for food, fitness and learning; do not require the user to switch apps.
+        Use search_food_memories(query) for cravings and save_food_memory for explicitly reported dish feedback.
+        open_life_review(mode food/fitness/learning/updates/deals/photos/local_ai) opens the relevant Simplify screen.
+        Use log_workout for reported exercise sets (kg,repetitions,completed), log_cardio for gym/sport minutes/distance,
+        log_meal for explicitly consumed food with a calorie RANGE and provenance label/manual/estimate, and
+        log_body_measurement for reported body weight/waist. Dates are YYYY-MM-DD; unknown optional numeric values
+        use -1, never guessed zero. Do not infer calories burned, body composition or medical advice.
+        An order screenshot does not prove consumption. Ask the photo screen to prepare a reviewed draft instead.
+        Use add_skill for a chosen learning skill; save_learning_source for a book/course/video/paper/podcast/link;
+        log_learning for actual practice; set_source_progress for self-reported source completion. Use saved IDs
+        from life.learning; never invent skill/source IDs. No-source practice uses an empty source_id string.
+        Source completion is not an overall proficiency score. Share sources only through the user-controlled UI.
+        capture_update stores exact user words in a distinct stream and life areas; distinguish intentions,
+        ideas, actual actions, moods and aspirations. Automatic rules already capture clear updates; prefer
+        these typed tools for explicit corrections or structured updates rather than creating duplicate notes.
+        Never turn an idea into a commitment or mark an intention completed without explicit evidence.
+        All domain tools must be used alone in a plan. Purchases and external messages remain unsupported.
         Keep answers short. For actions, the app displays actual execution receipts rather than your proposed answer.
+        read_profile(cursor empty for first page,limit 1..40) reads sourced About me facts; follow next_cursor.
+        read_checkins(days 1..366,cursor empty for first page,limit 1..8) reads original morning/night accounts.
+        read_life_audit(scope week) reads the manual weekly activity/social audit; null means unknown/unset,
+        never zero activity. Health Connect is not included. Broader audits belong in night/weekly or requested review.
+        save_checkin(date YYYY-MM-DD,kind morning/night,text EXACT quote from the user's current message) saves
+        one natural account, preserving unmentioned structured records. It does not invoke any model or infer
+        activity totals, social attendance or mood. Use it only when the user explicitly asks to keep a check-in.
         """;
 }

@@ -1,11 +1,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="app.still.permission.DELEGATE_FOOD"/>
+    <uses-permission android:name="app.still.permission.COMPANION_DATA"/>
     <queries><package android:name="app.still"/></queries>
-    <application android:label="Savour" android:theme="@style/FoodTheme.Dark" android:icon="@drawable/ic_savour" android:allowBackup="false" android:supportsRtl="true" android:usesCleartextTraffic="false">
+    <application android:name="app.simplify.diagnostics.DiagnosticsApplication" android:label="Savour" android:theme="@style/FoodTheme.Dark" android:icon="@drawable/ic_savour" android:allowBackup="false" android:supportsRtl="true" android:usesCleartextTraffic="false">
+        <activity android:name=".ImageShareActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="image/*"/></intent-filter></activity>
         <activity android:name=".FoodAppearanceActivity" android:exported="false"/>
         <activity android:name=".FoodActivity" android:exported="true" android:windowSoftInputMode="adjustResize|stateAlwaysHidden">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
+        <service android:name=".CompanionService" android:exported="true" android:permission="app.still.permission.COMPANION_DATA"/>
         <activity android:name=".HandoffActivity" android:exported="true" android:permission="app.still.permission.DELEGATE_FOOD" android:excludeFromRecents="true"/>
     </application>
 </manifest>

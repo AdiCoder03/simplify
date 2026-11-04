@@ -25,7 +25,7 @@ public final class FoodActivity extends FoodThemedActivity {
         String incoming=state==null&&internal?getIntent().getStringExtra("prompt"):null;
         if(incoming!=null) query=incoming;
         render();
-        if(state!=null&&state.containsKey("editor")) { try { Dish draft=Dish.from(new JSONObject(state.getString("editor"))); main.post(()->edit(draft)); } catch(Exception e) { toast("The unsaved draft could not be restored."); } }
+        if(state!=null&&state.containsKey("editor")) { try { Dish draft=Dish.from(new JSONObject(state.getString("editor"))); main.post(()->edit(draft)); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("FoodActivity","catch_1",e); toast("The unsaved draft could not be restored."); } }
         else if(incoming!=null) { Dish capture=interpretCapture(incoming); if(capture!=null) main.post(()->edit(capture)); }
     }
     @Override protected void onSaveInstanceState(Bundle state) { state.putString("query",query); state.putString("place",place); state.putBoolean("liked_only",likedOnly); state.putString("outcome",outcome); if(editor!=null&&editor.isShowing()&&captureEditor!=null) { captureEditor.run(); state.putString("editor",editing.json().toString()); } super.onSaveInstanceState(state); }
@@ -55,10 +55,10 @@ public final class FoodActivity extends FoodThemedActivity {
             for(TasteMatcher.Match match:found) {
                 Dish d=match.dish; LinearLayout card=FoodUi.card(this,results); card.addView(FoodUi.text(this,d.rating==1?"♥  LIKED":d.rating<0?"DIDN’T LIKE":"NEUTRAL",11,FoodUi.colors(this).accentText)); card.addView(FoodUi.title(this,d.name,21,FoodUi.colors(this).ink)); card.addView(FoodUi.text(this,d.place(),14,FoodUi.colors(this).muted)); card.addView(FoodUi.text(this,match.reason,13,FoodUi.colors(this).muted)); card.addView(FoodUi.button(this,"Review & order",()->detail(d),false));
             }
-        } catch(Exception e) { results.addView(FoodUi.text(this,e.getMessage(),15,FoodUi.colors(this).accentText)); }
+        } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("FoodActivity","catch_2",e); results.addView(FoodUi.text(this,e.getMessage(),15,FoodUi.colors(this).accentText)); }
     }
     private void choosePlace() {
-        try { TreeSet<String> places=new TreeSet<>(); for(Dish d:repository.all()) places.add(d.place()); List<String> options=new ArrayList<>(List.of("All places")); options.addAll(places); new AlertDialog.Builder(this).setTitle("Choose a restaurant & outlet").setItems(options.toArray(new String[0]),(dialog,index)->{ place=index==0?"":options.get(index); render(); }).show(); } catch(Exception e) { toast(e.getMessage()); }
+        try { TreeSet<String> places=new TreeSet<>(); for(Dish d:repository.all()) places.add(d.place()); List<String> options=new ArrayList<>(List.of("All places")); options.addAll(places); new AlertDialog.Builder(this).setTitle("Choose a restaurant & outlet").setItems(options.toArray(new String[0]),(dialog,index)->{ place=index==0?"":options.get(index); render(); }).show(); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("FoodActivity","catch_3",e); toast(e.getMessage()); }
     }
     private void detail(Dish d) {
         final Dialog[] detail={null};
@@ -72,7 +72,7 @@ public final class FoodActivity extends FoodThemedActivity {
         body.addView(FoodUi.text(this,"Ordering opens your saved restaurant or dish link. Review the live menu, address and payment there. Savour does not place or pay for an order.",13,FoodUi.colors(this).muted));
         if(d.swiggy.isBlank()&&d.zomato.isBlank()) body.addView(FoodUi.text(this,"Add a full Swiggy or Zomato restaurant link in Edit to order from this memory.",14,FoodUi.colors(this).accentText));
         if(d.history.length()>1) { body.addView(FoodUi.title(this,"Past feedback",18,FoodUi.colors(this).ink)); for(int i=d.history.length()-2;i>=Math.max(0,d.history.length()-5);i--) { JSONObject event=d.history.optJSONObject(i); if(event!=null) body.addView(FoodUi.text(this,new java.text.SimpleDateFormat("d MMM yyyy",Locale.getDefault()).format(new Date(event.optLong("at")))+" · "+event.optString("notes",""),13,FoodUi.colors(this).muted)); } }
-        body.addView(FoodUi.button(this,"Delete memory",()->new AlertDialog.Builder(this).setTitle("Delete this food memory?").setMessage(d.name+" at "+d.place()).setNegativeButton("Keep",null).setPositiveButton("Delete",(dialog,which)->{ try { repository.remove(d.id); if(detail[0]!=null) detail[0].dismiss(); showResults(); toast("Memory deleted."); } catch(Exception e) { toast(e.getMessage()); } }).show(),false));
+        body.addView(FoodUi.button(this,"Delete memory",()->new AlertDialog.Builder(this).setTitle("Delete this food memory?").setMessage(d.name+" at "+d.place()).setNegativeButton("Keep",null).setPositiveButton("Delete",(dialog,which)->{ try { repository.remove(d.id); if(detail[0]!=null) detail[0].dismiss(); showResults(); toast("Memory deleted."); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("FoodActivity","catch_4",e); toast(e.getMessage()); } }).show(),false));
         detail[0]=new AlertDialog.Builder(this).setView(scroll).setPositiveButton("Done",null).show();
     }
     private void edit(Dish original) {
@@ -95,11 +95,11 @@ public final class FoodActivity extends FoodThemedActivity {
             body.addView(FoodUi.button(this,"Save memory",()->{
                 try {
                     captureEditor.run(); repository.save(draft); outcome="saved"; query=""; place=""; if(draft.rating!=1) likedOnly=false; dialog.dismiss(); render(); toast("Taste remembered.");
-                } catch(Exception e) { toast(e.getMessage()); }
+                } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("FoodActivity","catch_5",e); toast(e.getMessage()); }
             },true));
             body.addView(FoodUi.button(this,"Cancel",dialog::dismiss,false)); ScrollView scroll=new ScrollView(this); scroll.addView(body); dialog.setContentView(scroll); dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent); dialog.show(); dialog.getWindow().setLayout(-1,-1); dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
             body.setOnApplyWindowInsetsListener((v,insets)->{ var bars=insets.getInsets(WindowInsets.Type.systemBars()); body.setPadding(p,p+bars.top,p,p+Math.max(bars.bottom,insets.getInsets(WindowInsets.Type.ime()).bottom)); return insets; });
-        } catch(Exception e) { toast(e.getMessage()); }
+        } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("FoodActivity","catch_6",e); toast(e.getMessage()); }
     }
     private Map<String,CheckBox> tags(LinearLayout parent,Set<String> selected,String label) {
         Map<String,CheckBox> out=new LinkedHashMap<>(); for(String tag:TasteMatcher.TAGS) { CheckBox box=new CheckBox(this); box.setChecked(selected.contains(tag)); out.put(tag,box); }
@@ -110,11 +110,11 @@ public final class FoodActivity extends FoodThemedActivity {
     private void preferences() {
         try { Map<String,Integer> yes=new TreeMap<>(),no=new TreeMap<>(); for(Dish d:repository.all()) { if(d.rating==1) for(String tag:d.satisfied) yes.merge(tag,1,Integer::sum); for(String tag:d.disliked) no.merge(tag,1,Integer::sum); }
             new AlertDialog.Builder(this).setTitle("Your taste, in your words").setMessage("Confirmed in liked dishes:\n"+counts(yes)+"\n\nAspects you disliked:\n"+counts(no)+"\n\nSuggestions are estimates from names, not facts about ingredients or your experience. Your saved food memories stay in Savour on this phone. Simplify receives only handoff completion status.").setPositiveButton("Done",null).show();
-        } catch(Exception e) { toast(e.getMessage()); }
+        } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("FoodActivity","catch_7",e); toast(e.getMessage()); }
     }
     private static String counts(Map<String,Integer> data) { if(data.isEmpty()) return "No feedback yet."; StringBuilder s=new StringBuilder(); data.entrySet().stream().sorted(Map.Entry.<String,Integer>comparingByValue().reversed()).limit(8).forEach(e->s.append(e.getKey()).append(" · ").append(e.getValue()).append('\n')); return s.toString().trim(); }
-    private void order(String url,String platform) { try { OrderingLinks.open(this,url,platform); outcome="opened_link"; } catch(Exception e) { toast(e.getMessage()==null?"No app can open this link.":e.getMessage()); } }
-    private void speak() { try { startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true).putExtra(RecognizerIntent.EXTRA_PROMPT,"What are you craving?"),42); } catch(ActivityNotFoundException e) { toast("Speech isn’t available. Type your craving instead."); } }
+    private void order(String url,String platform) { try { OrderingLinks.open(this,url,platform); outcome="opened_link"; } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("FoodActivity","catch_8",e); toast(e.getMessage()==null?"No app can open this link.":e.getMessage()); } }
+    private void speak() { try { startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true).putExtra(RecognizerIntent.EXTRA_PROMPT,"What are you craving?"),42); } catch(ActivityNotFoundException e) {app.simplify.diagnostics.FailureLog.capture("FoodActivity","catch_9",e); toast("Speech isn’t available. Type your craving instead."); } }
     @Override protected void onActivityResult(int request,int result,Intent data) { super.onActivityResult(request,result,data); if(request==42&&result==RESULT_OK&&data!=null) { var words=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS); if(words!=null&&!words.isEmpty()) { query=words.get(0); search.setText(query); showResults(); } } }
     @Override public void finish() { if(requestId!=null&&!requestId.isEmpty()) setResult(RESULT_OK,new Intent().putExtra("request_id",requestId).putExtra("outcome",outcome)); super.finish(); }
     private static String join(Set<String> tags) { return tags.isEmpty()?"not recorded":String.join(", ",tags); }

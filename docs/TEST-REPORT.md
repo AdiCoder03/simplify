@@ -1,4 +1,8 @@
+> Current external-agent checkpoint: [4 November verification](EXTERNAL-AGENT-VERIFICATION-2026-11-04.md). Historical counts below retain their original scope.
+
 # Verification — 0.3.0
+
+Latest working-tree recovery evidence (4 November 2026): [34 Simplify +7 Savour emulator groups and 30 isolated synthetic groups on emulator/S24](RECOVERY-VERIFICATION-2026-11-04.md). This is not a new production release; normal S24 application integration remains pending. The dated sections below remain historical records.
 
 Final Gradle debug and test builds succeeded on 2 November 2026. Both APKs installed on an Android API 35 x86_64 emulator. The native runner reported **13 integration groups passed**:
 

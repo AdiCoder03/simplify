@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Disposable harness: no launcher/network or product-storage access; approved UI uses fixture storage only. -->
+    <queries><package android:name="app.still"/></queries>
+    <application android:label="Simplify verification" android:theme="@style/AppTheme.Dark" android:testOnly="true" android:allowBackup="false" android:usesCleartextTraffic="false">
+        <service android:name="app.simplify.verification.NativeProbeService" android:exported="true"><intent-filter><action android:name="app.simplify.AGENT_CLIENT"/></intent-filter><meta-data android:name="app.simplify.requested_scopes" android:value="reminders:read,reminders:write"/></service>
+        <activity android:name="app.still.ConnectionsActivity" android:exported="false"/>
+        <activity android:name="app.still.DiagnosticsActivity" android:exported="false"/>
+        <activity android:name="app.simplify.verification.ConsentProbeActivity" android:exported="false"/>
+    </application>
+    <instrumentation android:name="app.simplify.verification.VerificationRunner" android:targetPackage="app.simplify.verification"/>
+</manifest>

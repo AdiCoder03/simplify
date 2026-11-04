@@ -16,7 +16,7 @@ public final class HandoffActivity extends Activity {
             Intent request=getIntent(); requestId=request.getStringExtra("request_id"); String prompt=request.getStringExtra("prompt");
             validate(request.getIntExtra("version",0),requestId,prompt);
             if(state==null) startActivityForResult(new Intent(this,FoodActivity.class).putExtra("request_id",requestId).putExtra("prompt",prompt),1);
-        } catch(Exception e) { setResult(RESULT_CANCELED); finish(); }
+        } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("HandoffActivity","catch_1",e); setResult(RESULT_CANCELED); finish(); }
     }
     public static void validate(int version,String id,String prompt) { if(version!=1||prompt==null||prompt.isBlank()||prompt.length()>2000) throw new IllegalArgumentException("Invalid food handoff"); UUID.fromString(id); }
     @Override protected void onActivityResult(int request,int result,Intent data) {

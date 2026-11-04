@@ -89,7 +89,7 @@ public final class ChatGptAccount implements AccountSession {
                 String form=HttpsTransport.form(Map.of("token",refresh,"token_type_hint","refresh_token","client_id",profile.getString("client_id")));
                 try(HttpsTransport.Reply reply=transport.send("POST",endpoint,Map.of("Content-Type","application/x-www-form-urlencoded"),form.getBytes(java.nio.charset.StandardCharsets.UTF_8))) { revoked=reply.status==200; }
             }
-        } catch(Exception e) { revoked=false; }
+        } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("ChatGptAccount","catch_1",e); revoked=false; }
         synchronized(this) {
             JSONObject latest=vault.read(),saved=latest.optJSONObject("profiles").optJSONObject(profile.optString("client_id"));
             if(saved!=null) for(String key:new String[]{"access_token","refresh_token","id_token","scope","expires_at","model"}) saved.remove(key);

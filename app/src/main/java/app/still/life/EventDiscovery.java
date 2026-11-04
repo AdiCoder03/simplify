@@ -11,7 +11,7 @@ import java.util.*;
 /** Live, source-backed suggestions when the signed-in model supports web search; never fabricates a fallback. */
 public final class EventDiscovery {
     public static boolean allowedUrl(String url) {
-        try { URI uri=new URI(url); String host=uri.getHost(); if(!"https".equalsIgnoreCase(uri.getScheme())||host==null||uri.getUserInfo()!=null||uri.getPort()!=-1&&uri.getPort()!=443) return false; host=host.toLowerCase(Locale.ROOT); return host.equals("bookmyshow.com")||host.endsWith(".bookmyshow.com")||host.equals("misfits.net.in")||host.endsWith(".misfits.net.in"); } catch(Exception e) { return false; }
+        try { URI uri=new URI(url); String host=uri.getHost(); if(!"https".equalsIgnoreCase(uri.getScheme())||host==null||uri.getUserInfo()!=null||uri.getPort()!=-1&&uri.getPort()!=443) return false; host=host.toLowerCase(Locale.ROOT); return host.equals("bookmyshow.com")||host.endsWith(".bookmyshow.com")||host.equals("misfits.net.in")||host.endsWith(".misfits.net.in"); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("EventDiscovery","catch_1",e); return false; }
     }
     public static JSONArray search(Context context,String city,LocalDate date,String request) throws Exception {
         if(city.isBlank()||city.length()>100) throw new IllegalArgumentException("Choose a city for this search.");

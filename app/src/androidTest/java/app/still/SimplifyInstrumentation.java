@@ -13,7 +13,8 @@ public final class SimplifyInstrumentation extends Instrumentation {
     private final List<Integer> created=new ArrayList<>();
     private final List<String> passed=new ArrayList<>();
     private Context context;
-    @Override public void onCreate(Bundle args) { super.onCreate(args); start(); }
+    private boolean phoneSafe;
+    @Override public void onCreate(Bundle args) { super.onCreate(args); phoneSafe=args!=null&&"true".equals(args.getString("phoneSafe")); start(); }
     private void main(Runnable action) {
         final Throwable[] failure={null};
         runOnMainSync(()->{ try { action.run(); } catch(Throwable t) { failure[0]=t; } });
@@ -25,6 +26,7 @@ public final class SimplifyInstrumentation extends Instrumentation {
     @Override public void onStart() {
         context=getTargetContext(); Bundle result=new Bundle(); int resultCode=Activity.RESULT_OK;
         try {
+            if(phoneSafe){ for(String label:ExternalAccessChecks.runPhoneSafe(this)) pass(label); result.putString("stream","\n"+passed.size()+" phone-safe integration groups passed.\n"); finish(Activity.RESULT_OK,result); return; }
             main(()->{
                 for(Task old:new TaskStore(context).all()) if(old.title.startsWith("TEST · ")) { AlarmEngine.cancel(context,old.id); new TaskStore(context).delete(old.id); }
                 AlarmEngine.refreshService(context);
@@ -81,6 +83,7 @@ public final class SimplifyInstrumentation extends Instrumentation {
             pass(LifeUiChecks.run(this));
             for(String label:HomeChecks.run(this)) pass(label);
             for(String label:CoachChecks.run(this)) pass(label);
+            for(String label:ExternalAccessChecks.run(this)) pass(label);
             result.putString("stream","\n"+passed.size()+" integration groups passed.\n");
         } catch(Throwable t) {
             result.putString("stream","\nFAILED: "+t+"\n"); resultCode=Activity.RESULT_CANCELED;

@@ -10,7 +10,7 @@ import java.util.concurrent.*;
 /** User-started account synchronization keeps the local callback alive while the browser is open. */
 public final class SignInService extends Service {
     public static final String READY="app.still.AUTH_READY",STOP="app.still.AUTH_STOP";
-    private final ExecutorService worker=Executors.newSingleThreadExecutor();
+    private final ExecutorService worker=app.simplify.diagnostics.DiagnosticExecutors.single("SignInService");
     private volatile OAuthAttempt attempt; private boolean running;
     public IBinder onBind(Intent i) { return null; }
     public int onStartCommand(Intent intent,int flags,int startId) {
@@ -29,7 +29,7 @@ public final class SignInService extends Service {
                 var callback=attempt.await(); if(Thread.currentThread().isInterrupted()) return;
                 account.completeSignIn(attempt,client,callback);
                 getSharedPreferences("agent_ui",MODE_PRIVATE).edit().putString("auth_result","Connected. Your ChatGPT plan can now power Simplify.").apply();
-            } catch(Exception e) {
+            } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("SignInService","catch_1",e);
                 getSharedPreferences("agent_ui",MODE_PRIVATE).edit().putString("auth_result",e instanceof SecurityException?e.getMessage():"Could not finish sign-in. Return to Simplify and try again.").apply();
             } finally { if(attempt!=null) attempt.close(); stopSelf(); }
         });

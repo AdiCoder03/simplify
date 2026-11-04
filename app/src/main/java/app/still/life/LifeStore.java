@@ -14,10 +14,10 @@ public final class LifeStore {
     public JSONObject read() {
         synchronized(LOCK) { try {
             JSONObject root=new JSONObject(prefs.getString("state","{}")); if(root.optInt("version",1)!=1) throw new IllegalStateException("Unsupported life journal version."); root.put("version",1);
-            for(String key:List.of("activities","social","checkins","events","moods")) if(!root.has(key)) root.put(key,new JSONArray());
+            for(String key:List.of("activities","social","checkins","events","moods","reflections")) if(!root.has(key)) root.put(key,new JSONArray());
             for(String key:List.of("config","facts","receipts")) if(!root.has(key)) root.put(key,new JSONObject());
             return root;
-        } catch(JSONException e) { throw new IllegalStateException("Life journal could not be read. Existing data is preserved."); } }
+        } catch(JSONException e) {app.simplify.diagnostics.FailureLog.capture("LifeStore","catch_1",e); throw new IllegalStateException("Life journal could not be read. Existing data is preserved."); } }
     }
     public String change(String id,Change action) {
         UUID.fromString(id);
@@ -26,15 +26,15 @@ public final class LifeStore {
             String result=action.apply(state); receipts.put(id,result); String data=state.toString();
             if(data.length()>6_000_000) throw new IllegalStateException("Life journal is full. Existing records are preserved.");
             if(!prefs.edit().putString("state",data).commit()) throw new IllegalStateException("Could not save the life journal."); if(mainStore) writeDocument(state); return result;
-        } catch(JSONException e) { throw new IllegalStateException("Could not save the life journal."); } }
+        } catch(JSONException e) {app.simplify.diagnostics.FailureLog.capture("LifeStore","catch_2",e); throw new IllegalStateException("Could not save the life journal."); } }
     }
     public JSONObject config() { return read().optJSONObject("config"); }
     public java.io.File document() { JSONObject state=read(); writeDocument(state); return new java.io.File(context.getFilesDir(),"about-me.md"); }
     private void writeDocument(JSONObject state) {
         android.util.AtomicFile file=new android.util.AtomicFile(new java.io.File(context.getFilesDir(),"about-me.md")); java.io.FileOutputStream out=null;
-        try { out=file.startWrite(); out.write(profileMarkdown(state).getBytes(java.nio.charset.StandardCharsets.UTF_8)); file.finishWrite(out); } catch(Exception e) { if(out!=null) file.failWrite(out); }
+        try { out=file.startWrite(); out.write(profileMarkdown(state).getBytes(java.nio.charset.StandardCharsets.UTF_8)); file.finishWrite(out); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("LifeStore","catch_3",e); if(out!=null) file.failWrite(out); }
     }
-    public static String time(JSONObject c,String key,String fallback) { String value=c.optString(key,fallback); try { LocalTime.parse(value); return value; } catch(Exception e) { return fallback; } }
+    public static String time(JSONObject c,String key,String fallback) { String value=c.optString(key,fallback); try { LocalTime.parse(value); return value; } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("LifeStore","catch_4",e); return fallback; } }
     public static void validateTime(String value) { if(!value.matches("(?:[01]\\d|2[0-3]):[0-5]\\d")) throw new IllegalArgumentException("Use a time like 09:00 or 22:00."); }
     public static void profile(JSONObject state,String operation,String key,String value,String kind,String from,String until,String source,String userText) throws JSONException {
         if(!key.matches("[a-z][a-z0-9_]{0,63}")) throw new IllegalArgumentException("Invalid profile fact key.");
@@ -52,7 +52,7 @@ public final class LifeStore {
     }
     public static String city(JSONObject state,LocalDate on) {
         String current="",planned="",currentAt="",plannedAt=""; JSONObject facts=state.optJSONObject("facts"); Iterator<String> keys=facts.keys();
-        while(keys.hasNext()) { JSONObject fact=facts.optJSONObject(keys.next()); if(fact==null) continue; String from=fact.optString("valid_from"),until=fact.optString("valid_until"); try { if(!from.isEmpty()&&on.isBefore(LocalDate.parse(from))||!until.isEmpty()&&on.isAfter(LocalDate.parse(until))) continue; } catch(Exception e) { continue; }
+        while(keys.hasNext()) { JSONObject fact=facts.optJSONObject(keys.next()); if(fact==null) continue; String from=fact.optString("valid_from"),until=fact.optString("valid_until"); try { if(!from.isEmpty()&&on.isBefore(LocalDate.parse(from))||!until.isEmpty()&&on.isAfter(LocalDate.parse(until))) continue; } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("LifeStore","catch_5",e); continue; }
             String updated=fact.optString("updated_at"); if(fact.optString("kind").equals("planned_city")&&updated.compareTo(plannedAt)>=0) { planned=fact.optString("value"); plannedAt=updated; } else if(fact.optString("kind").equals("current_city")&&updated.compareTo(currentAt)>=0) { current=fact.optString("value"); currentAt=updated; }
         } return planned.isEmpty()?current:planned;
     }

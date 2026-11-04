@@ -8,7 +8,7 @@ public final class CapturePreferences {
     public static final String VOICE="app.still.CAPTURE_VOICE";
     public static boolean useAgent(boolean connected,boolean manual) { return connected&&!manual; }
     public static boolean connected(Context context) {
-        try { return ChatGptAccount.get(context).connected(); } catch(IllegalStateException e) { return false; }
+        try { return ChatGptAccount.get(context).connected(); } catch(IllegalStateException e) {app.simplify.diagnostics.FailureLog.capture("CapturePreferences","catch_1",e); return false; }
     }
     public static boolean manual(Context context) { return context.getSharedPreferences("settings",0).getBoolean("manual_capture",false); }
     public static boolean canUseAgent(Context context) { return connected(context)||CompanionApps.available(context); }

@@ -14,7 +14,7 @@ public final class TaskStore {
             JSONArray a=new JSONArray(prefs.getString("tasks","[]")); List<Task> list=new ArrayList<>();
             for(int i=0;i<a.length();i++) list.add(Task.from(a.getJSONObject(i)));
             list.sort(Comparator.comparingLong(t->t.due==0?Long.MAX_VALUE:t.due)); return list;
-        } catch(Exception e) { throw new IllegalStateException("Task storage could not be read. Existing data has been preserved.",e); }
+        } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("TaskStore","catch_1",e); throw new IllegalStateException("Task storage could not be read. Existing data has been preserved.",e); }
     }
     public Task get(int id) { for(Task t:all()) if(t.id==id) return t; return null; }
     public Task add(String title,long due,boolean daily) {

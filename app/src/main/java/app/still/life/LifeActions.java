@@ -8,10 +8,11 @@ import java.util.*;
 
 /** Narrow independent tools; calendar effects are idempotent and never mixed with task transactions. */
 public final class LifeActions {
-    public static final Set<String> TOOLS=Set.of("create_calendar_event","list_calendar_events","log_activity","log_social","set_life_preference","update_profile","open_life_review","find_social_events");
+    public static final Set<String> TOOLS=Set.of("create_calendar_event","list_calendar_events","log_activity","log_social","set_life_preference","update_profile","open_life_review","find_social_events","read_profile","read_checkins","read_life_audit","save_checkin");
     public static AgentPlan.Action action(AgentPlan plan) { boolean found=plan.actions.stream().anyMatch(a->TOOLS.contains(a.tool)); if(!found) return null; if(plan.actions.size()!=1) throw new IllegalArgumentException("Calendar and life actions must be handled as separate requests; no task changes were applied."); return plan.actions.get(0); }
     public static String execute(Context context,String id,String input,AgentPlan.Action action,ZonedDateTime now) throws JSONException {
         JSONObject a=action.args; LifeStore store=new LifeStore(context);
+        if(LifeDataTools.TOOLS.contains(action.tool))return LifeDataTools.execute(store,id,input,action.tool,a,now).toString();
         if(action.tool.equals("create_calendar_event")) { String result=new DeviceCalendar(context).create(id,new CalendarEventSpec(a)); return store.change(id,state->result); }
         if(action.tool.equals("list_calendar_events")) {
             DeviceCalendar calendar=new DeviceCalendar(context); if(!calendar.allowed()) throw new IllegalStateException("Calendar access is needed. Open Life & calendar in settings to connect it.");

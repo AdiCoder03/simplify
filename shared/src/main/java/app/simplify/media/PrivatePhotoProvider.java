@@ -1,0 +1,27 @@
+package app.simplify.media;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.database.*;
+import android.net.Uri;
+import android.os.*;
+import org.json.*;
+import java.io.*;
+import java.time.*;
+import java.util.*;
+/** Local-only images. Fixed UUID names, no public gallery, no network, no broad storage access. */
+public class PrivatePhotoProvider extends ContentProvider{
+ private File directory;private android.content.SharedPreferences prefs;
+ @Override public boolean onCreate(){directory=new File(getContext().getFilesDir(),"private_progress_photos");directory.mkdirs();prefs=getContext().getSharedPreferences("private_progress_photos",0);return true;}
+ private void caller(){if(Binder.getCallingUid()==android.os.Process.myUid())return;String[] packages=getContext().getPackageManager().getPackagesForUid(Binder.getCallingUid());if(packages==null||!Arrays.asList(packages).contains("app.still")||getContext().getPackageManager().checkSignatures("app.still",getContext().getPackageName())!=PackageManager.SIGNATURE_MATCH)throw new SecurityException("Private photo access denied");}
+ private JSONArray read(){try{return new JSONArray(prefs.getString("items","[]"));}catch(JSONException e){app.simplify.diagnostics.FailureLog.capture("PrivatePhotoProvider","catch_1",e);throw new IllegalStateException("Photo index could not be read; originals are preserved.");}}
+ private void save(JSONArray data){if(!prefs.edit().putString("items",data.toString()).commit())throw new IllegalStateException("Could not save the photo index");}
+ private String id(Uri uri){if(uri.getPathSegments().size()!=2||!uri.getPathSegments().get(0).equals("photos"))throw new IllegalArgumentException("Invalid photo URI");String id=uri.getLastPathSegment();UUID.fromString(id);return id;}
+ private File file(String id){UUID.fromString(id);return new File(directory,id+".jpg");}
+ private JSONObject item(String id){JSONArray a=read();for(int i=0;i<a.length();i++)if(a.optJSONObject(i).optString("id").equals(id))return a.optJSONObject(i);throw new IllegalArgumentException("Photo not found");}
+ @Override public synchronized Cursor query(Uri uri,String[] projection,String selection,String[] args,String order){caller();MatrixCursor cursor=new MatrixCursor(new String[]{"_id","title","created_at","uri"});JSONArray a=read();String only=uri.getPathSegments().size()==2?id(uri):null;for(int i=a.length()-1;i>=0;i--){JSONObject p=a.optJSONObject(i);String id=p.optString("id");if(p.optBoolean("ready")&&file(id).isFile()&&(only==null||only.equals(id)))cursor.addRow(new Object[]{id,p.optString("title"),p.optString("created_at"),uri.buildUpon().path("/photos/"+id).build().toString()});}return cursor;}
+ @Override public synchronized Uri insert(Uri uri,ContentValues values){caller();if(!uri.getPath().equals("/photos"))throw new IllegalArgumentException("Invalid photo collection");String id=UUID.randomUUID().toString(),title=values.getAsString("title");if(title==null||title.length()>160)throw new IllegalArgumentException("Use a photo label under 160 characters");try{JSONArray data=read();data.put(new JSONObject().put("id",id).put("title",title).put("created_at",OffsetDateTime.now().toString()).put("ready",false));save(data);return uri.buildUpon().appendPath(id).build();}catch(JSONException e){app.simplify.diagnostics.FailureLog.capture("PrivatePhotoProvider","catch_2",e);throw new IllegalStateException(e);}}
+ @Override public synchronized int update(Uri uri,ContentValues values,String selection,String[] args){caller();String id=id(uri);File file=file(id);if(!file.isFile()||file.length()<4||file.length()>5*1024*1024)throw new IllegalStateException("Photo save was not confirmed");try(FileInputStream input=new FileInputStream(file)){if(input.read()!=255||input.read()!=216)throw new IllegalStateException("Expected a normalized JPEG image");}catch(IOException e){app.simplify.diagnostics.FailureLog.capture("PrivatePhotoProvider","catch_3",e);throw new IllegalStateException(e);}JSONArray data=read();try{for(int i=0;i<data.length();i++)if(data.getJSONObject(i).optString("id").equals(id))data.getJSONObject(i).put("ready",true);save(data);return 1;}catch(JSONException e){app.simplify.diagnostics.FailureLog.capture("PrivatePhotoProvider","catch_4",e);throw new IllegalStateException(e);}}
+ @Override public synchronized int delete(Uri uri,String selection,String[] args){caller();String id=id(uri);JSONArray old=read(),next=new JSONArray();for(int i=0;i<old.length();i++)if(!old.optJSONObject(i).optString("id").equals(id))next.put(old.optJSONObject(i));if(file(id).exists()&&!file(id).delete())throw new IllegalStateException("Could not delete the local photo");save(next);return old.length()-next.length();}
+ @Override public synchronized ParcelFileDescriptor openFile(Uri uri,String mode)throws FileNotFoundException{caller();String id=id(uri);JSONObject p=item(id);if(mode.equals("r")){if(!p.optBoolean("ready"))throw new FileNotFoundException("Photo is not ready");return ParcelFileDescriptor.open(file(id),ParcelFileDescriptor.MODE_READ_ONLY);}if(!Set.of("w","wt","rwt").contains(mode)||p.optBoolean("ready"))throw new SecurityException("Existing photos are read-only");return ParcelFileDescriptor.open(file(id),ParcelFileDescriptor.MODE_CREATE|ParcelFileDescriptor.MODE_TRUNCATE|ParcelFileDescriptor.MODE_WRITE_ONLY);}
+ @Override public String getType(Uri uri){caller();return "image/jpeg";}
+}

@@ -47,6 +47,7 @@ public final class MainActivity extends ThemedActivity {
         shell.setOnApplyWindowInsetsListener((v,i)->{ var bars=i.getInsets(WindowInsets.Type.systemBars()); shell.setPadding(0,bars.top,0,Math.max(bars.bottom,i.getInsets(WindowInsets.Type.ime()).bottom)); keyboardVisible=i.isVisible(WindowInsets.Type.ime()); resizeScene(); return i; });
         LinearLayout header=Ui.row(this); header.setPadding(p,Ui.dp(this,6),Ui.dp(this,12),0);
         TextView brand=Ui.title(this,"simplify.",29,Ui.colors(this).ink); header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        View photoButton=Ui.icon(this,"plus",Ui.colors(this).muted,()->startActivity(new Intent(this,PhotoActivity.class).putExtra("pick",true)));photoButton.setContentDescription("Add a photo or screenshot");header.addView(photoButton);
         View agentButton=Ui.icon(this,"calm",Ui.colors(this).accentText,()->startActivity(new Intent(this,AssistantActivity.class)));agentButton.setContentDescription("Talk with your agent");header.addView(agentButton);
         View settingsButton=Ui.icon(this,"settings",Ui.colors(this).ink,this::setup); settingsButton.setContentDescription("Simplify settings"); header.addView(settingsButton); shell.addView(header);
         taskScroll=new ScrollView(this); taskScroll.setFillViewport(true); taskScroll.setVerticalScrollBarEnabled(false); taskScroll.setClipToPadding(false);
@@ -88,8 +89,8 @@ public final class MainActivity extends ThemedActivity {
     private void resizeScene() { if(calmArtwork!=null) { var lp=calmArtwork.getLayoutParams(); int height=Ui.dp(this,keyboardVisible?96:260); if(lp.height!=height){lp.height=height;calmArtwork.setLayoutParams(lp);} } if(calmTitle!=null) calmTitle.setTextSize(keyboardVisible?22:29); }
     private void calmScene() { calmArtwork=new CalmScene(this,Themes.current(this)); root.addView(calmArtwork,new LinearLayout.LayoutParams(-1,Ui.dp(this,keyboardVisible?96:260))); TextView title=Ui.title(this,"A little room to breathe.",keyboardVisible?22:29,Ui.colors(this).ink);calmTitle=title;title.setGravity(Gravity.CENTER);root.addView(title);TextView detail=Ui.text(this,"Nothing needs you right now.",15,Ui.colors(this).muted);detail.setGravity(Gravity.CENTER);root.addView(detail); }
     private void progress(Task task) { root.addView(Ui.title(this,"How’s it going?",32,Ui.colors(this).ink));root.addView(Ui.space(this,12));LinearLayout card=Ui.card(this,root);card.addView(Ui.title(this,task.title,25,Ui.colors(this).ink));card.addView(Ui.text(this,"A moment to check in. Finish it, take a little longer, or leave it here.",15,Ui.colors(this).muted));card.addView(Ui.space(this,12));card.addView(Ui.button(this,"It’s done",()->checkComplete(task,card)));card.addView(Ui.secondary(this,"Give me "+app.still.agent.AndroidAgentRepository.snoozeMinutes(this)+" more minutes",()->{AlarmEngine.finish(this,task.id,true);AlarmEngine.refreshService(this);refresh();})); }
-    private void sendHome() { if(homeInput==null)return;String text=homeInput.getText().toString().trim();if(text.isEmpty())return;try { boolean agent=CapturePreferences.useAgent(CapturePreferences.canUseAgent(this),CapturePreferences.manual(this));if(agent){var coordinator=app.still.agent.AgentCoordinator.get(this);if(coordinator.busy()){Toast.makeText(this,"Your agent is working. Your draft is kept here.",Toast.LENGTH_SHORT).show();return;}coordinator.submit(text);}else{var parsed=CommandParser.parse(text,ZonedDateTime.now());Task task=new TaskStore(this).add(parsed.title(),parsed.due(),parsed.daily());boolean armed=AlarmEngine.schedule(this,task);Toast.makeText(this,parsed.due()==0?"Saved to inbox":armed?"Reminder set":"Saved. Finish alarm setup in Settings.",Toast.LENGTH_LONG).show();}homeDraft="";homeInput.setText("");((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(homeInput.getWindowToken(),0);homeInput.clearFocus();if(agent)startActivity(new Intent(this,AssistantActivity.class));else render();}catch(Exception e){message(e.getMessage()==null?"Could not send your request. Your draft is kept here.":e.getMessage());} }
-    private void speakHome() { try { startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true),43); }catch(ActivityNotFoundException e){message("Speech input is unavailable. You can type instead.");} }
+    private void sendHome() { if(homeInput==null)return;String text=homeInput.getText().toString().trim();if(text.isEmpty())return;try { boolean agent=CapturePreferences.useAgent(CapturePreferences.canUseAgent(this),CapturePreferences.manual(this));if(agent){var coordinator=app.still.agent.AgentCoordinator.get(this);if(coordinator.busy()){Toast.makeText(this,"Your agent is working. Your draft is kept here.",Toast.LENGTH_SHORT).show();return;}coordinator.submit(text);}else{var parsed=CommandParser.parse(text,ZonedDateTime.now());Task task=new TaskStore(this).add(parsed.title(),parsed.due(),parsed.daily());boolean armed=AlarmEngine.schedule(this,task);Toast.makeText(this,parsed.due()==0?"Saved to inbox":armed?"Reminder set":"Saved. Finish alarm setup in Settings.",Toast.LENGTH_LONG).show();}homeDraft="";homeInput.setText("");((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(homeInput.getWindowToken(),0);homeInput.clearFocus();if(agent)startActivity(new Intent(this,AssistantActivity.class));else render();}catch(Exception e){app.simplify.diagnostics.FailureLog.capture("MainActivity","catch_1",e);message(e.getMessage()==null?"Could not send your request. Your draft is kept here.":e.getMessage());} }
+    private void speakHome() { try { startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true),43); }catch(ActivityNotFoundException e){app.simplify.diagnostics.FailureLog.capture("MainActivity","catch_2",e);message("Speech input is unavailable. You can type instead.");} }
     private void taskCard(Task t) {
         LinearLayout card=Ui.card(this,root); card.setPadding(Ui.dp(this,6),Ui.dp(this,10),Ui.dp(this,4),Ui.dp(this,10)); LinearLayout row=Ui.row(this);
         View check=Ui.icon(this,t.state.equals("done")?"check":"circle",t.state.equals("done")?Ui.colors(this).accentText:Ui.colors(this).muted,t.state.equals("done")?null:()->{
@@ -141,7 +142,7 @@ public final class MainActivity extends ThemedActivity {
             closeComposer(); filter=parsed.due()==0?"Inbox":"Upcoming"; refresh();
             if(parsed.due()>0&&!armed) message("Task saved, but the alarm is NOT armed. Finish setup.");
             else Toast.makeText(this,parsed.due()==0?"Saved to inbox · no alarm set":"Reminder set · "+relative(parsed.due()),Toast.LENGTH_LONG).show();
-        } catch(Exception e) { message(e.getMessage()==null?"Could not save task":e.getMessage()); }
+        } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("MainActivity","catch_3",e); message(e.getMessage()==null?"Could not save task":e.getMessage()); }
     }
     private void pickTime(Task existing) {
         String title=existing==null?entry.getText().toString().trim():existing.title;
@@ -162,7 +163,7 @@ public final class MainActivity extends ThemedActivity {
     private void speak() {
         Intent i=new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_PROMPT,"What do you need to remember?").putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true);
-        try { startActivityForResult(i,41); } catch(ActivityNotFoundException e) { message("Speech input is unavailable. You can type instead."); }
+        try { startActivityForResult(i,41); } catch(ActivityNotFoundException e) {app.simplify.diagnostics.FailureLog.capture("MainActivity","catch_4",e); message("Speech input is unavailable. You can type instead."); }
     }
     @Override protected void onActivityResult(int request,int result,Intent data) {
         super.onActivityResult(request,result,data);
@@ -180,6 +181,12 @@ public final class MainActivity extends ThemedActivity {
         content.addView(Ui.title(this,"A little setup. More peace of mind.",23,Ui.colors(this).ink));
         content.addView(Ui.title(this,"Make Simplify yours",19,Ui.colors(this).ink));
         content.addView(Ui.text(this,CompanionApps.available(this)?"Connected companion · Savour\nAsk Simplify about food cravings or your saved dishes.":"Food companion · install Savour to connect your food memories.",13,Ui.colors(this).muted));
+        content.addView(Ui.secondary(this,"Updates, ideas & reviews",()->startActivity(new Intent(this,UpdatesActivity.class))));
+        content.addView(Ui.secondary(this,"Fitness & calories",()->startActivity(new Intent(this,HubActivity.class).putExtra("module","fitness"))));
+        content.addView(Ui.secondary(this,"Learning & sources",()->startActivity(new Intent(this,HubActivity.class).putExtra("module","learning"))));
+        content.addView(Ui.secondary(this,"Food memories & deals",()->startActivity(new Intent(this,HubActivity.class).putExtra("module","food"))));
+        content.addView(Ui.secondary(this,"Agent connections",()->{if(setupDialog!=null)setupDialog.dismiss();startActivity(new Intent(this,ConnectionsActivity.class));}));
+        content.addView(Ui.secondary(this,"Diagnostics",()->{if(setupDialog!=null)setupDialog.dismiss();startActivity(new Intent(this,DiagnosticsActivity.class));}));
         content.addView(Ui.secondary(this,"Agent profile & documents",()->{if(setupDialog!=null)setupDialog.dismiss();startActivity(new Intent(this,CoachActivity.class));}));
         content.addView(Ui.secondary(this,"Life & calendar",()->{ if(setupDialog!=null) setupDialog.dismiss(); startActivity(new Intent(this,LifeActivity.class)); }));
         content.addView(Ui.secondary(this,"Appearance · "+Themes.current(this).name,()->{ if(setupDialog!=null) setupDialog.dismiss(); startActivity(new Intent(this,ThemeActivity.class)); }));
@@ -222,7 +229,7 @@ public final class MainActivity extends ThemedActivity {
         content.addView(Ui.text(this,"Simplify works offline. Force-stopping the app, turning off the phone or revoking permissions can prevent reminders. Reopen Simplify after a force-stop.",13,Ui.colors(this).muted));
         setupDialog=new AlertDialog.Builder(this).setTitle("Simplify settings").setView(scroll).setPositiveButton("Done",(d,w)->{ AlarmEngine.restore(this); refresh(); }).show();
     }
-    private void open(Intent intent) { try { startActivity(intent); } catch(ActivityNotFoundException e) { message("Open this setting manually in Android Settings."); } }
+    private void open(Intent intent) { try { startActivity(intent); } catch(ActivityNotFoundException e) {app.simplify.diagnostics.FailureLog.capture("MainActivity","catch_5",e); message("Open this setting manually in Android Settings."); } }
     private void refresh() { if(entry!=null) entry.clearFocus(); render(); }
     private void message(String text) { new AlertDialog.Builder(this).setMessage(text).setPositiveButton("OK",null).show(); }
     private String format(long epoch) { return DateTimeFormatter.ofPattern("EEE, d MMM · h:mm a",Locale.getDefault()).format(Instant.ofEpochMilli(epoch).atZone(ZoneId.systemDefault())); }

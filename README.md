@@ -1,5 +1,7 @@
 # Simplify
 
+> Development checkpoint: see [running backlog](docs/PROJECT-TODO.md), [implementation status](docs/IMPLEMENTED.md), and [latest verification](docs/EXTERNAL-AGENT-VERIFICATION-2026-11-04.md). This repository includes unfinished drafts. The one-app optional-package migration and new composer are pending; historical companion documentation below describes the existing architecture.
+
 Version 0.9.0 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
 
 Tell **Ask Simplify** what you need. It can create, list, reschedule, complete, snooze, remove and restore tasks, and remember your default reminder time and snooze duration. It chooses supported defaults and shows assumptions in its receipt.

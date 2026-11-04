@@ -1,0 +1,1 @@
+package app.simplify.grove;public final class CompanionService extends app.simplify.bridge.DataService{protected org.json.JSONObject execute(String id,String command,org.json.JSONObject payload)throws Exception{return new app.simplify.learning.LearningData(this).execute(id,command,payload);}}

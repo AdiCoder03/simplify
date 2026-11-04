@@ -18,7 +18,7 @@ import java.util.concurrent.*;
 public final class AssistantActivity extends ThemedActivity {
     private AgentCoordinator coordinator;
     private EditText input; private String draft=""; private ScrollView conversation;
-    private final ExecutorService accountWorker=Executors.newSingleThreadExecutor();
+    private final ExecutorService accountWorker=app.simplify.diagnostics.DiagnosticExecutors.single("AssistantActivity");
     private final Handler main=new Handler(Looper.getMainLooper());
     private final Runnable observer=this::render;
     private boolean foreground,audioMode,showHistory,awaitingAudioReply; private String voiceRequestId="",spokenRun="",voiceStatus="Tap to talk. I’ll send your words when you finish."; private CoachAudio audio; private TextView voiceLabel;private Button talkButton;private TextView stopReply;private View menuAnchor;
@@ -29,7 +29,7 @@ public final class AssistantActivity extends ThemedActivity {
         public void onReceive(Context context,Intent intent) {
             String url=intent.getStringExtra("url"); if(url==null||!url.startsWith("https://auth.openai.com/api/accounts/authorize?")) return;
             try { startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url))); }
-            catch(ActivityNotFoundException e) { toast("A browser is needed to connect ChatGPT."); stopService(new Intent(AssistantActivity.this,SignInService.class)); }
+            catch(ActivityNotFoundException e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_1",e); toast("A browser is needed to connect ChatGPT."); stopService(new Intent(AssistantActivity.this,SignInService.class)); }
         }
     };
     private final Runnable authPoll=new Runnable() { public void run() {
@@ -39,7 +39,7 @@ public final class AssistantActivity extends ThemedActivity {
         main.postDelayed(this,1000);
     }};
     @Override public void onCreate(Bundle state) {
-        super.onCreate(state); audio=new CoachAudio(this,new CoachAudio.Listener(){public void status(String text){voiceStatus=text;if(voiceLabel!=null)voiceLabel.setText(text);if(talkButton!=null&&audio!=null)talkButton.setText(audio.listening()?"Cancel listening":"Tap to talk");if(stopReply!=null&&audio!=null)stopReply.setVisibility(audio.speaking()?View.VISIBLE:View.GONE);}public void heard(String text){if(!foreground)return;try{awaitingAudioReply=true;voiceRequestId=coordinator.submit(text);render();}catch(Exception e){draft=text;voiceStatus="Your words are kept as a draft. Switch to typing when you’re ready.";if(voiceLabel!=null)voiceLabel.setText(voiceStatus);toast(e.getMessage());}}}); coordinator=AgentCoordinator.get(this);
+        super.onCreate(state); audio=new CoachAudio(this,new CoachAudio.Listener(){public void status(String text){voiceStatus=text;if(voiceLabel!=null)voiceLabel.setText(text);if(talkButton!=null&&audio!=null)talkButton.setText(audio.listening()?"Cancel listening":"Tap to talk");if(stopReply!=null&&audio!=null)stopReply.setVisibility(audio.speaking()?View.VISIBLE:View.GONE);}public void heard(String text){if(!foreground)return;try{awaitingAudioReply=true;voiceRequestId=coordinator.submit(text);render();}catch(Exception e){app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_2",e);draft=text;voiceStatus="Your words are kept as a draft. Switch to typing when you’re ready.";if(voiceLabel!=null)voiceLabel.setText(voiceStatus);toast(e.getMessage());}}}); coordinator=AgentCoordinator.get(this);
         if(state!=null) { draft=state.getString("draft",""); autoSendSpeech=state.getBoolean("auto_send_speech",false); activeHandoff=state.getString("active_handoff"); activeLife=state.getString("active_life");audioMode=state.getBoolean("audio_mode",false);showHistory=state.getBoolean("show_history",false);spokenRun=state.getString("spoken_run","");awaitingAudioReply=state.getBoolean("awaiting_audio_reply",false);voiceRequestId=state.getString("voice_request_id",""); }
         else { audioMode=getIntent().getBooleanExtra("audio_mode",false); pendingVoice=CapturePreferences.VOICE.equals(getIntent().getAction()); pendingSettings=getIntent().getBooleanExtra("show_settings",false); }
     }
@@ -68,7 +68,7 @@ public final class AssistantActivity extends ThemedActivity {
         header.addView(Ui.title(this,persona.optString("name","Simplify"),24,Ui.colors(this).ink),new LinearLayout.LayoutParams(0,-2,1));
         View options=Ui.icon(this,"more",Ui.colors(this).ink,this::agentMenu); options.setContentDescription("Agent menu"); menuAnchor=options;header.addView(options); shell.addView(header);
         ChatGptAccount account=ChatGptAccount.get(this); boolean connected=account.connected();
-        TextView status=Ui.text(this,connected?"Using your ChatGPT plan":CompanionApps.available(this)?"Local reminders + Savour":"Offline reminders · connect for AI",12,Ui.colors(this).accentText); status.setPadding(p,Ui.dp(this,8),p,Ui.dp(this,8)); status.setOnClickListener(v->accountMenu()); status.setMinHeight(Ui.dp(this,48)); shell.addView(status);
+        TextView status=Ui.text(this,getSharedPreferences("model_route",0).getString("route",connected?"Online connection saved":CompanionApps.available(this)?"Local tools + companions":"Local tools · connect for AI"),12,Ui.colors(this).accentText); status.setPadding(p,Ui.dp(this,8),p,Ui.dp(this,8)); status.setOnClickListener(v->accountMenu()); status.setMinHeight(Ui.dp(this,48)); shell.addView(status);
         conversation=new ScrollView(this); conversation.setVerticalScrollBarEnabled(false); LinearLayout messages=Ui.column(this); messages.setPadding(p,Ui.dp(this,8),p,Ui.dp(this,16)); conversation.addView(messages); shell.addView(conversation,new LinearLayout.LayoutParams(-1,0,1));
         JSONArray history=coordinator.history();
         AgentFace face=new AgentFace(this,persona.optString("face","round")); messages.addView(face,new LinearLayout.LayoutParams(-1,Ui.dp(this,audioMode?190:132)));
@@ -87,9 +87,9 @@ public final class AssistantActivity extends ThemedActivity {
             } else if(state.equals("life_ready")||state.equals("life_opened")) { reply.addView(Ui.text(this,"Your life review is open. Save any changes there.",15,Ui.colors(this).ink));
             } else {
                 String result=run.getString("output").replaceAll(" \\[#\\d+\\]",""); TextView body=Ui.text(this,result,15,state.equals("failed")?Ui.colors(this).onWarning:Ui.colors(this).ink); body.setTextIsSelectable(true); reply.addView(body);
-                if(state.equals("failed")) reply.addView(Ui.secondary(this,"Retry",()->{ if(!coordinator.busy()) try { coordinator.retry(run.getString("id"),run.getString("input")); } catch(Exception e) { toast(e.getMessage()); } }));
+                if(state.equals("failed")) reply.addView(Ui.secondary(this,"Retry",()->{ if(!coordinator.busy()) try { coordinator.retry(run.getString("id"),run.getString("input")); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_3",e); toast(e.getMessage()); } }));
             }
-        } catch(JSONException e) { toast("Could not display an assistant entry."); }
+        } catch(JSONException e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_4",e); toast("Could not display an assistant entry."); }
         boolean typing=input!=null&&input.hasFocus();
         if(!audioMode){
         LinearLayout compose=Ui.column(this); compose.setPadding(p,Ui.dp(this,16),p,Ui.dp(this,12));
@@ -102,19 +102,19 @@ public final class AssistantActivity extends ThemedActivity {
     private void textAudioControls(LinearLayout messages){messages.addView(Ui.space(this,20));talkButton=Ui.button(this,audio.listening()?"Cancel listening":"Tap to talk",()->{if(audio.listening()){audio.cancelListening();render();}else beginAudio();});messages.addView(talkButton);stopReply=Ui.text(this,"Stop reply",14,Ui.colors(this).accentText);stopReply.setGravity(Gravity.CENTER);stopReply.setMinHeight(Ui.dp(this,48));stopReply.setVisibility(audio.speaking()?View.VISIBLE:View.GONE);stopReply.setOnClickListener(v->{audio.stopSpeaking();stopReply.setVisibility(View.GONE);voiceStatus="Take your time. I’m here.";if(voiceLabel!=null)voiceLabel.setText(voiceStatus);});messages.addView(stopReply);messages.addView(Ui.text(this,"Your words send when recognition finishes. Tap again to cancel. Speech uses the phone’s provider; it may use an online service.",12,Ui.colors(this).muted));}
     private void beginAudio(){if(coordinator.busy()){toast("I’m finishing your last request. One moment.");return;}if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},91);return;}audio.listen();render();}
     private void maybeSpeak(JSONObject run,JSONObject profile){if(!awaitingAudioReply||!foreground||!profile.optBoolean("spoken_replies",true)||run.optString("id").equals(spokenRun))return;awaitingAudioReply=false;spokenRun=run.optString("id");audio.say(run.optString("output"));}
-    private void agentMenu(){View anchor=menuAnchor==null?getWindow().getDecorView():menuAnchor;PopupMenu menu=new PopupMenu(this,anchor);for(String title:List.of(audioMode?"Type a message":"Audio mode","Documents & goals","Agent profile","Mood check-in","Check-in settings","Monthly approach","Saved action history","AI connection"))menu.getMenu().add(title).setOnMenuItemClickListener(item->{switch(title){case "Type a message":audioMode=false;showHistory=false;audio.pause();render();break;case "Audio mode":voiceRequestId="";audioMode=true;showHistory=false;render();break;case "Saved action history":audioMode=false;showHistory=true;audio.pause();render();break;case "AI connection":accountMenu();break;default:String section=switch(title){case "Agent profile"->"profile";case "Mood check-in"->"mood";case "Check-in settings"->"settings";case "Monthly approach"->"review";default->"home";};startActivity(new Intent(this,CoachActivity.class).putExtra("section",section));}return true;});menu.show();}
+    private void agentMenu(){View anchor=menuAnchor==null?getWindow().getDecorView():menuAnchor;PopupMenu menu=new PopupMenu(this,anchor);for(String title:List.of(audioMode?"Type a message":"Audio mode","Photo / screenshot context","Updates & reviews","Food memories","Food deal comparison","Fitness & calories","Learning & sources","Local AI & fallback","Documents & goals","Agent profile","Mood check-in","Check-in settings","Monthly approach","Saved action history","AI connection"))menu.getMenu().add(title).setOnMenuItemClickListener(item->{switch(title){case "Type a message":audioMode=false;showHistory=false;audio.pause();render();break;case "Audio mode":voiceRequestId="";audioMode=true;showHistory=false;render();break;case "Saved action history":audioMode=false;showHistory=true;audio.pause();render();break;case "AI connection":accountMenu();break;case "Photo / screenshot context":startActivity(new Intent(this,PhotoActivity.class).putExtra("pick",true));break;case "Updates & reviews":startActivity(new Intent(this,UpdatesActivity.class));break;case "Food memories":startActivity(new Intent(this,HubActivity.class).putExtra("module","food"));break;case "Food deal comparison":startActivity(new Intent(this,DealActivity.class));break;case "Fitness & calories":startActivity(new Intent(this,HubActivity.class).putExtra("module","fitness"));break;case "Learning & sources":startActivity(new Intent(this,HubActivity.class).putExtra("module","learning"));break;case "Local AI & fallback":startActivity(new Intent(this,LocalAiActivity.class));break;default:String section=switch(title){case "Agent profile"->"profile";case "Mood check-in"->"mood";case "Check-in settings"->"settings";case "Monthly approach"->"review";default->"home";};startActivity(new Intent(this,CoachActivity.class).putExtra("section",section));}return true;});menu.show();}
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] results){super.onRequestPermissionsResult(request,permissions,results);if(request==91){if(foreground&&checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED)beginAudio();else{voiceStatus="Microphone permission was not granted. You can switch to typing.";render();}}}
-    private void launchLife() { if(!foreground||activeLife!=null) return; JSONObject pending=coordinator.pendingLife(); if(pending==null) return; try { JSONObject payload=new JSONObject(pending.getString("output")); activeLife=pending.getString("id"); coordinator.openedLife(activeLife); String mode=payload.getString("mode");Intent screen=Set.of("documents","mood").contains(mode)?new Intent(this,CoachActivity.class).putExtra("section",mode.equals("mood")?"mood":"home"):new Intent(this,LifeActivity.class).putExtra("mode",mode);startActivityForResult(screen.putExtra("query",payload.optString("query")).putExtra("request_id",activeLife),75); } catch(Exception e) { if(activeLife!=null) coordinator.failedHandoff(activeLife,"Could not open life review."); activeLife=null; } }
+    private void launchLife() { if(!foreground||activeLife!=null) return; JSONObject pending=coordinator.pendingLife(); if(pending==null) return; try { JSONObject payload=new JSONObject(pending.getString("output")); activeLife=pending.getString("id"); coordinator.openedLife(activeLife); String mode=payload.getString("mode");Intent screen=Set.of("food","fitness","learning").contains(mode)?new Intent(this,HubActivity.class).putExtra("module",mode):mode.equals("updates")?new Intent(this,UpdatesActivity.class):mode.equals("deals")?new Intent(this,DealActivity.class):mode.equals("photos")?new Intent(this,PhotoActivity.class).putExtra("pick",true):mode.equals("local_ai")?new Intent(this,LocalAiActivity.class):Set.of("documents","mood").contains(mode)?new Intent(this,CoachActivity.class).putExtra("section",mode.equals("mood")?"mood":"home"):new Intent(this,LifeActivity.class).putExtra("mode",mode);startActivityForResult(screen.putExtra("query",payload.optString("query")).putExtra("request_id",activeLife),75); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_5",e); if(activeLife!=null) coordinator.failedHandoff(activeLife,"Could not open life review."); activeLife=null; } }
     private void launchPendingHandoff() { if(!foreground||activeHandoff!=null) return; JSONObject pending=coordinator.pendingHandoff(); if(pending!=null) launchHandoff(pending.optString("id"),pending.optString("output")); }
     private void launchHandoff(String id,String prompt) {
         if(!foreground) return;
         try { Intent intent=CompanionApps.request(this,id,prompt); activeHandoff=id; coordinator.openedHandoff(id); startActivityForResult(intent,73); }
-        catch(Exception e) { activeHandoff=null; coordinator.failedHandoff(id,e.getMessage()==null?"Could not open Savour.":e.getMessage()); }
+        catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_6",e); activeHandoff=null; coordinator.failedHandoff(id,e.getMessage()==null?"Could not open Savour.":e.getMessage()); }
     }
     private void send() {
         if(coordinator.busy()) return; String text=input.getText().toString().trim(); if(text.isEmpty()) return;
         input.setText(""); draft=""; ((android.view.inputmethod.InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(input.getWindowToken(),0);
-        try { coordinator.submit(text); } catch(Exception e) { draft=text; render(); toast(e.getMessage()); }
+        try { coordinator.submit(text); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_7",e); draft=text; render(); toast(e.getMessage()); }
     }
     private void connect(boolean newAccount) {
         if(coordinator.busy()) { toast("Wait for the current request to finish."); return; }
@@ -139,10 +139,14 @@ public final class AssistantActivity extends ThemedActivity {
         }
         content.addView(Ui.secondary(this,"Switch saved account",()->{
             List<String[]> profiles=account.listProfiles(); if(profiles.isEmpty()) { toast("No saved accounts yet."); return; }
-            String[] labels=profiles.stream().map(a->a[1]).toArray(String[]::new); new AlertDialog.Builder(this).setTitle("ChatGPT accounts").setItems(labels,(d,which)->{ try { account.select(profiles.get(which)[0]); render(); } catch(Exception e) { toast("Could not switch account."); } }).show();
+            String[] labels=profiles.stream().map(a->a[1]).toArray(String[]::new); new AlertDialog.Builder(this).setTitle("ChatGPT accounts").setItems(labels,(d,which)->{ try { account.select(profiles.get(which)[0]); render(); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_8",e); toast("Could not switch account."); } }).show();
         }));
         content.addView(Ui.secondary(this,"Add another account",()->connect(true)));
         content.addView(Ui.secondary(this,"Life & calendar",()->{ if(accountDialog!=null) accountDialog.dismiss(); startActivity(new Intent(this,LifeActivity.class)); }));
+        content.addView(Ui.secondary(this,"Agent connections",()->startActivity(new Intent(this,ConnectionsActivity.class))));
+        content.addView(Ui.secondary(this,"Diagnostics",()->startActivity(new Intent(this,DiagnosticsActivity.class))));
+        content.addView(Ui.secondary(this,"Local AI routing & fallback",()->startActivity(new Intent(this,LocalAiActivity.class))));
+        content.addView(Ui.secondary(this,"Test online connection",()->{if(accountDialog!=null)accountDialog.dismiss();startActivity(new Intent(this,ConnectionActivity.class));}));
         content.addView(Ui.secondary(this,"Manage ChatGPT usage",()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://chatgpt.com/settings/usage")))));
         var defaults=new AndroidAgentRepository(this).load().defaults;
         content.addView(Ui.text(this,"Your defaults\nReminder time: "+defaults.get("reminder_time")+"\nSnooze: "+defaults.get("snooze_minutes")+" minutes\nYou can change these by asking Simplify.",14,Ui.colors(this).muted));
@@ -153,13 +157,13 @@ public final class AssistantActivity extends ThemedActivity {
         toast("Loading models for your account…");
         accountWorker.submit(()->{ try {
             ChatGptAccount account=ChatGptAccount.get(this); List<String[]> models=new ChatGptProvider(account,HttpsTransport.system()).models();
-            main.post(()->{ if(isDestroyed()) return; String[] names=models.stream().map(m->m[1]).toArray(String[]::new); new AlertDialog.Builder(this).setTitle("Model for Simplify").setItems(names,(d,index)->{ try { account.selectModel(models.get(index)[0]); toast("Model updated."); } catch(Exception e) { toast("Could not save model."); } }).show(); });
-        } catch(Exception e) { main.post(()->toast("Could not load models. Check your ChatGPT connection and usage.")); } });
+            main.post(()->{ if(isDestroyed()) return; String[] names=models.stream().map(m->m[1]).toArray(String[]::new); new AlertDialog.Builder(this).setTitle("Model for Simplify").setItems(names,(d,index)->{ try { account.selectModel(models.get(index)[0]); toast("Model updated."); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_9",e); toast("Could not save model."); } }).show(); });
+        } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_10",e); main.post(()->toast("Could not load models. Check your ChatGPT connection and usage.")); } });
     }
     private void speak(){voiceRequestId="";audioMode=true;showHistory=false;render();beginAudio();}
     private void speakExternal() {
         try { startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true),42); }
-        catch(ActivityNotFoundException e) { autoSendSpeech=false; toast("Speech input isn’t available. You can type instead."); }
+        catch(ActivityNotFoundException e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_11",e); autoSendSpeech=false; toast("Speech input isn’t available. You can type instead."); }
     }
     @Override protected void onActivityResult(int request,int result,Intent data) {
         super.onActivityResult(request,result,data);
@@ -171,7 +175,7 @@ public final class AssistantActivity extends ThemedActivity {
                 String outcome=result==RESULT_OK?data.getStringExtra("outcome"):"cancelled";
                 if(!Set.of("saved","reviewed","opened_link","cancelled").contains(outcome==null?"":outcome)) outcome="cancelled";
                 coordinator.finishHandoff(id,outcome);
-            } catch(Exception e) { toast("Returned from Savour. Open its app to review the result."); }
+            } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_12",e); toast("Returned from Savour. Open its app to review the result."); }
             return;
         }
         if(request!=42) return;
@@ -180,7 +184,7 @@ public final class AssistantActivity extends ThemedActivity {
         var words=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
         if(words!=null&&!words.isEmpty()) {
             draft=words.get(0); if(input!=null) input.setText(draft);
-            if(submit&&!coordinator.busy()) { awaitingAudioReply=true;String text=draft.trim(); if(!text.isEmpty()) try { voiceRequestId=coordinator.submit(text); draft=""; if(input!=null) input.setText(""); } catch(Exception e) { toast(e.getMessage()); } }
+            if(submit&&!coordinator.busy()) { awaitingAudioReply=true;String text=draft.trim(); if(!text.isEmpty()) try { voiceRequestId=coordinator.submit(text); draft=""; if(input!=null) input.setText(""); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_13",e); toast(e.getMessage()); } }
             else if(submit) toast("Your request is ready. Tap Send when the agent finishes.");
         }
     }

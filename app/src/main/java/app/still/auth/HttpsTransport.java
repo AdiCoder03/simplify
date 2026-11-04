@@ -27,7 +27,7 @@ public interface HttpsTransport {
                 if(body!=null) { connection.setDoOutput(true); connection.setFixedLengthStreamingMode(body.length); try(OutputStream out=connection.getOutputStream()) { out.write(body); } }
                 int status=connection.getResponseCode(); InputStream input=status>=400?connection.getErrorStream():connection.getInputStream();
                 return new Reply(status,input==null?new ByteArrayInputStream(new byte[0]):input,connection::disconnect);
-            } catch(Exception e) { connection.disconnect(); throw e; }
+            } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("HttpsTransport","catch_1",e); connection.disconnect(); throw e; }
         };
     }
     static String form(Map<String,String> values) {
@@ -37,7 +37,7 @@ public interface HttpsTransport {
         try(Reply response=transport.send(method,url,headers,body==null?null:body.getBytes(StandardCharsets.UTF_8))) {
             String text=response.text();
             if(response.status<200||response.status>=300) {
-                String code=""; try { JSONObject error=new JSONObject(text); Object e=error.opt("error"); code=e instanceof JSONObject?((JSONObject)e).optString("code",""):error.optString("error",""); } catch(Exception ignored) {}
+                String code=""; try { JSONObject error=new JSONObject(text); Object e=error.opt("error"); code=e instanceof JSONObject?((JSONObject)e).optString("code",""):error.optString("error",""); } catch(Exception ignored) {app.simplify.diagnostics.FailureLog.capture("HttpsTransport","catch_2",ignored);}
                 throw new ServiceException(response.status,code);
             }
             return new JSONObject(text);
@@ -45,6 +45,6 @@ public interface HttpsTransport {
     }
     final class ServiceException extends IOException {
         public final int status; public final String code;
-        public ServiceException(int status,String code) { super(status==401?"Your ChatGPT connection needs a fresh sign-in.":status==429||code.startsWith("subscription_sharing_usage_")?"Your ChatGPT plan usage is currently unavailable. Review usage in ChatGPT settings.":"The AI service could not complete this request ("+status+")."); this.status=status; this.code=code; }
+        public ServiceException(int status,String code) { super(status==401?"Your ChatGPT connection needs a fresh sign-in.":status==429||code.startsWith("subscription_sharing_usage_")?"Your ChatGPT plan usage is currently unavailable. Review usage in ChatGPT settings.":"The AI service could not complete this request ("+status+")."); this.status=status; this.code=code; app.simplify.diagnostics.FailureLog.signal("ai_transport","response","http_"+status,this,""); }
     }
 }

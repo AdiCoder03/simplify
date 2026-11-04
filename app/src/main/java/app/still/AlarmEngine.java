@@ -30,18 +30,19 @@ public final class AlarmEngine {
     }
     public static boolean schedule(Context c,Task t) {
         if(t.due<=0||(!t.state.equals("scheduled")&&!t.state.equals("ringing"))) return false;
-        if(!canSchedule(c)||!notifications(c)) return false;
+        if(!canSchedule(c)||!notifications(c)){app.simplify.diagnostics.FailureLog.signal("AlarmEngine","schedule","permission_unavailable",null,"");return false;}
         long when=t.state.equals("ringing")?System.currentTimeMillis()+120_000:Math.max(t.due,System.currentTimeMillis()+1500);
         PendingIntent show=PendingIntent.getActivity(c,t.id,new Intent(c,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         try {
             c.getSystemService(AlarmManager.class).setAlarmClock(new AlarmManager.AlarmClockInfo(when,show),pending(c,t.id,FIRE)); return true;
-        } catch(SecurityException e) { return false; }
+        } catch(SecurityException e) {app.simplify.diagnostics.FailureLog.capture("AlarmEngine","catch_1",e); return false; }
     }
     public static void cancel(Context c,int id) { c.getSystemService(AlarmManager.class).cancel(pending(c,id,FIRE)); }
     public static void restore(Context c) {
         channels(c);
         app.still.life.RoutineReceiver.restore(c);
-        try { var life=new app.still.life.LifeStore(c);if(life.config().optBoolean("monthly_enabled",true))new app.still.coach.CoachStore(c).review(java.time.ZonedDateTime.now(),life.read().optJSONArray("moods"),false); } catch(RuntimeException ignored) {}
+        app.still.updates.ReviewReceiver.restore(c);
+        try { var life=new app.still.life.LifeStore(c);if(life.config().optBoolean("monthly_enabled",true))new app.still.coach.CoachStore(c).review(java.time.ZonedDateTime.now(),life.read().optJSONArray("moods"),false); } catch(RuntimeException ignored) {app.simplify.diagnostics.FailureLog.capture("AlarmEngine","catch_2",ignored);}
         for(Task t:new TaskStore(c).all()) schedule(c,t);
     }
     public static List<Task> ringing(Context c) {
@@ -49,7 +50,7 @@ public final class AlarmEngine {
     }
     public static void finish(Context c,int id,boolean snooze) {
         TaskStore store=new TaskStore(c); Task t=store.get(id); if(t==null||t.state.equals("deleted")||t.state.equals("done")) return;
-        try { new app.still.coach.CoachStore(c).event(snooze?"snoozed":"completed"); } catch(RuntimeException ignored) {}
+        try { new app.still.coach.CoachStore(c).event(snooze?"snoozed":"completed"); } catch(RuntimeException ignored) {app.simplify.diagnostics.FailureLog.capture("AlarmEngine","catch_3",ignored);}
         cancel(c,id);
         if(snooze) { t.due=System.currentTimeMillis()+app.still.agent.AndroidAgentRepository.snoozeMinutes(c)*60_000L; t.state="scheduled"; }
         else if(t.daily) {

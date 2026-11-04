@@ -36,7 +36,7 @@ public final class DeviceCalendar {
         ArrayList<ContentProviderOperation> changes=new ArrayList<>(); changes.add(ContentProviderOperation.newInsert(CalendarContract.Events.CONTENT_URI).withValues(values).build());
         changes.add(ContentProviderOperation.newInsert(CalendarContract.Reminders.CONTENT_URI).withValueBackReference(CalendarContract.Reminders.EVENT_ID,0).withValue(CalendarContract.Reminders.MINUTES,event.reminderMinutes).withValue(CalendarContract.Reminders.METHOD,CalendarContract.Reminders.METHOD_ALERT).build());
         try { ContentProviderResult[] result=context.getContentResolver().applyBatch(CalendarContract.AUTHORITY,changes); if(result.length!=2||result[0].uri==null) throw new IllegalStateException("The calendar did not confirm the event."); }
-        catch(android.os.RemoteException|OperationApplicationException e) { throw new IllegalStateException("Calendar save was not confirmed. Retry safely; the request will be checked for duplicates."); }
+        catch(android.os.RemoteException|OperationApplicationException e) {app.simplify.diagnostics.FailureLog.capture("DeviceCalendar","catch_1",e); throw new IllegalStateException("Calendar save was not confirmed. Retry safely; the request will be checked for duplicates."); }
         return "Added to your calendar: "+event.title+(event.recurrence.equals("none")?"":" · repeats "+event.recurrence)+"\n"+Instant.ofEpochMilli(event.start).atZone(event.allDay?ZoneOffset.UTC:ZoneId.of(event.timezone)).toLocalDate()+"\nYour calendar app controls event notifications.";
     }
     public JSONArray upcoming(Instant start,Instant end) {
@@ -44,6 +44,6 @@ public final class DeviceCalendar {
         Uri.Builder uri=CalendarContract.Instances.CONTENT_URI.buildUpon(); ContentUris.appendId(uri,start.toEpochMilli()); ContentUris.appendId(uri,end.toEpochMilli());
         try(Cursor c=context.getContentResolver().query(uri.build(),new String[]{"event_id","title","begin","end","eventLocation","allDay"},"visible=1",null,"begin ASC")) {
             if(c!=null) while(c.moveToNext()&&events.length()<40) events.put(new JSONObject().put("id",c.getLong(0)).put("title",c.getString(1)).put("start_at",Instant.ofEpochMilli(c.getLong(2)).toString()).put("end_at",Instant.ofEpochMilli(c.getLong(3)).toString()).put("location",c.getString(4)).put("all_day",c.getInt(5)==1));
-        } catch(JSONException e) { throw new IllegalStateException(e); } return events;
+        } catch(JSONException e) {app.simplify.diagnostics.FailureLog.capture("DeviceCalendar","catch_2",e); throw new IllegalStateException(e); } return events;
     }
 }

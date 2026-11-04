@@ -26,14 +26,14 @@ public final class ThemeActivity extends ThemedActivity {
             body.addView(Ui.text(this,palette.description,13,palette.heroMuted)); body.addView(Ui.space(this,12));
             LinearLayout swatches=Ui.row(this); for(int color:new int[]{palette.background,palette.card,palette.accent,palette.ink}) { View swatch=new View(this); swatch.setBackground(Ui.shape(color,Ui.dp(this,16))); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(Ui.dp(this,22),Ui.dp(this,22)); lp.setMargins(0,0,Ui.dp(this,8),0); swatches.addView(swatch,lp); } body.addView(swatches);
             card.addView(body,new FrameLayout.LayoutParams(-1,-2)); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.setMargins(0,Ui.dp(this,6),0,Ui.dp(this,8)); root.addView(card,lp);
-            card.setFocusable(true); card.setContentDescription(palette.name+" theme"+(palette.id.equals(current.id)?", selected":"")); card.setOnClickListener(v->{ try { Themes.select(this,palette.id); recreate(); } catch(Exception e) { toast(e.getMessage()); } });
+            card.setFocusable(true); card.setContentDescription(palette.name+" theme"+(palette.id.equals(current.id)?", selected":"")); card.setOnClickListener(v->{ try { Themes.select(this,palette.id); recreate(); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("ThemeActivity","catch_1",e); toast(e.getMessage()); } });
         }
         LinearLayout custom=Ui.card(this,root); custom.addView(Ui.title(this,"Your own colours"+(current.id.equals("custom")?"  ✓":""),22,current.ink)); custom.addView(Ui.text(this,"Choose the canvas and accent for this mode. Light and dark colours are saved separately. Text and buttons adjust to keep things readable.",14,current.muted));
         background=field(custom,"Background",app.simplify.design.AppAppearance.background(this,app.simplify.design.AppAppearance.dark(this)));
         swatches(custom,background,new String[]{"#F5F6F2","#FFFFFF","#141B2B","#172B25","#FFF7E9","#EEF4F6"});
         accent=field(custom,"Accent",app.simplify.design.AppAppearance.accent(this,app.simplify.design.AppAppearance.dark(this)));
         swatches(custom,accent,new String[]{"#276451","#E4BD6B","#24596E","#006C70","#89527B","#B74735"});
-        custom.addView(Ui.button(this,"Apply my colours",()->{ try { Themes.custom(this,background.getText().toString().trim(),accent.getText().toString().trim()); recreate(); } catch(Exception e) { toast(e.getMessage()); } }));
+        custom.addView(Ui.button(this,"Apply my colours",()->{ try { Themes.custom(this,background.getText().toString().trim(),accent.getText().toString().trim()); recreate(); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("ThemeActivity","catch_2",e); toast(e.getMessage()); } }));
         Ui.appear(root);
     }
     private EditText field(LinearLayout root,String name,String value) {

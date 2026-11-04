@@ -44,7 +44,7 @@ public final class OAuthAttempt implements AutoCloseable {
                 if(values.containsKey("error")) throw new IOException("Sign-in was not approved. Your existing connection is unchanged.");
                 if(values.getOrDefault("code","").isBlank()) throw new IOException("No authorization code was returned.");
                 return values;
-            } catch(SocketTimeoutException ignored) {}
+            } catch(SocketTimeoutException ignored) {/* diagnostics:expected browser-callback polling timeout */}
         }
         throw new IOException(closed?"Sign-in cancelled.":"Sign-in timed out. Tap Continue with ChatGPT to try again.");
     }
@@ -56,5 +56,5 @@ public final class OAuthAttempt implements AutoCloseable {
     private static String readLine(InputStream in,int max) throws IOException { ByteArrayOutputStream out=new ByteArrayOutputStream(); int b; while((b=in.read())!=-1&&b!='\n') { if(out.size()>=max) throw new IOException("Request line too long"); out.write(b); } return out.toString(StandardCharsets.US_ASCII.name()).trim(); }
     private static void respond(Socket socket,int status,String html) throws IOException { byte[] body=("<!doctype html><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Simplify</title>"+html).getBytes(StandardCharsets.UTF_8); OutputStream out=socket.getOutputStream(); out.write(("HTTP/1.1 "+status+" OK\r\nContent-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: "+body.length+"\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII)); out.write(body); out.flush(); }
     private static String random() { byte[] value=new byte[32]; new SecureRandom().nextBytes(value); return Base64.getUrlEncoder().withoutPadding().encodeToString(value); }
-    public void close() { closed=true; try { listener.close(); } catch(IOException ignored) {} }
+    public void close() { closed=true; try { listener.close(); } catch(IOException ignored) {app.simplify.diagnostics.FailureLog.capture("OAuthAttempt","catch_2",ignored);} }
 }

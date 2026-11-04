@@ -45,7 +45,7 @@ public final class AlarmService extends Service {
         AudioManager audio=getSystemService(AudioManager.class);
         int percent=getSharedPreferences("settings",MODE_PRIVATE).getInt("volume",70);
         int wanted=Math.max(1,Math.round(audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)*percent/100f));
-        try { audio.setStreamVolume(AudioManager.STREAM_ALARM,wanted,0); } catch(SecurityException ignored) {}
+        try { audio.setStreamVolume(AudioManager.STREAM_ALARM,wanted,0); } catch(SecurityException ignored) {app.simplify.diagnostics.FailureLog.capture("AlarmService","catch_1",ignored);}
         AudioAttributes attributes=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
         if(focus==null) focus=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT).setAudioAttributes(attributes).setOnAudioFocusChangeListener(change->{
             if(player==null) return;
@@ -62,7 +62,7 @@ public final class AlarmService extends Service {
             player.setDataSource(fd.getFileDescriptor(),fd.getStartOffset(),fd.getLength()); fd.close();
             player.setLooping(true); player.prepare(); player.start();
             getSharedPreferences("settings",MODE_PRIVATE).edit().remove("audio_error").apply();
-        } catch(Exception e) {
+        } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("AlarmService","catch_2",e);
             if(player!=null) player.release(); player=null;
             getSharedPreferences("settings",MODE_PRIVATE).edit().putString("audio_error","Alarm audio failed. Test your alarm settings before relying on reminders.").apply();
         }

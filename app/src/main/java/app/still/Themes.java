@@ -11,7 +11,7 @@ final class Themes {
  static ThemePalette current(Context c) { String key=signature(c);Cache snapshot=cache;if(snapshot!=null&&snapshot.signature.equals(key))return snapshot.palette;ThemePalette palette=wrap(AppAppearance.current(c,"calm"));cache=new Cache(key,palette);return palette; }
  static ThemePalette variant(String id,boolean dark) { return wrap(AppAppearance.palette(id,dark,"#14241F","#A3CDB6")); }
  static ThemePalette palette(String id,String background,String accent) { return wrap(AppAppearance.palette(id,readableSafe(background),background,accent)); }
- private static boolean readableSafe(String background) { try { return readable(parse(background))==android.graphics.Color.WHITE; } catch(Exception e) { return false; } }
+ private static boolean readableSafe(String background) { try { return readable(parse(background))==android.graphics.Color.WHITE; } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("Themes","catch_1",e); return false; } }
  static void select(Context c,String id) { AppAppearance.select(c,id);VoiceWidget.refresh(c); }
  static void custom(Context c,String bg,String accent) { AppAppearance.custom(c,AppAppearance.dark(c),bg,accent);VoiceWidget.refresh(c); }
  static void mode(Context c,boolean dark) { AppAppearance.mode(c,dark);VoiceWidget.refresh(c); }

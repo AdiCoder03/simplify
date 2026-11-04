@@ -1,0 +1,102 @@
+> Current external-agent checkpoint: [4 November verification](EXTERNAL-AGENT-VERIFICATION-2026-11-04.md). Historical counts below retain their original scope.
+
+# Simplify — implementation and verification inventory
+
+Audited: 4 November 2026 (Asia/Kolkata).
+
+This document distinguishes implementation from proof. It is not a claim that every feature works on the phone. Read alongside [running backlog](PROJECT-TODO.md), [conversation audit](CONVERSATION-AUDIT.md) and [verification report](TEST-REPORT.md).
+
+## Evidence boundary
+
+- Last committed baseline: `dbccc27c4641674b011bcafd304a93606eaf1c14` (Simplify 0.9.0; Savour 0.3.0).
+- Existing TEST-REPORT records **34 Simplify integration groups** and **7 Savour groups** passing on API 35 emulator. Those suites were not rerun during this documentation-only audit.
+- Prior delivery record says both signed APKs installed as in-place S24 updates, version codes 10 and 3, preserving existing data. Installation alone does not prove each feature's physical behavior.
+- The interrupted expansion is a modified/untracked working tree. It has no complete integrated build/test sign-off. Its source is not evidence of a delivered release.
+- Interrupted-work handover records a real harmless S24 connection test succeeding after a streaming fix: model access and completed plain-text inference. This audit did not rerun that test. Real structured planning, visual inference, web search and local inference remain separate checks.
+- No fresh phone test, compilation, installation, app-code change or push was performed for this audit.
+
+## Historical implemented baseline
+
+### Subsequent recovery checkpoint — 4 November 2026
+
+The user requested work to resume after the audit. Two compile errors were fixed and the current integrated source builds. Current emulator suites pass **34 Simplify** and **7 Savour** groups, with food retrieval testing updated for the in-Simplify draft behavior. A new isolated developer harness compiles selected exact production sources: **30 synthetic regression groups passed on emulator and S24** for streaming/provider parsing, battery eligibility and independent morning-note persistence. It was removed from the phone afterward. Normal Simplify on S24 remains0.9.0/code10 and was not upgraded. No new interface was implemented or approved, and no source was pushed.
+
+The streaming parser now also fills missing text at each output/content index instead of dropping other segments when terminal output is partly populated. This is parser verification, not proof of live structured execution or local native generation. Full scope, fingerprints, test repairs and limitations: [recovery verification](RECOVERY-VERIFICATION-2026-11-04.md). [Proposal02](DESIGN-PROPOSAL-02.md) replaces the first proposal following the user's feedback; the concrete revised layouts await confirmation.
+
+Morning saving now separates canonical persistence from optional indexing. Save failure prevents planning navigation; indexing failure preserves and truthfully reports the saved note. The pure/service path passed the isolated phone/emulator checks, and the actual morning save/failure navigation passed the disposable emulator UI suite. The normal S24 app has not received this new code; its full morning/live-agent workflow remains pending. No new layout was implemented.
+
+Following the user's revised direction, self-reflection persistence/tools and a caring focus/review policy were added and tested in the isolated harness on both devices. Reflections are explicit, unscored local records, separate from moods/facts/goals, with edit/read/delete/retry support and additive legacy initialization. Coach context includes caring guidance, but raw reflection history is not automatically included. No new notification schedule or automatic inference of traits/goals was added. The policy suppresses broader attention on the proposed ordinary-home surface; actual home/notification integration and live-model tone are not yet verified. Night/weekly reflection screens await approval and implementation. These are backend foundations, not a delivered phone reflection feature.
+
+The user's next revision removed explicit optional labels and separate reflection/activity/social sections. The night screen now accepts one account with a short guideline, mic and save action. `NightCheckIn` preserves old totals/attendance/feedback when unmentioned; it never substitutes zero/false for missing details. The final **30 focused groups passed on emulator and isolated S24**, and the **34-group emulator UI/integration suite passed** with assertions for the new night capture. The screen was visually inspected using synthetic data. Full narrative extraction, weekly integration and normal-phone UI checks remain open. This exact requested simplification is implemented locally, not deployed to the user's normal S24 app or treated as blanket approval of other screens.
+
+| Capability | Implementation evidence | Verification and limits |
+|---|---|---|
+| Native Android app and update identity | `app` module, Java, Android 12+, display name Simplify; retained `app.still` application ID | Existing build/test/install record; old identifiers preserve upgrade compatibility, not forgotten user-facing branding |
+| Manual reminders and inbox | `CommandParser`, `TaskStore`, editor in `MainActivity` | Historical storage/parser/UI tests; timed and unscheduled tasks |
+| Alarm delivery | `AlarmEngine`, receiver, foreground service, alarm UI, reboot/time restore | Emulator real alarm, snooze, completion, overlap, recurrence and reboot checks; physical loudness/Samsung long-run delivery still need evidence |
+| Reminder lifecycle | Agent tools create/list/reschedule/complete/snooze/recoverably remove/restore; manual permanent deletion separate | Batch validation, duplicate receipts, stale context and failure handling tested historically |
+| Recurrence and defaults | Daily reminder anchor, configurable reminder/snooze defaults | Broader recurrence exists for calendar events, not arbitrary reminder rules |
+| ChatGPT subscription connection | OAuth/browser flow, Keystore credential vault, model discovery, streaming planner | Mock protocol/refresh/OIDC tests; later real text test described above; not universal proof of account/provider capabilities |
+| Bounded agent execution | Schemas, validated plans, journal, atomic task changes, receipts, limited replan | Historical integration tests; no arbitrary phone-control/purchase/payment capability |
+| Agent/manual primary capture | `CapturePreferences`, shared message bar, manual override and no-agent fallback | Historical routing tests; original large-button design superseded by text composer |
+| Voice home-screen widget | `VoiceWidget`, `WidgetLaunchActivity` | Emulator routing/pinning and S24 launcher binding recorded; actual phone recognition/action completion still open |
+| Always-visible left mic and compact send | `MessageBar` on home/text conversation | Latest baseline emulator tests require mic during/after typing; real phone IME/lifecycle checks pending |
+| Calm non-calendar home | `HomeMoment`, `CalmScene` | Due unfinished reminder surfaces; future tasks stay behind Reminders. No daily/weekly wins or inferred focus engine yet |
+| Themes and dark default | `AppAppearance`, `Themes`, `ThemeActivity`, original vector artwork | Calm/Harry Potter/Mountain/Beach/Ember each light/dark, mode-specific custom colors; contrast/persistence/widget tests. Appearance settings historically separate per APK |
+| Calendar | `DeviceCalendar`, `CalendarEventSpec`, life tools/UI | Selected writable calendar; events/reminders, all-day birthdays, daily/weekly/monthly/yearly recurrence; emulator actual provider insertion/retry tests |
+| Check-ins and weekly review | `LifeStore`, `LifeActivity`, `RoutineSchedule`, receiver | Configurable 09:00 morning, 22:00 night, Sunday 15:00 weekly; local notes/manual activity/social records. Phone schedule delivery not fully verified |
+| Manual physical activity audit | `LifeAudit` | Seven-day dates; nightly total takes precedence over separate manual workouts; missing is not zero. User target optional |
+| Health Connect adapter | `HealthBridge` | Foreground optional steps/exercise permission and reads; real Samsung Health data synchronization unverified |
+| Social goal and feedback | Life records/audit/receiver | Default 14-day gap with configurable cooldown; confirmed attendance only. Actual notification flow needs phone test |
+| Event discovery adapters | `EventDiscovery`, city/travel/location resolution | Official BookMyShow/Misfits source validation tested synthetically; actual live provider search/account support remains open |
+| Editable About me | Sourced facts, validity dates, manual edit/remove, Markdown projection/export, `ProfileLearner` | Attribution and stale-edit guards tested. Real profile-learning inference still unverified; current-fact deletion does not erase historical notes |
+| Agent personality/style/goals docs | `CoachStore`, `CoachActivity`, `CoachActions` | Editable canonical docs, bounded previous revisions, restore, model tool validation and stale-edit guard tested |
+| Monthly adaptation | Local preceding-month outcome/feedback guidance | Rule-based, disableable, user-authored goals unchanged; not model training or proven goal improvement |
+| Audio mode | `CoachAudio`, `VoiceSession`, voice UI and agent profile | Tap-to-talk/TTS, no transcript while speaking, profile/name/greeting/voice/pace settings; synthetic cancellation/late-result tests; real S24 audio remains pending |
+| Mood check-ins | Coach store and routine scheduler | Explicit reports; defaults 10:30/14:00/17:30/21:00, configurable/pause/disable, raw mood AI sharing off by default; scheduling logic tested, phone delivery open |
+| Casual conversation retention | `AgentJournal.transientReply` | Completed zero-action responses omitted from durable history by default, optional retention; action/failed/retry records retained. Historical data not automatically purged |
+| Food memories in Savour | Dish/repository/matcher/UI and official ordering links | 7 historical companion groups; likes/dislikes, outlet-specific memories, confirmed versus suggested cravings, filters/menu. No actual order placement or checkout access |
+| Signed companion handoff | Fixed target/signature/version/request validation | Real emulator round trip historically tested. This architecture is now superseded by the user's single-app/package direction |
+
+## Interrupted implementation — present in source, not delivered as a verified expansion
+
+All rows below remain outstanding in PROJECT-TODO.md. Do not move them to the historical verified table until the current acceptance gates pass.
+
+| Draft work | Concrete source/evidence | Still missing |
+|---|---|---|
+| Completed stream delta handling | `auth/ResponseStream.java`; `ConnectionActivity` harmless diagnostic | Regression suite and actual structured planner/check-in proof. One historical real plain-text result is narrow evidence |
+| Local Qwen fallback and router | `local/LocalModel`, `RoutedProvider`, `LocalAiActivity`; optional native source path in Gradle | Reproducible runtime packaging/model delivery, licenses, actual local S24 generation and guard/routing tests. Model/runtime files on dev machine are not a working phone feature |
+| Classified updates | `updates/UpdateStore`, `UpdatesActivity` | Complete capture-path integration, dedup/corrections/retries and local/phone tests |
+| Category reviews | `ReviewSchedule`, `ReviewReceiver`, alarm restore hook | Consolidate with existing reviews, verify defaults, reliable delivery and user-approved UI |
+| Morning form refresh | New `LifeActivity.morning()` with local draft/save and optional plan | Approved design, persistence/lifecycle failures and full phone workflow |
+| Curly-haired woman with glasses | Replacement native `AgentFace` drawing | User visual approval and verification in all relevant screens/themes |
+| Main-app domain screens | `HubActivity`, shared `DomainScreen`, `DomainActions` tool schemas | Compile, validate tools, tests and migration from required separate apps |
+| Signed companion data RPC | `CompanionData`, shared `DataService`, service adapters | End-to-end/idempotency/permission tests; now a transitional draft, not target package architecture |
+| Fitness | `FitnessData`, shared ledger/forms; `stride` module | Individual set/unknown-value cases, progression, edits and complete integration/verification; separate APK direction superseded |
+| Learning | `LearningData`, shared ledger/forms; `grove` module | Source export privacy, dependency deletion, sharing and tests; separate APK direction superseded |
+| Temporary photo context | `ImageSession`, `ImageCodec`, `PhotoAnalysis`, `PhotoActivity`, share targets | Lifecycle/privacy/error/source tests, live visual model test, approved UI; no default persistent app image copy intended |
+| Explicit saved/private progress images | `PrivatePhotoProvider`, photo viewer and fitness hooks | Browse/delete, authorization/failure tests, migration, physical local-only verification |
+| Dish screenshot review | Photo result food forms and Savour share forwarder | Real screenshot quality/ambiguity tests, duplicate safety, package consolidation |
+| Rough meal calories | Fitness meal records and photo review form | Unknown/blank handling, source/range accuracy, no order=consumption assumption, reconciled totals |
+| Checkout quote comparisons | `food/DealComparison`, `DealActivity` | Tested matching/stale/fee/eligibility rules and useful capture. No live personalized cross-service cart retrieval |
+
+## Not implemented
+
+- Single Simplify app with explicit optional feature package lifecycle and safe migration from companion installs.
+- Dynamic day/week wins-and-attention home, realistic capacity/focus inference and comprehensive weekly briefing.
+- Spotify/YouTube Music usage/preference ingestion or mood/need-based playlist generation/sync.
+- Automatic Swiggy/Zomato ordering with default address/payment or verified live personalized best-price retrieval.
+- Dependable danger detection/distress signaling, physiological experience-sharing network, brain interfaces or charging hardware.
+- Full application export/restore, cross-device synchronization, or arbitrary control of other apps.
+
+## Maintaining this inventory
+
+For each delivery, record the backlog ID, implementation location, version/commit, approved UI revision, local evidence, physical S24 evidence and limitations. Keep older evidence as history and explicitly name regressions. Never use suite counts or an installed APK as a substitute for testing a new feature.
+
+### Current isolated S24 checkpoint
+
+The same 49-group external-agent/diagnostics/life-tool harness now passes on the physical S24 as well as the emulator. Production connection and diagnostics Activities run against fixture storage. Main product update/full cross-app phone workflow remains unverified. See the dated external-agent report for hashes and boundaries.
+
+### Installed main-app S24 verification
+
+Following explicit owner instruction, current Simplify installed as an in-place S24 update. Five dedicated phone-safe cross-app integration groups passed, after the same path passed on emulator. Consent, discovery, create/read/retry, revocation and diagnostics exercised the real installed product and separate native client. Exact temporary task/grant cleanup passed. Existing personal notes, check-ins and documents were not rewritten. See current external-agent report; broader package/vendor gaps remain.

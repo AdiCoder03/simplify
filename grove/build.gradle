@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.simplify.grove'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig { applicationId 'app.simplify.grove'; minSdk 31; targetSdk 35; versionCode 1; versionName '0.1.0'; testInstrumentationRunner 'app.simplify.grove.FoodInstrumentation' }
+    sourceSets.main.java.srcDir "../shared/src/main/java"
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    if (project.hasProperty('simplifyDebugKeystore') || project.hasProperty('stillDebugKeystore')) {
+        signingConfigs.debug { storeFile file(project.findProperty('simplifyDebugKeystore') ?: project.property('stillDebugKeystore')); storePassword project.property('simplifyDebugStorePassword'); keyAlias project.property('simplifyDebugKeyAlias'); keyPassword project.property('simplifyDebugKeyPassword') }
+    }
+}

@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+def verifiedSources = [
+    'app/still/auth/ResponseStream.java', 'app/still/auth/HttpsTransport.java',
+    'app/still/auth/AccountSession.java', 'app/still/auth/ChatGptProvider.java',
+    'app/still/agent/AgentPlan.java', 'app/still/agent/AgentRepository.java',
+    'app/still/agent/PlanningContext.java', 'app/still/agent/PlanningProvider.java', 'app/still/agent/ToolCatalog.java',
+    'app/still/Task.java', 'app/still/local/LocalModel.java', 'app/still/life/MorningCheckIn.java', 'app/still/life/LifeStore.java', 'app/still/life/ReflectionStore.java', 'app/still/life/NightCheckIn.java', 'app/still/life/LifeDataTools.java', 'app/still/life/LifeAudit.java',
+    'app/still/coach/CarePolicy.java', 'app/still/coach/CoachStore.java', 'app/still/coach/CoachActions.java',
+    'app/still/integrations/SchemaCheck.java', 'app/still/integrations/CapabilityCatalog.java', 'app/still/integrations/McpSession.java', 'app/still/integrations/AgentGrantStore.java',
+    'app/still/ConnectionsActivity.java', 'app/still/DiagnosticsActivity.java', 'app/still/Ui.java', 'app/still/ThemePalette.java', 'app/still/Themes.java', 'app/still/ThemedActivity.java'
+]
+def syncVerifiedSources = tasks.register('syncVerifiedSources', Sync) {
+    from('../app/src/main/java') { include verifiedSources }
+    from('../shared/src/main/java') { include 'app/simplify/diagnostics/**' }
+    from('../shared/src/main/java') { include 'app/simplify/agents/**'; include 'app/simplify/design/**' }
+    into layout.buildDirectory.dir('generated/verifiedSources')
+}
+def syncVerifiedResources = tasks.register('syncVerifiedResources', Sync) {
+    from('../app/src/main/res') { include 'values/styles.xml'; include 'drawable/ic_simplify.xml' }
+    into layout.buildDirectory.dir('generated/verifiedResources')
+}
+android {
+    namespace 'app.still'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig { applicationId 'app.simplify.verification'; minSdk 31; targetSdk 35; versionCode 1; versionName '1.0' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.java.srcDir layout.buildDirectory.dir('generated/verifiedSources')
+    sourceSets.main.res.srcDir layout.buildDirectory.dir('generated/verifiedResources')
+}
+tasks.matching { it.name.startsWith('compile') && it.name.endsWith('JavaWithJavac') }.configureEach { dependsOn syncVerifiedSources }
+
+
+
+
+
+tasks.named('preBuild').configure { dependsOn syncVerifiedResources }

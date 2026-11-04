@@ -26,17 +26,27 @@ final class CompanionChecks {
         Intent intent=CompanionApps.request(context,UUID.randomUUID().toString(),"spicy food"); check(intent.getComponent().getPackageName().equals(CompanionApps.FOOD)&&intent.getIntExtra("version",0)==1,"Explicit fixed target and version");
         List<String> passed=new ArrayList<>(); passed.add("Master routing, reminder precedence, signed target and isolated handoff contract");
 
-        String prompt="I'm craving crunchy and spicy"; Activity assistant=inst.startActivitySync(new Intent(context,AssistantActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        // Current front-door behavior searches food data without requiring a companion UI switch.
+        String fixture=UUID.randomUUID().toString(),prompt="I'm craving crunchy and spicy; test "+fixture;
+        JSONObject dish=new JSONObject().put("id",fixture).put("name","TEST crispy paneer").put("restaurant","TEST kitchen").put("outlet","TEST outlet").put("rating",1).put("satisfied",new JSONArray().put("crunchy").put("spicy"));
+        CompanionData.call(context,CompanionData.FOOD,UUID.randomUUID().toString(),"put",new JSONObject().put("kind","dishes").put("record",dish));
+        Activity assistant=inst.startActivitySync(new Intent(context,AssistantActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
         try {
             inst.runOnMainSync(()->{ EditText input=(EditText)find(assistant.getWindow().getDecorView(),"Request for Simplify"); check(input!=null,"Agent composer visible"); input.setText(prompt); View send=find(assistant.getWindow().getDecorView(),"Send request"); check(send!=null,"Send action visible"); send.performClick(); });
-            long deadline=SystemClock.uptimeMillis()+10000; boolean arrived=false;
-            while(SystemClock.uptimeMillis()<deadline) { var root=inst.getUiAutomation().getRootInActiveWindow(); if(contains(root,"savour.")&&contains(root,prompt)) { arrived=true; break; } SystemClock.sleep(80); }
-            check(arrived,"Real cross-app handoff delivered full craving request");
-            var back=node(inst.getUiAutomation().getRootInActiveWindow(),"‹  Back to Simplify"); check(back!=null&&back.performAction(AccessibilityNodeInfo.ACTION_CLICK),"Companion return action is available");
-            boolean returned=false; deadline=SystemClock.uptimeMillis()+8000;
-            while(SystemClock.uptimeMillis()<deadline) { JSONArray runs=new AgentJournal(context).all(); for(int i=0;i<runs.length();i++) { JSONObject run=runs.getJSONObject(i); if(run.optString("input").equals(prompt)&&run.optString("status").equals("done")&&run.optString("output").contains("Reviewed your food memories")) returned=true; } if(returned) break; SystemClock.sleep(80); }
-            check(returned,"Signed result reaches the master without a purchase claim"); passed.add("Real Simplify → Savour → Simplify request and result round trip");
-        } finally { inst.runOnMainSync(assistant::finish); }
+            long deadline=SystemClock.uptimeMillis()+10000; boolean completed=false; String[] answer={null};
+            while(SystemClock.uptimeMillis()<deadline) {
+                JSONArray runs=new AgentJournal(context).all();
+                for(int i=0;i<runs.length();i++){JSONObject run=runs.getJSONObject(i);if(run.optString("input").equals(prompt)&&run.optString("status").equals("done")&&run.optString("output").contains("TEST crispy paneer")){completed=true;answer[0]=run.optString("output");}}
+                if(completed)break;SystemClock.sleep(80);
+            }
+            check(completed,"Signed data search returns saved craving match");
+            inst.waitForIdleSync();
+            inst.runOnMainSync(()->check(!assistant.isFinishing()&&find(assistant.getWindow().getDecorView(),answer[0])!=null,"Food answer renders inside Simplify"));
+            passed.add("Signed food-data retrieval and craving answer remain in Simplify");
+        } finally {
+            inst.runOnMainSync(assistant::finish);
+            CompanionData.call(context,CompanionData.FOOD,UUID.randomUUID().toString(),"delete",new JSONObject().put("record_id",fixture));
+        }
         return passed;
     }
 }

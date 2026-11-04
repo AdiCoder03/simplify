@@ -57,7 +57,7 @@ public final class ActionRegistry {
             .register("set_preference",(s,a,now)->{
                 AgentPlan.only(a,"key","value"); String key=a.getString("key"),value=a.getString("value");
                 if(key.equals("reminder_time")) { if(!value.matches("(?:[01][0-9]|2[0-3]):[0-5][0-9]")) throw new IllegalArgumentException("Default time must use HH:mm."); }
-                else if(key.equals("snooze_minutes")) { int n; try { n=Integer.parseInt(value); } catch(NumberFormatException e) { throw new IllegalArgumentException("Invalid snooze preference."); } if(n<1||n>120) throw new IllegalArgumentException("Snooze must be between 1 and 120 minutes."); }
+                else if(key.equals("snooze_minutes")) { int n; try { n=Integer.parseInt(value); } catch(NumberFormatException e) {app.simplify.diagnostics.FailureLog.capture("ActionRegistry","catch_1",e); throw new IllegalArgumentException("Invalid snooze preference."); } if(n<1||n>120) throw new IllegalArgumentException("Snooze must be between 1 and 120 minutes."); }
                 else throw new IllegalArgumentException("That preference cannot be changed by the agent.");
                 s.defaults.put(key,value); return "Saved preference: "+key.replace('_',' ')+" = "+value;
             })
@@ -80,7 +80,7 @@ public final class ActionRegistry {
     private static long due(String value,ZonedDateTime now,boolean allowInbox) {
         if(value.isEmpty()&&allowInbox) return 0;
         try { long time=OffsetDateTime.parse(value).toInstant().toEpochMilli(); if(time<=now.toInstant().toEpochMilli()||time>now.plusYears(5).toInstant().toEpochMilli()) throw new IllegalArgumentException("Choose a future reminder within five years."); return time; }
-        catch(java.time.format.DateTimeParseException e) { throw new IllegalArgumentException("The model did not supply an unambiguous date and timezone."); }
+        catch(java.time.format.DateTimeParseException e) {app.simplify.diagnostics.FailureLog.capture("ActionRegistry","catch_2",e); throw new IllegalArgumentException("The model did not supply an unambiguous date and timezone."); }
     }
     private static void complete(Task task,ZonedDateTime now) {
         if(!task.daily) { task.state="done"; return; }

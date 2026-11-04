@@ -1,0 +1,1080 @@
+{
+  "scope": "main-source catch sites; callbacks and non-exception results require separate tests",
+  "counts": {
+    "logged": 195,
+    "expected-control-flow": 3,
+    "logger-self-protection": 16
+  },
+  "sites": [
+    {
+      "file": "app/src/main/java/app/still/agent/ActionExecutor.java",
+      "line": 31,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/ActionExecutor.java",
+      "line": 33,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/ActionExecutor.java",
+      "line": 35,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/ActionRegistry.java",
+      "line": 60,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/ActionRegistry.java",
+      "line": 83,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
+      "line": 22,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
+      "line": 36,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
+      "line": 39,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
+      "line": 48,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
+      "line": 50,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
+      "line": 81,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
+      "line": 82,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
+      "line": 84,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentJournal.java",
+      "line": 12,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentJournal.java",
+      "line": 23,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentJournal.java",
+      "line": 25,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentJournal.java",
+      "line": 28,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AndroidAgentRepository.java",
+      "line": 21,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AndroidAgentRepository.java",
+      "line": 25,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AndroidAgentRepository.java",
+      "line": 33,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AndroidAgentRepository.java",
+      "line": 44,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AlarmEngine.java",
+      "line": 38,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AlarmEngine.java",
+      "line": 45,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AlarmEngine.java",
+      "line": 53,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AlarmService.java",
+      "line": 48,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AlarmService.java",
+      "line": 65,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 32,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 42,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 90,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 92,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 107,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 112,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 117,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 142,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 160,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 161,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 166,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 178,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 187,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/auth/ChatGptAccount.java",
+      "line": 92,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/auth/CredentialVault.java",
+      "line": 26,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/auth/CredentialVault.java",
+      "line": 33,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/auth/HttpsTransport.java",
+      "line": 30,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/auth/HttpsTransport.java",
+      "line": 40,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/auth/OAuthAttempt.java",
+      "line": 47,
+      "status": "expected-control-flow"
+    },
+    {
+      "file": "app/src/main/java/app/still/auth/OAuthAttempt.java",
+      "line": 59,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/auth/SignInService.java",
+      "line": 32,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CapturePreferences.java",
+      "line": 11,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/coach/CoachStore.java",
+      "line": 13,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/coach/CoachStore.java",
+      "line": 15,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/coach/CoachStore.java",
+      "line": 17,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/coach/CoachStore.java",
+      "line": 22,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/coach/CoachStore.java",
+      "line": 25,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CoachActivity.java",
+      "line": 25,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CoachActivity.java",
+      "line": 30,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CoachActivity.java",
+      "line": 31,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CoachActivity.java",
+      "line": 34,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CoachActivity.java",
+      "line": 34,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CoachAudio.java",
+      "line": 17,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CoachAudio.java",
+      "line": 20,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CoachAudio.java",
+      "line": 21,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CoachAudio.java",
+      "line": 22,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CoachAudio.java",
+      "line": 24,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CompanionApps.java",
+      "line": 11,
+      "status": "expected-control-flow"
+    },
+    {
+      "file": "app/src/main/java/app/still/CompanionData.java",
+      "line": 11,
+      "status": "expected-control-flow"
+    },
+    {
+      "file": "app/src/main/java/app/still/CompanionData.java",
+      "line": 11,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CompanionData.java",
+      "line": 12,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CompanionData.java",
+      "line": 12,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CompanionData.java",
+      "line": 12,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CompanionData.java",
+      "line": 12,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/CompanionData.java",
+      "line": 12,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/ConnectionActivity.java",
+      "line": 12,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/ConnectionActivity.java",
+      "line": 12,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/ConnectionsActivity.java",
+      "line": 22,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/ConnectionsActivity.java",
+      "line": 39,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/ConnectionsActivity.java",
+      "line": 41,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/ConnectionsActivity.java",
+      "line": 44,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/ConnectionsActivity.java",
+      "line": 62,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/ConnectionsActivity.java",
+      "line": 64,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/ConnectionsActivity.java",
+      "line": 65,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/DiagnosticsActivity.java",
+      "line": 26,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/DiagnosticsActivity.java",
+      "line": 28,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/food/DealComparison.java",
+      "line": 8,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/HubActivity.java",
+      "line": 4,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/integrations/AgentGrantStore.java",
+      "line": 35,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/integrations/AgentMcpService.java",
+      "line": 25,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/integrations/AgentMcpService.java",
+      "line": 25,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/integrations/AgentMcpService.java",
+      "line": 28,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/integrations/McpSession.java",
+      "line": 14,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/integrations/McpSession.java",
+      "line": 35,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/integrations/McpSession.java",
+      "line": 38,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/integrations/McpSession.java",
+      "line": 38,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/DeviceCalendar.java",
+      "line": 39,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/DeviceCalendar.java",
+      "line": 47,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/EventDiscovery.java",
+      "line": 14,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/HealthBridge.java",
+      "line": 36,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/LifeAudit.java",
+      "line": 11,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/LifeAudit.java",
+      "line": 14,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/LifeAudit.java",
+      "line": 15,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/LifeDataTools.java",
+      "line": 21,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/LifeDataTools.java",
+      "line": 28,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/LifeStore.java",
+      "line": 20,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/LifeStore.java",
+      "line": 29,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/LifeStore.java",
+      "line": 35,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/LifeStore.java",
+      "line": 37,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/LifeStore.java",
+      "line": 55,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/MorningCheckIn.java",
+      "line": 26,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/RoutineReceiver.java",
+      "line": 13,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/life/RoutineReceiver.java",
+      "line": 15,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 63,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 83,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 85,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 87,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 92,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 110,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 124,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 125,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 136,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 147,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 154,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 161,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 162,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 171,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 174,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 187,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 188,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LifeActivity.java",
+      "line": 192,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/local/RoutedProvider.java",
+      "line": 10,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/local/RoutedProvider.java",
+      "line": 11,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/local/RoutedProvider.java",
+      "line": 12,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/local/RoutedProvider.java",
+      "line": 13,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LocalAiActivity.java",
+      "line": 5,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LocalAiActivity.java",
+      "line": 6,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/LocalAiActivity.java",
+      "line": 7,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/MainActivity.java",
+      "line": 92,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/MainActivity.java",
+      "line": 93,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/MainActivity.java",
+      "line": 145,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/MainActivity.java",
+      "line": 166,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/MainActivity.java",
+      "line": 232,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/PhotoActivity.java",
+      "line": 11,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/PhotoActivity.java",
+      "line": 13,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/PhotoActivity.java",
+      "line": 14,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/PhotoActivity.java",
+      "line": 14,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/PhotoActivity.java",
+      "line": 15,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/PhotoActivity.java",
+      "line": 15,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/Task.java",
+      "line": 18,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/TaskStore.java",
+      "line": 17,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/ThemeActivity.java",
+      "line": 29,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/ThemeActivity.java",
+      "line": 36,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/Themes.java",
+      "line": 14,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/updates/ReviewReceiver.java",
+      "line": 5,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/updates/ReviewReceiver.java",
+      "line": 8,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/updates/ReviewSchedule.java",
+      "line": 5,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/updates/UpdateStore.java",
+      "line": 10,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/updates/UpdateStore.java",
+      "line": 12,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/UpdatesActivity.java",
+      "line": 10,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/agents/SimplifyClient.java",
+      "line": 20,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/agents/SimplifyClient.java",
+      "line": 29,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/agents/SimplifyClient.java",
+      "line": 37,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/agents/SimplifyClient.java",
+      "line": 39,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/bridge/DataService.java",
+      "line": 11,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/bridge/DataService.java",
+      "line": 12,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/design/AppAppearance.java",
+      "line": 27,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/DiagnosticExecutors.java",
+      "line": 7,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/DiagnosticExecutors.java",
+      "line": 8,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/DiagnosticExecutors.java",
+      "line": 9,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureJournal.java",
+      "line": 20,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureJournal.java",
+      "line": 33,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureJournal.java",
+      "line": 37,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureJournal.java",
+      "line": 48,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureJournal.java",
+      "line": 51,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureJournal.java",
+      "line": 52,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureJournal.java",
+      "line": 55,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureJournal.java",
+      "line": 56,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureJournal.java",
+      "line": 56,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureJournal.java",
+      "line": 58,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureJournal.java",
+      "line": 58,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureLog.java",
+      "line": 23,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/diagnostics/FailureLog.java",
+      "line": 27,
+      "status": "logger-self-protection"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/ledger/Ledger.java",
+      "line": 10,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/media/PrivatePhotoProvider.java",
+      "line": 16,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/media/PrivatePhotoProvider.java",
+      "line": 22,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/media/PrivatePhotoProvider.java",
+      "line": 23,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/media/PrivatePhotoProvider.java",
+      "line": 23,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/ui/DomainScreen.java",
+      "line": 23,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/ui/DomainScreen.java",
+      "line": 26,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/ui/DomainScreen.java",
+      "line": 33,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/ui/DomainScreen.java",
+      "line": 35,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/ui/DomainScreen.java",
+      "line": 36,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/ui/DomainScreen.java",
+      "line": 37,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/ui/DomainScreen.java",
+      "line": 38,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/ui/DomainScreen.java",
+      "line": 39,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/ui/DomainScreen.java",
+      "line": 40,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/ui/DomainScreen.java",
+      "line": 41,
+      "status": "logged"
+    },
+    {
+      "file": "shared/src/main/java/app/simplify/ui/PhotoViewerActivity.java",
+      "line": 9,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/Dish.java",
+      "line": 14,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/FoodActivity.java",
+      "line": 28,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/FoodActivity.java",
+      "line": 58,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/FoodActivity.java",
+      "line": 61,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/FoodActivity.java",
+      "line": 75,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/FoodActivity.java",
+      "line": 98,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/FoodActivity.java",
+      "line": 102,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/FoodActivity.java",
+      "line": 113,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/FoodActivity.java",
+      "line": 116,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/FoodActivity.java",
+      "line": 117,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/FoodAppearanceActivity.java",
+      "line": 13,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/HandoffActivity.java",
+      "line": 19,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/ImageShareActivity.java",
+      "line": 4,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/LocalFoodRepository.java",
+      "line": 16,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/LocalFoodRepository.java",
+      "line": 26,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/LocalFoodRepository.java",
+      "line": 32,
+      "status": "logged"
+    },
+    {
+      "file": "savour/src/main/java/app/simplify/savour/OrderingLinks.java",
+      "line": 13,
+      "status": "logged"
+    },
+    {
+      "file": "stride/src/main/java/app/simplify/stride/MainActivity.java",
+      "line": 3,
+      "status": "logged"
+    },
+    {
+      "file": "grove/src/main/java/app/simplify/grove/MainActivity.java",
+      "line": 3,
+      "status": "logged"
+    }
+  ]
+}

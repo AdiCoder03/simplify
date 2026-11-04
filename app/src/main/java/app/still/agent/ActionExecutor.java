@@ -28,10 +28,11 @@ public final class ActionExecutor {
         boolean unarmed=false;
         for(Task t:state.tasks) {
             try { scheduler.cancel(t.id); if(t.state.equals("scheduled")||t.state.equals("ringing")) unarmed|=!scheduler.schedule(t); }
-            catch(RuntimeException e) { unarmed=true; }
+            catch(RuntimeException e) {app.simplify.diagnostics.FailureLog.capture("ActionExecutor","catch_1",e); unarmed=true; }
         }
-        try { scheduler.refresh(); } catch(RuntimeException ignored) { unarmed=true; }
-        if(unarmed) try { receipt.put("warning","Tasks are saved, but some alarms could not be armed. Open reminder settings."); } catch(JSONException ignored) {}
+        try { scheduler.refresh(); } catch(RuntimeException ignored) {app.simplify.diagnostics.FailureLog.capture("ActionExecutor","catch_2",ignored); unarmed=true; }
+        if(unarmed)app.simplify.diagnostics.FailureLog.signal("ActionExecutor","reconcile","alarms_unarmed",null,receipt.optString("request_id"));
+        if(unarmed) try { receipt.put("warning","Tasks are saved, but some alarms could not be armed. Open reminder settings."); } catch(JSONException ignored) {app.simplify.diagnostics.FailureLog.capture("ActionExecutor","catch_3",ignored);}
     }
     public static final class StaleContextException extends IllegalStateException { public StaleContextException() { super("Your tasks changed while the assistant was thinking. Re-evaluating is needed before making changes."); } }
 }
