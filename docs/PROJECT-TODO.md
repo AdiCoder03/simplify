@@ -192,3 +192,13 @@ Owner explicitly requested long flowing wavy hair and a long sharp face, superse
 ## Jaw, round glasses and eye-depth refinement
 
 Owner explicitly requested a color boundary at chin/neck, circular glasses and sharper/deeper eyes. Implemented darker neck fill plus fine jaw contour, true circular frames without horizontal scaling, almond eye contours, stronger upper lids and shaded irises/highlights. Build passed (work/portrait-depth-build.log); synthetic emulator preview visually inspected. Six existing focused groups passed on emulator and S24 (work/portrait-depth-emulator.log and work/portrait-depth-s24.log). In-place S24 install succeeded; personal data was not reset. These checks prove rendering/workflow, not aesthetic approval; owner review requested. Live first-tap speech feedback remains open.
+
+### Softer chin refinement
+
+Owner requested a less pointed, more realistic chin. Replaced the point with a short rounded cubic contour and matched the jaw edge, preserving neck color contrast, round glasses and defined eyes. Offline build and 6 focused emulator groups passed; synthetic preview visually inspected. Current APK installed in place on S24. Phone run is still pending; do not count prior passes as validation of this exact build. Logs: work/soft-chin-build.log, work/soft-chin-emulator.log, work/soft-chin-s24.log.
+
+## Softer chin without an outline
+
+Owner requested softening the pointed chin, then clarified that neck color contrast alone is sufficient and the deliberate jaw line should be removed. The chin now has a rounded contour and no drawn jaw edge; darker neck fill remains. Current build passed (work/chin-no-outline-build.log) and 6 focused emulator groups passed (work/chin-no-outline-emulator.log). In-place S24 installation succeeded. Owner visual review remains pending.
+
+The preceding soft-chin phone run stalled after five cross-app groups, including fixture cleanup, and was deliberately stopped/reopened; its result reports Process crashed after intervention (work/soft-chin-s24.log). Do not count it as a complete phone pass. New defect QA06: investigate the intermittent stall entering the assistant/composer check, including activity/TTS lifecycle; cause unconfirmed. No data clear/uninstall was performed. Full current-build device test remains pending; previous successful 6-group phone runs are historical.
