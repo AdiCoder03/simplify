@@ -1,3 +1,5 @@
+> Consolidated current status: [all action items](STATUS.md). Older dated sections below retain their original scope and are not current completion claims.
+
 > Current external-agent checkpoint: [4 November verification](EXTERNAL-AGENT-VERIFICATION-2026-11-04.md). Historical counts below retain their original scope.
 
 # Simplify — implementation and verification inventory
