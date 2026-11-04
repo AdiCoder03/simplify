@@ -81,3 +81,7 @@ Current revision builds and passes 42 emulator groups. Updated APK installed on 
 ## Long wavy hair and tapered face follow-up
 
 Owner explicitly requested long flowing wavy hair and a long sharp face, superseding the original curls/rounded face. Updated the existing native vector portrait, retaining open eyes and glasses. Build passed (work/wavy-portrait-build.log), revised emulator portrait visually inspected, and 6 focused integration groups passed on emulator and unlocked S24 (work/wavy-portrait-emulator.log, work/wavy-portrait-s24.log). Current APK installed in place. This clears the previously locked-device consent rerun; real first-tap speech/provider capture and owner appearance feedback remain pending. No personal speech recorded for these tests.
+
+## Jaw, round glasses and eye-depth refinement
+
+Owner explicitly requested a color boundary at chin/neck, circular glasses and sharper/deeper eyes. Implemented darker neck fill plus fine jaw contour, true circular frames without horizontal scaling, almond eye contours, stronger upper lids and shaded irises/highlights. Build passed (work/portrait-depth-build.log); synthetic emulator preview visually inspected. Six existing focused groups passed on emulator and S24 (work/portrait-depth-emulator.log and work/portrait-depth-s24.log). In-place S24 install succeeded; personal data was not reset. These checks prove rendering/workflow, not aesthetic approval; owner review requested. Live first-tap speech feedback remains open.
