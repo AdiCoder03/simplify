@@ -39,12 +39,12 @@ public final class AssistantActivity extends ThemedActivity {
         main.postDelayed(this,1000);
     }};
     @Override public void onCreate(Bundle state) {
-        super.onCreate(state); audio=new CoachAudio(this,new CoachAudio.Listener(){public void status(String text){voiceStatus=text;if(voiceLabel!=null)voiceLabel.setText(text);if(talkButton!=null&&audio!=null)talkButton.setText(audio.listening()?"Cancel listening":"Tap to talk");if(stopReply!=null&&audio!=null)stopReply.setVisibility(audio.speaking()?View.VISIBLE:View.GONE);}public void heard(String text){if(!foreground)return;try{awaitingAudioReply=true;voiceRequestId=coordinator.submit(text);render();}catch(Exception e){app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_2",e);draft=text;voiceStatus="Your words are kept as a draft. Switch to typing when you’re ready.";if(voiceLabel!=null)voiceLabel.setText(voiceStatus);toast(e.getMessage());}}}); coordinator=AgentCoordinator.get(this);
+        super.onCreate(state); MessageBar.prepare(this,state); audio=new CoachAudio(this,new CoachAudio.Listener(){public void status(String text){voiceStatus=text;if(voiceLabel!=null)voiceLabel.setText(text);if(talkButton!=null&&audio!=null)talkButton.setText(audio.listening()?"Cancel listening":"Tap to talk");if(stopReply!=null&&audio!=null)stopReply.setVisibility(audio.speaking()?View.VISIBLE:View.GONE);}public void heard(String text){if(!foreground)return;try{awaitingAudioReply=true;voiceRequestId=coordinator.submit(text);render();}catch(Exception e){app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_2",e);draft=text;voiceStatus="Your words are kept as a draft. Switch to typing when you’re ready.";if(voiceLabel!=null)voiceLabel.setText(voiceStatus);toast(e.getMessage());}}}); coordinator=AgentCoordinator.get(this);
         if(state!=null) { draft=state.getString("draft",""); autoSendSpeech=state.getBoolean("auto_send_speech",false); activeHandoff=state.getString("active_handoff"); activeLife=state.getString("active_life");audioMode=state.getBoolean("audio_mode",false);showHistory=state.getBoolean("show_history",false);spokenRun=state.getString("spoken_run","");awaitingAudioReply=state.getBoolean("awaiting_audio_reply",false);voiceRequestId=state.getString("voice_request_id",""); }
         else { audioMode=getIntent().getBooleanExtra("audio_mode",false); pendingVoice=CapturePreferences.VOICE.equals(getIntent().getAction()); pendingSettings=getIntent().getBooleanExtra("show_settings",false); }
     }
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); pendingVoice=CapturePreferences.VOICE.equals(intent.getAction()); pendingSettings=intent.getBooleanExtra("show_settings",false); if(intent.getBooleanExtra("audio_mode",false)){voiceRequestId="";audioMode=true;showHistory=false;} }
-    @Override protected void onSaveInstanceState(Bundle state) { state.putString("draft",input==null?draft:input.getText().toString()); state.putBoolean("auto_send_speech",autoSendSpeech); state.putString("active_handoff",activeHandoff); state.putString("active_life",activeLife);state.putBoolean("audio_mode",audioMode);state.putBoolean("show_history",showHistory);state.putString("voice_request_id",voiceRequestId);state.putString("spoken_run",spokenRun);state.putBoolean("awaiting_audio_reply",awaitingAudioReply); super.onSaveInstanceState(state); }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putString("draft",input==null?draft:input.getText().toString()); state.putBoolean("auto_send_speech",autoSendSpeech); state.putString("active_handoff",activeHandoff); state.putString("active_life",activeLife);state.putBoolean("audio_mode",audioMode);state.putBoolean("show_history",showHistory);state.putString("voice_request_id",voiceRequestId);state.putString("spoken_run",spokenRun);state.putBoolean("awaiting_audio_reply",awaitingAudioReply); MessageBar.save(this,state); super.onSaveInstanceState(state); }
     @Override protected void onPostResume() {
         super.onPostResume();
         if(getCallingActivity()!=null&&getCallingActivity().getPackageName().equals(getPackageName())&&Set.of("app.still.LifeActivity","app.still.CoachActivity").contains(getCallingActivity().getClassName())&&getIntent().hasExtra("prepared_request")) { String request=getIntent().getStringExtra("prepared_request"); getIntent().removeExtra("prepared_request"); if(request!=null&&input!=null) { draft=request; input.setText(request); } }
@@ -56,7 +56,7 @@ public final class AssistantActivity extends ThemedActivity {
     @Override protected void onStop() { unregisterReceiver(authReady); coordinator.remove(observer); super.onStop(); }
     @Override protected void onResume() { super.onResume(); AlarmEngine.restore(this); foreground=true; render(); main.post(authPoll); }
     @Override protected void onPause() { foreground=false; if(audio!=null)audio.pause(); main.removeCallbacks(authPoll); super.onPause(); }
-    @Override protected void onDestroy() { accountWorker.shutdown();if(audio!=null)audio.close(); super.onDestroy(); }
+    @Override protected void onDestroy() { MessageBar.destroy(this); accountWorker.shutdown();if(audio!=null)audio.close(); super.onDestroy(); }
     private void render() {
         if(isFinishing()||isDestroyed()) return;
         if(input!=null) draft=input.getText().toString();
@@ -160,13 +160,13 @@ public final class AssistantActivity extends ThemedActivity {
             main.post(()->{ if(isDestroyed()) return; String[] names=models.stream().map(m->m[1]).toArray(String[]::new); new AlertDialog.Builder(this).setTitle("Model for Simplify").setItems(names,(d,index)->{ try { account.selectModel(models.get(index)[0]); toast("Model updated."); } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_9",e); toast("Could not save model."); } }).show(); });
         } catch(Exception e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_10",e); main.post(()->toast("Could not load models. Check your ChatGPT connection and usage.")); } });
     }
-    private void speak(){voiceRequestId="";audioMode=true;showHistory=false;render();beginAudio();}
+    private void speak(){voiceRequestId="";audioMode=true;showHistory=false;render();}
     private void speakExternal() {
         try { startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true),42); }
         catch(ActivityNotFoundException e) {app.simplify.diagnostics.FailureLog.capture("AssistantActivity","catch_11",e); autoSendSpeech=false; toast("Speech input isn’t available. You can type instead."); }
     }
     @Override protected void onActivityResult(int request,int result,Intent data) {
-        super.onActivityResult(request,result,data);
+        super.onActivityResult(request,result,data); if(MessageBar.result(this,request,result,data))return;
         if(request==75) { String id=activeLife; activeLife=null; if(id!=null) { boolean valid=result==RESULT_OK&&data!=null&&data.getIntExtra("version",0)==1&&id.equals(data.getStringExtra("request_id")); coordinator.finishLife(id,valid&&"updated".equals(data.getStringExtra("outcome"))); } return; }
         if(request==73) {
             String id=activeHandoff; activeHandoff=null; if(id==null) return;

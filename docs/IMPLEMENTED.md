@@ -100,3 +100,7 @@ The same 49-group external-agent/diagnostics/life-tool harness now passes on the
 ### Installed main-app S24 verification
 
 Following explicit owner instruction, current Simplify installed as an in-place S24 update. Five dedicated phone-safe cross-app integration groups passed, after the same path passed on emulator. Consent, discovery, create/read/retry, revocation and diagnostics exercised the real installed product and separate native client. Exact temporary task/grant cleanup passed. Existing personal notes, check-ins and documents were not rewritten. See current external-agent report; broader package/vendor gaps remain.
+
+### Approved composer checkpoint
+
+Shared multimodal input controls are implemented and installed on S24. Current evidence: 42 emulator groups and 6 phone-safe device groups. See [composer verification](COMPOSER-VERIFICATION-2026-11-04.md) for hashes, provider/lifecycle gaps and pending owner feedback. Prior APK hashes describe prior builds.

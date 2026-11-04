@@ -69,3 +69,7 @@ Final emulator suites pass **34 Simplify groups** and **7 Savour groups**. Added
 All previous reminder delivery, signed companion round-trip, calendar, profile, appearance, account/mock-provider and widget groups remain passing. Emulator screenshots were inspected for Savour's new spacing/menu, friendly text chat and transcript-free audio mode. Tests do not capture microphone audio or call a live model. Actual S24 speech recognition/TTS and live model document/style behavior remain to be verified with the user's installed services/account. Monthly adaptation is tested local rule-based guidance, not model training or proof of improved goal outcomes.
 
 The final 0.9.0/0.3.0 APK signatures verified and both installed successfully as in-place updates on the S24, confirmed as version codes 10 and 3. Existing task, calendar, account, appearance and food data were preserved. The microphone permission is left to Android's user-facing prompt on first tap. A delayed agent-document edit is rejected if its canonical document changed after the planning snapshot, preserving newer manual edits; this guard passed its emulator test.
+
+### Approved composer checkpoint
+
+Shared multimodal input controls are implemented and installed on S24. Current evidence: 42 emulator groups and 6 phone-safe device groups. See [composer verification](COMPOSER-VERIFICATION-2026-11-04.md) for hashes, provider/lifecycle gaps and pending owner feedback. Prior APK hashes describe prior builds.

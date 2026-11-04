@@ -1,7 +1,7 @@
 {
   "scope": "main-source catch sites; callbacks and non-exception results require separate tests",
   "counts": {
-    "logged": 195,
+    "logged": 198,
     "expected-control-flow": 3,
     "logger-self-protection": 16
   },
@@ -678,27 +678,42 @@
     },
     {
       "file": "app/src/main/java/app/still/MainActivity.java",
-      "line": 92,
-      "status": "logged"
-    },
-    {
-      "file": "app/src/main/java/app/still/MainActivity.java",
       "line": 93,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/MainActivity.java",
-      "line": 145,
+      "line": 94,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/MainActivity.java",
-      "line": 166,
+      "line": 146,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/MainActivity.java",
-      "line": 232,
+      "line": 167,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/MainActivity.java",
+      "line": 233,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/MessageBar.java",
+      "line": 20,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/MessageBar.java",
+      "line": 21,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/MessageBar.java",
+      "line": 25,
       "status": "logged"
     },
     {

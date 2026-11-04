@@ -172,3 +172,7 @@ Current development APK updated in place and 5 dedicated non-destructive native-
 - [ ] **UI05 — ChatGPT-style multimodal composer.** See [design 05](COMPOSER-DESIGN-05.md). Owner approval requested for concrete attachment/text/dictation/voice/send states; not implemented yet. Preserve prior always-available mic and temporary-photo requirements.
 - [ ] **UX01 — owner experience review.** Ask for S24 experience and interface feedback at meaningful milestones, request hands-on checks for subjective/audio/device behavior, record responses and follow-up defects. Current feedback request is pending.
 - **SYNC01 — progress push authorized.** Owner explicitly requested pushing current progress, including clearly labelled drafts. This is a source checkpoint rather than feature-complete release; preserve open acceptance gates.
+
+### UI05 implementation checkpoint
+
+Design explicitly approved. Shared rounded composer implemented and installed on S24; 42 emulator integration groups and 6 phone-safe S24 groups pass. Keep UI05 open: owner experience feedback, actual camera/mic providers, full lifecycle/font/theme matrix, general file support and inline multimodal completion remain pending. Photos currently hand off to the explicit review/Continue flow; camera uses a temporary preview. UX01: owner has not used the build enough yet and will report issues during use; new targeted hands-on request sent.

@@ -30,12 +30,13 @@ public final class MainActivity extends ThemedActivity {
     private boolean pendingVoice;
     private android.content.SharedPreferences settings() { return getSharedPreferences("settings",MODE_PRIVATE); }
     @Override public void onCreate(Bundle state) {
-        super.onCreate(state); AlarmEngine.channels(this);
+        super.onCreate(state); MessageBar.prepare(this,state); AlarmEngine.channels(this);
         if(state!=null) { homeDraft=state.getString("home_draft",""); showingTasks=state.getBoolean("showing_tasks",false); draft=state.getString("draft",""); filter=state.getString("filter","Upcoming"); restoreComposer=state.getBoolean("composer_open",false); }
         pendingVoice=state==null&&CapturePreferences.VOICE.equals(getIntent().getAction());
     }
+    @Override protected void onDestroy(){MessageBar.destroy(this);super.onDestroy();}
     @Override protected void onNewIntent(Intent intent) { super.onNewIntent(intent); setIntent(intent); pendingVoice=CapturePreferences.VOICE.equals(intent.getAction()); }
-    @Override protected void onSaveInstanceState(Bundle state) { state.putString("home_draft",homeInput==null?homeDraft:homeInput.getText().toString()); state.putBoolean("showing_tasks",showingTasks); state.putString("draft",entry==null?draft:entry.getText().toString()); state.putString("filter",filter); state.putBoolean("composer_open",composer!=null&&composer.isShowing()); super.onSaveInstanceState(state); }
+    @Override protected void onSaveInstanceState(Bundle state) { state.putString("home_draft",homeInput==null?homeDraft:homeInput.getText().toString()); state.putBoolean("showing_tasks",showingTasks); state.putString("draft",entry==null?draft:entry.getText().toString()); state.putString("filter",filter); state.putBoolean("composer_open",composer!=null&&composer.isShowing()); MessageBar.save(this,state); super.onSaveInstanceState(state); }
     @Override protected void onResume() { super.onResume(); AlarmEngine.restore(this); render(); homeHandler.removeCallbacks(homeTick); homeHandler.postDelayed(homeTick,30000); if(restoreComposer) { restoreComposer=false; compose(); } }
     @Override protected void onPostResume() { super.onPostResume(); if(pendingVoice) { pendingVoice=false; compose(); speak(); } }
     @Override protected void onPause() { homeHandler.removeCallbacks(homeTick); super.onPause(); }
@@ -166,7 +167,7 @@ public final class MainActivity extends ThemedActivity {
         try { startActivityForResult(i,41); } catch(ActivityNotFoundException e) {app.simplify.diagnostics.FailureLog.capture("MainActivity","catch_4",e); message("Speech input is unavailable. You can type instead."); }
     }
     @Override protected void onActivityResult(int request,int result,Intent data) {
-        super.onActivityResult(request,result,data);
+        super.onActivityResult(request,result,data); if(MessageBar.result(this,request,result,data))return;
         if(request==43&&result==RESULT_OK&&data!=null) { var words=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS); if(words!=null&&!words.isEmpty()) { homeDraft=words.get(0); if(homeInput!=null) homeInput.setText(homeDraft); } return; }
         if(request==41&&result==RESULT_OK&&data!=null) {
             ArrayList<String> words=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);

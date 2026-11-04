@@ -26,7 +26,7 @@ public final class SimplifyInstrumentation extends Instrumentation {
     @Override public void onStart() {
         context=getTargetContext(); Bundle result=new Bundle(); int resultCode=Activity.RESULT_OK;
         try {
-            if(phoneSafe){ for(String label:ExternalAccessChecks.runPhoneSafe(this)) pass(label); result.putString("stream","\n"+passed.size()+" phone-safe integration groups passed.\n"); finish(Activity.RESULT_OK,result); return; }
+            if(phoneSafe){ for(String label:ExternalAccessChecks.runPhoneSafe(this)) pass(label); for(String label:ComposerChecks.run(this)) pass(label); result.putString("stream","\n"+passed.size()+" phone-safe integration groups passed.\n"); finish(Activity.RESULT_OK,result); return; }
             main(()->{
                 for(Task old:new TaskStore(context).all()) if(old.title.startsWith("TEST · ")) { AlarmEngine.cancel(context,old.id); new TaskStore(context).delete(old.id); }
                 AlarmEngine.refreshService(context);
@@ -81,7 +81,7 @@ public final class SimplifyInstrumentation extends Instrumentation {
             for(String label:CompanionChecks.run(this)) pass(label);
             for(String label:LifeChecks.run(this)) pass(label);
             pass(LifeUiChecks.run(this));
-            for(String label:HomeChecks.run(this)) pass(label);
+            for(String label:HomeChecks.run(this)) pass(label); for(String label:ComposerChecks.run(this)) pass(label);
             for(String label:CoachChecks.run(this)) pass(label);
             for(String label:ExternalAccessChecks.run(this)) pass(label);
             result.putString("stream","\n"+passed.size()+" integration groups passed.\n");
