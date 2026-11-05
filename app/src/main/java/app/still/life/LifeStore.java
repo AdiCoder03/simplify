@@ -14,7 +14,7 @@ public final class LifeStore {
     public JSONObject read() {
         synchronized(LOCK) { try {
             JSONObject root=new JSONObject(prefs.getString("state","{}")); if(root.optInt("version",1)!=1) throw new IllegalStateException("Unsupported life journal version."); root.put("version",1);
-            for(String key:List.of("activities","social","checkins","events","moods","reflections")) if(!root.has(key)) root.put(key,new JSONArray());
+            for(String key:List.of("activities","social","checkins","events","moods","reflections","location_plans")) if(!root.has(key)) root.put(key,new JSONArray());
             for(String key:List.of("config","facts","receipts")) if(!root.has(key)) root.put(key,new JSONObject());
             return root;
         } catch(JSONException e) {app.simplify.diagnostics.FailureLog.capture("LifeStore","catch_1",e); throw new IllegalStateException("Life journal could not be read. Existing data is preserved."); } }
@@ -48,7 +48,7 @@ public final class LifeStore {
     public static String profileMarkdown(JSONObject state) {
         StringBuilder text=new StringBuilder("# About me\n\nFacts and preferences explicitly recorded from my account.\n\n"); JSONObject facts=state.optJSONObject("facts"); List<String> keys=new ArrayList<>(); facts.keys().forEachRemaining(keys::add); Collections.sort(keys);
         for(String key:keys) { JSONObject fact=facts.optJSONObject(key); if(fact==null) continue; text.append("## ").append(key.replace('_',' ')).append("\n\n").append(fact.optString("value")).append("\n\n"); if(!fact.optString("valid_from").isEmpty()||!fact.optString("valid_until").isEmpty()) text.append("Valid: ").append(fact.optString("valid_from")).append(" → ").append(fact.optString("valid_until")).append("\n\n"); text.append("Source: ").append(fact.optString("source")).append("\n\n"); }
-        if(keys.isEmpty()) text.append("No personal facts recorded yet.\n"); return text.toString();
+        if(keys.isEmpty()) text.append("No personal facts recorded yet.\n");JSONArray plans=state.optJSONArray("location_plans");if(plans!=null&&plans.length()>0){text.append("\n## Expected location plans\n\n");for(int i=0;i<plans.length();i++){JSONObject plan=plans.optJSONObject(i);if(plan!=null)text.append("- ").append(plan.optString("id")).append(" · ").append(plan.optString("place")).append(" · ").append(plan.optString("start_at")).append(" → ").append(plan.optString("end_at","timestamp only")).append("\n  Source: ").append(plan.optString("source")).append("\n");}}return text.toString();
     }
     public static String city(JSONObject state,LocalDate on) {
         String current="",planned="",currentAt="",plannedAt=""; JSONObject facts=state.optJSONObject("facts"); Iterator<String> keys=facts.keys();

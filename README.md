@@ -1,6 +1,8 @@
 # Simplify
 
-> Current action-item status: [all 75 items](docs/STATUS.md). Development checkpoint: see [running backlog](docs/PROJECT-TODO.md), [implementation status](docs/IMPLEMENTED.md), and [latest verification](docs/EXTERNAL-AGENT-VERIFICATION-2026-11-04.md). This repository includes unfinished drafts. The one-app optional-package migration and new composer are pending; historical companion documentation below describes the existing architecture.
+> New online-search/location source is locally verified; live/S24 acceptance is pending reconnection. [Search evidence](docs/WEB-SEARCH-VERIFICATION-2026-11-05.md).
+
+> Current action-item status: [all 79 items](docs/STATUS.md). Development checkpoint: see [running backlog](docs/PROJECT-TODO.md), [implementation status](docs/IMPLEMENTED.md), and [latest verification](docs/EXTERNAL-AGENT-VERIFICATION-2026-11-04.md). This repository includes unfinished drafts. The one-app optional-package migration and new composer are pending; historical companion documentation below describes the existing architecture.
 
 Version 0.9.0 — a native Android assistant for reminders, built first for the Samsung Galaxy S24 (Android 12+).
 

@@ -1,7 +1,7 @@
 {
   "scope": "main-source catch sites; callbacks and non-exception results require separate tests",
   "counts": {
-    "logged": 198,
+    "logged": 203,
     "expected-control-flow": 4,
     "logger-self-protection": 16
   },
@@ -38,17 +38,12 @@
     },
     {
       "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
-      "line": 36,
+      "line": 38,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
-      "line": 39,
-      "status": "logged"
-    },
-    {
-      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
-      "line": 48,
+      "line": 41,
       "status": "logged"
     },
     {
@@ -58,17 +53,27 @@
     },
     {
       "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
-      "line": 82,
+      "line": 52,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
-      "line": 83,
+      "line": 62,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
-      "line": 85,
+      "line": 90,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
+      "line": 91,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/agent/AgentCoordinator.java",
+      "line": 93,
       "status": "logged"
     },
     {
@@ -158,27 +163,22 @@
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 108,
+      "line": 109,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 113,
+      "line": 114,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 118,
+      "line": 119,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 143,
-      "status": "logged"
-    },
-    {
-      "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 161,
+      "line": 144,
       "status": "logged"
     },
     {
@@ -188,17 +188,22 @@
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 167,
+      "line": 163,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 179,
+      "line": 168,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/AssistantActivity.java",
-      "line": 188,
+      "line": 180,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/AssistantActivity.java",
+      "line": 189,
       "status": "logged"
     },
     {
@@ -393,17 +398,17 @@
     },
     {
       "file": "app/src/main/java/app/still/ConnectionsActivity.java",
-      "line": 62,
-      "status": "logged"
-    },
-    {
-      "file": "app/src/main/java/app/still/ConnectionsActivity.java",
-      "line": 64,
+      "line": 63,
       "status": "logged"
     },
     {
       "file": "app/src/main/java/app/still/ConnectionsActivity.java",
       "line": 65,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/ConnectionsActivity.java",
+      "line": 66,
       "status": "logged"
     },
     {
@@ -749,6 +754,26 @@
     {
       "file": "app/src/main/java/app/still/PhotoActivity.java",
       "line": 15,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/search/CurrentCity.java",
+      "line": 16,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/search/CurrentCity.java",
+      "line": 16,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/search/SearchLocation.java",
+      "line": 14,
+      "status": "logged"
+    },
+    {
+      "file": "app/src/main/java/app/still/search/WebSearch.java",
+      "line": 26,
       "status": "logged"
     },
     {

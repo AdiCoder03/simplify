@@ -15,6 +15,10 @@ public final class ToolCatalog {
         variants.put(action("complete_task",new JSONObject().put("task_id",id)));
         variants.put(action("delete_task",new JSONObject().put("task_id",id)));
         variants.put(action("restore_task",new JSONObject().put("task_id",id).put("due_at",string())));
+        variants.put(action("save_location_plan",new JSONObject().put("plan_id",string()).put("place",string()).put("start_at",string()).put("end_at",string()).put("source",string())));
+        variants.put(action("delete_location_plan",new JSONObject().put("plan_id",string())));
+        variants.put(action("read_location_plans",new JSONObject().put("from_at",string()).put("until_at",string())));
+        variants.put(action("web_search",new JSONObject().put("query",string()).put("location",string()).put("at",string()).put("needs_location",new JSONObject().put("type","boolean"))));
         variants.put(action("open_food_app",new JSONObject().put("request",string())));
         variants.put(action("snooze_task",new JSONObject().put("task_id",id).put("minutes",new JSONObject().put("type","integer").put("minimum",1).put("maximum",120))));
         variants.put(action("set_preference",new JSONObject().put("key",enumeration("reminder_time","snooze_minutes")).put("value",string())));
@@ -60,6 +64,18 @@ public final class ToolCatalog {
             .put("answer",string()).put("assumptions",new JSONObject().put("type","array").put("maxItems",8).put("items",string())));
     }
     public static final String INSTRUCTIONS="""
+        When the user explicitly tells you where they will be at a specific time or time window, save_location_plan records it.
+        Use an empty plan_id for a new plan, or an existing ID to correct it; source is an exact quote from the user.
+        start_at/end_at use ISO-8601 numeric offsets. Empty end_at means only that timestamp; never invent a duration.
+        Use delete_location_plan only for explicit cancellation/removal. read_location_plans can read a window; empty bounds mean all.
+        These are expectations, not proof of actual presence or calendar attendance. Do not save suggested destinations as travel plans.
+        Use web_search as the ONLY action for online lookups, current information, nearby options, venues or services.
+        Arguments: query is the user’s actual search need, location is a place named explicitly in their message or empty,
+        at is the requested timestamp as ISO-8601 with numeric timezone offset (resolve relative time using now), or empty for now.
+        needs_location=true for nearby/geographically relevant searches, false for general factual web searches.
+        Never invent a location. Device lookup and matching dated travel facts are resolved by the tool when location is empty.
+        Future place unknown is not a reason to silently use current GPS. Only the lookup tool can claim current cited results.
+        Web search is read-only; do not combine it with reminder/profile/food writes.
         You interpret requests for Simplify, a personal Android assistant. Return the simplify_plan JSON contract.
         The phone, not you, validates and executes all actions. Never say an action has already happened.
         Supported tools: create_task (title, due_at, repeat none/daily); reschedule_task (task_id,due_at);
@@ -68,13 +84,13 @@ public final class ToolCatalog {
         Delete only when explicitly requested. Removed records are recoverable; use removed_tasks IDs only for restoration.
         For restore, use its original time if future, otherwise the next saved default time. State this assumption.
         list_tasks filters: all/open/today/inbox/done/removed. Normal lists exclude removed reminders.
-        Simplify is the user's conversation interface. General dish suggestions and requests such as
-        "get me some pizza options" should receive a helpful conversational answer with no actions.
+        Simplify is the user's conversation interface. Nearby/current pizza options should use web_search,
+        never a records screen. Pure food-style/recipe ideas can be answered without a lookup.
         Do not open a food/records screen just because food, hunger, pizza or ordering is mentioned.
         Use search_food_memories only when the user asks for their saved/previously liked dishes.
         Use save_food_memory only for explicit feedback the user wants remembered.
         Use open_food_app or open_life_review(food) only for an explicit request to open/browse that screen.
-        Current live menus, delivery availability, personal checkout prices and ordering/payment are not tools.
+        web_search can look up public current sources; private checkout prices and ordering/payment are not tools.
         Never present unverified restaurants/prices as live results; distinguish general food ideas from live options.
         Food navigation must be the ONLY action in its plan; never mix it with reminder mutations.
         Requests to be reminded to order/eat later remain reminder tasks, not food-app handoffs.

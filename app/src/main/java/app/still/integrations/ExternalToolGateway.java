@@ -20,6 +20,7 @@ public final class ExternalToolGateway implements McpSession.Access {
     public boolean allows(String scope){return grants.principal(uid,scope)!=null;}
     public boolean ready(String tool){
         if(CapabilityCatalog.INTERACTIVE.contains(tool))return false;
+        if(tool.equals("web_search"))return allows("models:invoke")&&app.still.auth.ChatGptAccount.get(context).connected();
         if(Set.of("search_food_memories","save_food_memory").contains(tool))return CompanionData.available(context,CompanionData.FOOD);
         if(Set.of("log_workout","log_cardio","log_meal","log_body_measurement","read_fitness").contains(tool))return app.still.domains.DomainStore.available(context,CompanionData.FITNESS);
         if(Set.of("add_skill","save_learning_source","log_learning","set_source_progress","read_learning").contains(tool))return app.still.domains.DomainStore.available(context,"app.simplify.grove");
@@ -36,6 +37,7 @@ public final class ExternalToolGateway implements McpSession.Access {
         }
         String external=input.getString("request_id");if(!UUID.fromString(external).toString().equals(external.toLowerCase(Locale.ROOT)))throw new IllegalArgumentException("Use a canonical request UUID");String userText=input.getString("user_text");if(userText.length()>2000)throw new IllegalArgumentException("Keep source text under 2,000 characters");
         String request=UUID.nameUUIDFromBytes((principal+":"+external).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();JSONObject args=new JSONObject(input.toString());args.remove("request_id");args.remove("user_text");
+        if(tool.equals("web_search")){if(!allows("models:invoke"))throw new SecurityException("Online model access required");if(args.getBoolean("needs_location")&&args.getString("location").isBlank()&&!allows("location:read"))throw new SecurityException("Location access requires a separate grant");return new JSONObject().put("result",app.still.search.WebSearch.execute(context,userText,args,java.time.ZonedDateTime.now()));}
         AgentPlan.Action action=new AgentPlan.Action(tool,args);AgentPlan plan=new AgentPlan(List.of(action),"",List.of());
         if(tool.equals("set_life_preference")&&args.optString("key").equals("profile_learning")&&args.optString("value").equals("true")&&!allows("models:invoke"))throw new SecurityException("Enabling online profile learning requires separate models:invoke approval");
         if(tool.equals("read_agent_document")){String text=new CoachStore(context).document(args.getString("document"));return new JSONObject().put("text",text).put("document_revision",revision(text));}
@@ -52,7 +54,7 @@ public final class ExternalToolGateway implements McpSession.Access {
             // Once queued, wait for the actual receipt. A timeout must not claim a queued mutation was cancelled.
             return new JSONObject().put("receipt",task.get()).put("request_id",external);
         }
-        if(LifeDataTools.TOOLS.contains(tool))return new JSONObject().put("data",new JSONObject(result)).put("request_id",external);
+        if((LifeDataTools.TOOLS.contains(tool)||tool.equals("read_location_plans")))return new JSONObject().put("data",new JSONObject(result)).put("request_id",external);
         return new JSONObject().put("result",result).put("request_id",external);
     }
 }

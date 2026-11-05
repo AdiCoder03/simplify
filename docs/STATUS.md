@@ -1,3 +1,5 @@
+> Current web-search checkpoint: locally verified source, final live/S24 acceptance pending device reconnection. See [search verification](WEB-SEARCH-VERIFICATION-2026-11-05.md). Last fully accepted phone checkpoint remains the pizza/companion repair below.
+
 # Simplify — current action-item status
 
 4 November 2026 (Asia/Calcutta). This page supersedes stale current-status labels in older checkpoint narratives. Historical evidence remains dated; a passing earlier APK is not proof of the newest one.
@@ -19,6 +21,10 @@ Implemented/tested means the stated scope, not complete acceptance of the entire
 
 | ID | Current status | Scope and next action |
 |---|---|---|
+| WEB01 | Local implementation; live pending | Hosted search, provider citations, linked responses and streamed metadata handling built;52 emulator/49 isolated groups pass. Final account/S24 proof pending reconnection. |
+| WEB02 | Local implementation; device pending | Explicit places, sourced precise plans, date-level travel facts and coarse current-city policy tested; actual GPS/permission/future-search device flow pending. |
+| MEAL01 | Backlog, not implemented | Dynamic meal planning combining cravings, macro/micronutrients, taste, cuisine/cultural preferences and actual intake; substitutions, uncertainty and design/phone acceptance required. |
+| MEAL02 | Backlog, not implemented | Ask/include supplements; retain user-provided instructions/times. Add reminders only with provided timings and explicit request; no invented regimen/doses. |
 | TEST01 | Verified scope | Isolated harness passed on emulator/S24; not proof of every product feature. |
 | EXT01 | Partial, tested | Native headless tools work with supplied client; remaining feature adapters and vendor integrations open. |
 | EXT02 | Partial, tested | Public add-on catalog/schema discovery works; package enable/install lifecycle pending. |
@@ -106,3 +112,5 @@ Implemented/tested means the stated scope, not complete acceptance of the entire
 Latest evidence: [reliability and live planning verification](RELIABILITY-VERIFICATION-2026-11-04.md).
 
 Latest bug-fix evidence: [pizza/companion repair](FOOD-ROUTING-REPAIR-2026-11-04.md).
+
+Current ledger has79unique action IDs, including the four search/meal items. New search code is not counted as completed while physical/live verification is blocked.

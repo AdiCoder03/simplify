@@ -131,3 +131,11 @@ QA06 harness launch/reuse path is repaired: separate owned standard-root test ta
 ## Pizza/companion failure repaired
 
 Owner-reported pizza-options failure traced to contradictory food delegation instructions and an outdated installed Savour APK lacking its data service. Routing corrected; actual service availability checked; Savour updated in place; existing food records remain readable. Fitness/learning can now use bundled local stores when no legacy owner is installed; migration of existing companion data remains open. Passed 46 Simplify emulator groups,11 phone-safe S24 groups and3 live synthetic planning groups. Owner retried the voice request and confirmed it works. Additional Savour UI regression initially hit a system ANR overlay; see [repair evidence](FOOD-ROUTING-REPAIR-2026-11-04.md) for exact boundaries and retry status.
+
+## Current request — online search and adaptive meal planning
+
+Owner requested general online search using current location or expected location for a specified search timestamp. Captured as WEB01/WEB02. Meal planning requested for the backlog, not implementation this turn: dynamically accommodate cravings, macro/micronutrients, taste/cuisine/culture and supplements; reminders only on explicitly requested user-provided timings. Captured as MEAL01/MEAL02.
+
+## Search/location checkpoint — locally verified, device pending
+
+WEB01/WEB02 implemented in source: hosted search with verified source links, precise expected-location windows and coarse current-city permission flow. Latest52full emulator and49isolated groups pass. HTTP400 input/parameter issues corrected; streamed tool/citation preservation added. Final live account proof and S24 installation remain pending because the device disconnected after becoming unauthorized. No live-search success is claimed. MEAL01/MEAL02 record dynamic nutrition/craving/cuisine/culture planning and supplements/reminders; not implemented. See [current evidence](WEB-SEARCH-VERIFICATION-2026-11-05.md).

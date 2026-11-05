@@ -42,3 +42,7 @@ For each new failure path: assign a stable component/operation/code; record at t
 DiagnosticExecutors observes submitted/scheduled Future failures while preserving caller exceptions and cancellation. The source guard rejects unobserved executor construction in product code. Current audit: 195 logged catch sites, 3 expected-control-flow sites and 16 logger-self-protection sites. This is source coverage, not proof of every runtime path.
 
 Current source-guard checkpoint after domain-store repair:198 logged catch sites,4 expected-control-flow sites,16 logger-self-protection sites. Missing optional legacy owners are expected discovery; actual record-service binding failures are logged.
+
+## Search/location checkpoint — locally verified, device pending
+
+WEB01/WEB02 implemented in source: hosted search with verified source links, precise expected-location windows and coarse current-city permission flow. Latest52full emulator and49isolated groups pass. HTTP400 input/parameter issues corrected; streamed tool/citation preservation added. Final live account proof and S24 installation remain pending because the device disconnected after becoming unauthorized. No live-search success is claimed. MEAL01/MEAL02 record dynamic nutrition/craving/cuisine/culture planning and supplements/reminders; not implemented. See [current evidence](WEB-SEARCH-VERIFICATION-2026-11-05.md).

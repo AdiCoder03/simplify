@@ -50,6 +50,10 @@ final class ExternalAccessChecks {
             grants.revoke(pkg);check(probe.call("list_tasks",read).has("error"),"Live revocation");grants.grant(pkg,Set.of("diagnostics:read"),System.currentTimeMillis()+60000);
             JSONObject diagnostics=probe.call("get_diagnostics",new JSONObject());check(diagnostics.getJSONObject("result").getJSONObject("structuredContent").has("events")&&!diagnostics.toString().contains(title),"Redacted scoped diagnostics");
             passed.add("S24 revocation and separate diagnostics scope work across app UIDs");
+            JSONObject query=new JSONObject().put("query","Find public places").put("location","").put("at","").put("needs_location",true).put("request_id",UUID.randomUUID().toString()).put("user_text","Search for places near me");
+            grants.grant(pkg,Set.of("web:search"),System.currentTimeMillis()+60000);JSONObject noModel=probe.call("web_search",query);check(noModel.has("error")||noModel.getJSONObject("result").getBoolean("isError"),"Web scope alone cannot spend model usage");
+            grants.grant(pkg,Set.of("web:search","models:invoke"),System.currentTimeMillis()+60000);JSONObject noLocation=probe.call("web_search",query);check(noLocation.has("error")||noLocation.getJSONObject("result").getBoolean("isError"),"Web/model scope cannot read private location without separate access");
+            passed.add("External web search requires model access and separate personal-location scope without invoking a real lookup");
         }finally{
             runner.runOnMainSync(()->{for(Task t:new TaskStore(context).all())if(t.title.equals(title)){AlarmEngine.cancel(context,t.id);new TaskStore(context).delete(t.id);}});
             JSONObject current=new JSONObject(preferences.getString("grants","{}"));if(previous==null)current.remove(pkg);else current.put(pkg,previous);check(preferences.edit().putString("grants",current.toString()).commit(),"Fixture grant restored");

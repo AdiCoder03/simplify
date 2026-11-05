@@ -14,7 +14,7 @@ public final class AgentCoordinator {
     private static AgentCoordinator instance;
     private final Context context; private final AgentJournal journal; private final AndroidAgentRepository repository;
     private final ExecutorService worker=app.simplify.diagnostics.DiagnosticExecutors.single("AgentCoordinator"); private final Handler main=new Handler(Looper.getMainLooper());
-    private final Set<Runnable> observers=new HashSet<>(); private boolean busy;
+    private final Set<Runnable> observers=new HashSet<>(); private boolean busy; private String locationRequestId="",locationRequestInput="";private boolean locationPermissionClaimed;
     public static synchronized AgentCoordinator get(Context context) { if(instance==null) instance=new AgentCoordinator(context.getApplicationContext()); return instance; }
     private AgentCoordinator(Context context) {
         this.context=context; this.journal=new AgentJournal(context); this.repository=new AndroidAgentRepository(context);
@@ -23,9 +23,11 @@ public final class AgentCoordinator {
     }
     public void observe(Runnable observer) { observers.add(observer); }
     public void remove(Runnable observer) { observers.remove(observer); }
+    public boolean claimSearchLocationPermission(){if(locationRequestId.isEmpty()||locationPermissionClaimed)return false;locationPermissionClaimed=true;return true;}
+    public void searchLocationPermissionResult(boolean granted){String id=locationRequestId,text=locationRequestInput;locationRequestId="";locationRequestInput="";locationPermissionClaimed=false;if(id.isEmpty())return;if(granted)run(id,text,0);else{app.simplify.diagnostics.FailureLog.signal("search","location_permission","denied",null,id);fail(id,text,"Location was not shared. Include a city in your search, or allow approximate location in Android settings.");}}
     public boolean busy() { return busy; }
     public JSONArray history() { return journal.all(); }
-    public String submit(String input) {if(busy)throw new IllegalStateException("Your agent is still working. Your words have not been sent.");String id=UUID.randomUUID().toString();run(id,input,0);return id;}
+    public String submit(String input) {if(busy)throw new IllegalStateException("Your agent is still working. Your words have not been sent.");locationRequestId="";locationRequestInput="";locationPermissionClaimed=false;String id=UUID.randomUUID().toString();run(id,input,0);return id;}
     public void retry(String id,String input) { run(id,input,0); }
     private void changed() { for(Runnable observer:new ArrayList<>(observers)) observer.run(); }
     private void run(String id,String input,int retries) {
@@ -42,7 +44,7 @@ public final class AgentCoordinator {
             try {
                 org.json.JSONObject lifeState=new app.still.life.LifeStore(context).read();
                 app.still.coach.CoachStore coach=new app.still.coach.CoachStore(context); if(lifeState.getJSONObject("config").optBoolean("monthly_enabled",true))coach.review(ZonedDateTime.now(),lifeState.getJSONArray("moods"),false);
-                snapshot.life=new JSONObject().put("profile",lifeState.getJSONObject("facts")).put("settings",lifeState.getJSONObject("config")).put("activity_review",new app.still.life.LifeAudit(lifeState,ZonedDateTime.now()).summary()).put("coach",coach.context());
+                snapshot.life=new JSONObject().put("location_plans",app.still.search.LocationPlans.context(lifeState,ZonedDateTime.now())).put("profile",lifeState.getJSONObject("facts")).put("settings",lifeState.getJSONObject("config")).put("activity_review",new app.still.life.LifeAudit(lifeState,ZonedDateTime.now()).summary()).put("coach",coach.context());
                 if(!lifeState.getJSONObject("config").optBoolean("monthly_enabled",true))snapshot.life.getJSONObject("coach").getJSONObject("documents").put("approach","Monthly adaptation is off. Follow the user-authored agent and goals documents.");
                 if(lifeState.getJSONObject("config").optBoolean("share_mood_with_ai",false)){JSONArray recent=new JSONArray(),moods=lifeState.getJSONArray("moods");for(int i=Math.max(0,moods.length()-8);i<moods.length();i++)recent.put(moods.get(i));snapshot.life.put("recent_mood",recent);}
                 if(lifeState.getJSONObject("config").optBoolean("share_calendar_with_ai",true)) { var calendar=new app.still.life.DeviceCalendar(context); if(calendar.allowed()) try { snapshot.life.put("upcoming_calendar",calendar.upcoming(Instant.now(),Instant.now().plusSeconds(14*86400))); } catch(Exception ignored) {app.simplify.diagnostics.FailureLog.capture("AgentCoordinator","catch_4",ignored);} }
@@ -54,6 +56,12 @@ public final class AgentCoordinator {
                 else if(CompanionRequests.memoryQuery(input)) plan=new AgentPlan(List.of(new AgentPlan.Action("search_food_memories",new JSONObject().put("query",input))),"",List.of());
                 else if(CompanionRequests.direct(input)) plan=new AgentPlan(List.of(new AgentPlan.Action("open_life_review",new JSONObject().put("mode","food"))),"",List.of());
                 else { ChatGptAccount account=ChatGptAccount.get(context); PlanningProvider provider=new app.still.local.RoutedProvider(context); plan=provider.plan(snapshot); }
+                if(plan.actions.stream().anyMatch(a->a.tool.equals("web_search"))){
+                    if(plan.actions.size()!=1)throw new IllegalArgumentException("Search must be a separate request; no changes were made.");
+                    try{String answer=app.still.search.WebSearch.execute(context,input,plan.actions.get(0).args,snapshot.now);main.post(()->{if(new app.still.life.LifeStore(context).config().optBoolean("retain_casual",false))journal.update(id,input,"done",answer);else journal.transientReply(id,input,answer);busy=false;changed();});}
+                    catch(app.still.search.CurrentCity.PermissionRequired denied){app.simplify.diagnostics.FailureLog.signal("search","location_permission","required",denied,id);main.post(()->{locationRequestId=id;locationRequestInput=input;locationPermissionClaimed=false;fail(id,input,"Allow approximate location for this nearby search, or include a city.");});}
+                    return;
+                }
                 AgentPlan.Action domain=app.still.domains.DomainActions.action(plan);if(domain!=null){String result=app.still.domains.DomainActions.execute(context,id,input,domain);main.post(()->{journal.update(id,input,"done",result);busy=false;changed();});return;}
                 AgentPlan.Action coaching=app.still.coach.CoachActions.action(plan);
                 if(coaching!=null){String result=app.still.coach.CoachActions.execute(context,id,input,coaching,snapshot.life.getJSONObject("coach").getJSONObject("documents"));main.post(()->{journal.update(id,input,"done",result);busy=false;changed();});return;}

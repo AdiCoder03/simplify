@@ -7,6 +7,8 @@ public final class CapabilityCatalog {
     public static final Set<String> INTERACTIVE=Set.of("open_food_app","open_life_review","find_social_events");
     public static String scope(String name){
         if(Set.of("create_task","reschedule_task","complete_task","delete_task","restore_task","snooze_task","set_preference").contains(name))return "reminders:write";
+        if(Set.of("save_location_plan","delete_location_plan").contains(name))return "profile:write";if(name.equals("read_location_plans"))return "profile:read";
+        if(name.equals("web_search"))return "web:search";
         if(name.equals("list_tasks"))return "reminders:read";
         if(name.equals("create_calendar_event"))return "calendar:write";if(name.equals("list_calendar_events"))return "calendar:read";
         if(name.equals("log_activity"))return "activity:write";if(name.equals("log_social"))return "social:write";
@@ -25,7 +27,7 @@ public final class CapabilityCatalog {
         if(name.equals("discover_addons"))return "";
         throw new IllegalArgumentException("Tool lacks an external-access declaration");
     }
-    public static Set<String> scopes()throws JSONException{Set<String> all=new TreeSet<>();all.add("models:invoke");for(JSONObject tool:definitions().values()){String name=tool.getString("name"),scope=scope(name);if(!scope.isEmpty()&&!INTERACTIVE.contains(name))all.add(scope);}return all;}
+    public static Set<String> scopes()throws JSONException{Set<String> all=new TreeSet<>();all.add("models:invoke");all.add("location:read");for(JSONObject tool:definitions().values()){String name=tool.getString("name"),scope=scope(name);if(!scope.isEmpty()&&!INTERACTIVE.contains(name))all.add(scope);}return all;}
     public static Map<String,JSONObject> definitions()throws JSONException{
         Map<String,JSONObject> tools=new LinkedHashMap<>();JSONArray variants=ToolCatalog.schema().getJSONObject("properties").getJSONObject("actions").getJSONObject("items").getJSONArray("anyOf");
         for(int i=0;i<variants.length();i++){
@@ -36,7 +38,7 @@ public final class CapabilityCatalog {
             if(name.equals("read_checkins"))fields.getJSONObject("days").put("minimum",1).put("maximum",366);
             if(name.equals("edit_agent_document")){fields.put("document_revision",new JSONObject().put("type","string"));required.put("document_revision");}
             tools.put(name,new JSONObject().put("name",name).put("description","Simplify "+name.replace('_',' ')+". Requires "+scope(name)+". request_id is a stable UUID for retries; user_text supplies the exact authorized user account, never model-invented facts.")
-                .put("inputSchema",schema).put("annotations",new JSONObject().put("readOnlyHint",scope(name).endsWith(":read")).put("destructiveHint",Set.of("delete_task","delete_reflection","edit_agent_document","update_profile","set_preference","set_life_preference","set_agent_profile","set_source_progress").contains(name)).put("openWorldHint",name.contains("calendar"))));
+                .put("inputSchema",schema).put("annotations",new JSONObject().put("readOnlyHint",scope(name).endsWith(":read")||name.equals("web_search")).put("destructiveHint",Set.of("delete_task","delete_location_plan","delete_reflection","edit_agent_document","update_profile","set_preference","set_life_preference","set_agent_profile","set_source_progress").contains(name)).put("openWorldHint",name.contains("calendar")||name.equals("web_search"))));
         }
         JSONObject empty=new JSONObject().put("type","object").put("properties",new JSONObject()).put("additionalProperties",false);
         tools.put("discover_addons",new JSONObject().put("name","discover_addons").put("description","Discover Simplify features, planned add-ons and connection requirements. No personal data or activation.").put("inputSchema",empty).put("annotations",new JSONObject().put("readOnlyHint",true)));
@@ -45,9 +47,9 @@ public final class CapabilityCatalog {
         return tools;
     }
     public static JSONObject addons()throws JSONException{
-        Map<String,JSONArray> supported=new HashMap<>();for(String tool:definitions().keySet()){String scope=scope(tool);if(scope.isEmpty()||INTERACTIVE.contains(tool))continue;String owner=switch(scope.split(":")[0]){case "reminders"->"reminders";case "calendar"->"calendar";case "activity","social","routines","mood","checkins","reviews"->"checkins";case "profile","coach","documents"->"documents";case "reflections"->"reflections";case "updates"->"updates";case "food"->"food";case "fitness"->"fitness";case "learning"->"learning";case "diagnostics"->"diagnostics";default->throw new IllegalArgumentException("Tool lacks an add-on declaration");};supported.computeIfAbsent(owner,key->new JSONArray()).put(tool);}
-        JSONArray addons=new JSONArray();for(String name:List.of("reminders","calendar","checkins","documents","reflections","updates","food","fitness","learning","photos","music","local_ai","diagnostics","agent_connections")){
-            String status=Set.of("music").contains(name)?"planned":Set.of("food","fitness","learning","photos","local_ai","updates","reflections").contains(name)?"draft":"implemented";
+        Map<String,JSONArray> supported=new HashMap<>();for(String tool:definitions().keySet()){String scope=scope(tool);if(scope.isEmpty()||INTERACTIVE.contains(tool))continue;String owner=switch(scope.split(":")[0]){case "reminders"->"reminders";case "calendar"->"calendar";case "activity","social","routines","mood","checkins","reviews"->"checkins";case "profile","coach","documents"->"documents";case "reflections"->"reflections";case "updates"->"updates";case "food"->"food";case "fitness"->"fitness";case "learning"->"learning";case "web"->"web_search";case "diagnostics"->"diagnostics";default->throw new IllegalArgumentException("Tool lacks an add-on declaration");};supported.computeIfAbsent(owner,key->new JSONArray()).put(tool);}
+        JSONArray addons=new JSONArray();for(String name:List.of("reminders","calendar","checkins","documents","reflections","updates","food","fitness","learning","photos","music","local_ai","web_search","diagnostics","agent_connections")){
+            String status=Set.of("music").contains(name)?"planned":Set.of("food","fitness","learning","photos","local_ai","updates","reflections","web_search").contains(name)?"draft":"implemented";
             JSONArray tools=supported.getOrDefault(name,new JSONArray());addons.put(new JSONObject().put("id",name).put("status",status).put("activation","explicit_user_request").put("activation_tool",JSONObject.NULL).put("headless",tools.length()>0).put("headless_coverage",tools.length()>0?"listed_tools_only":"not_available").put("tools",tools).put("requirements","Explicit scoped approval and feature/device readiness. Discovering this entry does not activate it."));
         }
         return new JSONObject().put("catalog_version",1).put("addons",addons).put("transport","android_messenger").put("protocol_versions",new JSONArray().put("2025-11-25").put("2025-06-18").put("2025-03-26"))
